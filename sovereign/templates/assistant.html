@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Local assistant · Sovereign{% endblock %}
+{% block content %}
+<p class="meta">Ontology object {{ anchor }}</p>
+<h1>Local assistant</h1>
+<p><a href="{{ url_for('object_detail', domain=domain, object_id=anchor) }}">Back to object</a></p>
+{% if models %}
+<section class="panel">
+  <form id="assistant" class="stack" data-domain="{{ domain }}" data-anchor="{{ anchor }}">
+    <label>Chat model <select name="model">
+      {% for model in models %}<option value="{{ model.id }}"{% if model.id == default %} selected{% endif %}>{{ model.id }}</option>{% endfor %}
+    </select></label>
+    <label>Question <textarea name="question" required maxlength="512" rows="3"></textarea></label>
+    <button>Ask about this object</button>
+  </form>
+  <p id="assistant-status" role="status"></p>
+  <ul id="assistant-citations" class="entries"></ul>
+</section>
+<script src="{{ url_for('static', filename='assistant.js') }}" defer></script>
+{% else %}
+<p>No local chat model is configured.</p>
+{% endif %}
+{% endblock %}

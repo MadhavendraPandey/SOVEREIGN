@@ -9,14 +9,22 @@ def visible_ids(access):
 
 
 VISIBLE_OBJECTS = """
-    SELECT id, type, name, compartment, version FROM objects
-    WHERE domain = ? AND compartment IN (SELECT value FROM json_each(?))
+    SELECT o.id, o.type, o.name, o.compartment, o.version FROM objects o
+    WHERE o.domain = ? AND o.compartment IN (SELECT value FROM json_each(?))
+      AND NOT EXISTS (SELECT 1 FROM document_policies p
+        WHERE p.domain=o.domain AND p.document_id=o.id AND NOT EXISTS (
+          SELECT 1 FROM document_readers r
+          WHERE r.domain=p.domain AND r.document_id=p.document_id AND r.account=?))
 """
+
+
+def object_params(access):
+    return access.domain, visible_ids(access), access.account
 
 
 def assets(db, access, asset_id, offset, limit):
     predicate = " WHERE type = 'equipment' AND (? = '' OR id = ?)"
-    parameters = (access.domain, visible_ids(access), asset_id, asset_id)
+    parameters = (*object_params(access), asset_id, asset_id)
     scoped = "WITH visible AS (" + VISIBLE_OBJECTS + ") "
     count = db.execute(scoped + "SELECT count(*) FROM visible" + predicate, parameters).fetchone()[0]
     rows = db.execute(
@@ -30,7 +38,7 @@ def graph(db, access, root, depth):
     if not 0 <= depth <= 2:
         raise Problem(400, "invalid_depth", "Graph depth must be between 0 and 2.")
     groups = visible_ids(access)
-    node = db.execute(VISIBLE_OBJECTS + " AND id = ?", (access.domain, groups, root)).fetchone()
+    node = db.execute(VISIBLE_OBJECTS + " AND id = ?", (*object_params(access), root)).fetchone()
     if not node:
         raise missing()
     nodes = {root: dict(node)}
@@ -48,7 +56,7 @@ def graph(db, access, root, depth):
                WHERE e.domain = ? AND e.compartment IN (SELECT value FROM json_each(?))
                  AND (e.parent IN frontier OR e.child IN frontier)
                ORDER BY e.parent, e.type, e.child""",
-            (access.domain, groups, json.dumps(frontier), access.domain, groups),
+            (*object_params(access), json.dumps(frontier), access.domain, groups),
         )
         for row in rows:
             edge = tuple(row)
@@ -57,7 +65,7 @@ def graph(db, access, root, depth):
         frontier = sorted(next_ids - nodes.keys())
         rows = db.execute(
             VISIBLE_OBJECTS + " AND id IN (SELECT value FROM json_each(?)) ORDER BY id",
-            (access.domain, groups, json.dumps(frontier)),
+            (*object_params(access), json.dumps(frontier)),
         )
         nodes.update((row["id"], dict(row)) for row in rows)
     return {"root": root, "nodes": list(nodes.values()), "edges": list(edges.values())}
@@ -79,20 +87,23 @@ VISIBLE_SOURCES = """
 SOURCE_METADATA = "SELECT s.id, s.revision, s.digest, s.document_id, s.asset_id, doc.name AS title"
 
 
-def sources(db, access, object_id):
+def source_params(access):
     groups = visible_ids(access)
+    return *object_params(access), access.domain, groups, groups
+
+
+def sources(db, access, object_id):
     rows = db.execute(VISIBLE_SOURCES.format(projection=SOURCE_METADATA) +
                       " AND (s.asset_id = ? OR s.document_id = ?) ORDER BY s.id",
-                      (access.domain, groups, access.domain, groups, groups, object_id, object_id))
+                      (*source_params(access), object_id, object_id))
     return [dict(row) for row in rows]
 
 
 def source(db, access, identifier, revision):
-    groups = visible_ids(access)
     row = db.execute(
         VISIBLE_SOURCES.format(projection=SOURCE_METADATA + ", s.text") +
         " AND s.id = ? AND s.revision = ?",
-        (access.domain, groups, access.domain, groups, groups, identifier, revision),
+        (*source_params(access), identifier, revision),
     ).fetchone()
     if row is None:
         raise missing()

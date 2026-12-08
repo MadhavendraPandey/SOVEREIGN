@@ -1,0 +1,19 @@
+# Enable this registry only after reviewing model terms for the intended use.
+default_chat = "qwen25-3b"
+embedding = "embeddinggemma"
+
+[[models]]
+id = "qwen25-3b"
+tag = "qwen2.5:3b"
+digest = "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+role = "chat"
+context = 2048
+output = 224
+
+[[models]]
+id = "embeddinggemma"
+tag = "embeddinggemma:latest"
+digest = "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1"
+role = "embedding"
+dimensions = 768
+context = 2048

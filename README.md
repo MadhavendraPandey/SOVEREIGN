@@ -1,10 +1,10 @@
 # SOVEREIGN
 
-**Secure AI Operations Platform · Phase 1 · trusted data foundation · 8 December 2026**
+**Secure AI Operations Platform · Phase 3 · sovereign AI and retrieval · 8 December 2026**
 
-A maintenance coordinator needs to know which inspection is due, where that requirement came from, and who can authorize a work order. SOVEREIGN connects those steps in a local Windows application. An operator can trace a recommendation back to a permitted source revision. A second person must approve a proposed change before it becomes a work order.
+A maintenance coordinator needs to know which inspection is due, where that requirement came from, and who can authorize a work order. SOVEREIGN connects those steps in a local Windows application. An operator can trace a recommendation back to a permitted source revision. A future milestone adds independent work-order approval.
 
-Run the application natively on Windows or under Docker Compose. Phase 1 includes local sign-in, synthetic imports, scoped asset and relationship views, and current source revisions. [Setup and deployment](docs/architecture/development.md) · [HTTP API](docs/architecture/api-v1.md)
+Run the application natively on Windows or under Docker Compose. Phase 1 includes local sign-in, synthetic imports, scoped asset and relationship views, and current source revisions, and a local source-grounded assistant. [Local model setup](docs/architecture/rag.md) · [Setup and deployment](docs/architecture/development.md) · [HTTP API](docs/architecture/api-v1.md)
 
 | Start here | What you can inspect |
 |---|---|

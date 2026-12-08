@@ -1,0 +1,122 @@
+{
+  "industrial": {
+    "prefix": "IND",
+    "additions": [
+      [
+        "S3",
+        "Paper stock card",
+        "Use matte 76 mm label stock on carton printer P-04.",
+        "matte 76 mm",
+        [
+          "What label stock should I use on P-04?",
+          "Which roll material and width fits the carton printer?"
+        ]
+      ],
+      [
+        "S4",
+        "Inspection record filing",
+        "File the P-04 sample inspection report in cabinet Spruce 17.",
+        "Spruce 17",
+        [
+          "Where should I file the P-04 inspection report?",
+          "Which cabinet holds the sample check paperwork?"
+        ]
+      ],
+      [
+        "S5",
+        "Operator handoff",
+        "The next printer operator handoff begins at 14:20.",
+        "14:20",
+        [
+          "When is the next printer operator handoff?",
+          "At what time does the incoming operator take over?"
+        ]
+      ],
+      [
+        "S6",
+        "Print allowance",
+        "The printer verification allows twenty test labels per inspection.",
+        "twenty test labels",
+        [
+          "How many test labels are allowed for printer verification?",
+          "What quantity of trial stickers may the inspection use?"
+        ]
+      ]
+    ],
+    "primary": [
+      "S1",
+      "12 February 2031",
+      [
+        "When is the registration check for P-04 due?",
+        "On what day should the carton printer alignment be verified?"
+      ]
+    ],
+    "unsupported": [
+      "What is the cafeteria menu for Tuesday?",
+      "What is the printer warranty expiration date?",
+      "How much did the carton printer cost in dollars?",
+      "Who is the printer manufacturer's chief executive?",
+      "Which ink cartridge model number is required?"
+    ]
+  },
+  "workshop": {
+    "prefix": "WK",
+    "additions": [
+      [
+        "S3",
+        "Filter type card",
+        "The D-02 uses a washable mesh pre-filter.",
+        "washable mesh pre-filter",
+        [
+          "What filter type does D-02 use?",
+          "Which replaceable screen is fitted to the records-room unit?"
+        ]
+      ],
+      [
+        "S4",
+        "Service receipt storage",
+        "Archive the D-02 service receipt in the Indigo ledger.",
+        "Indigo ledger",
+        [
+          "Where should I archive the D-02 service receipt?",
+          "Which register holds the facilities maintenance paperwork?"
+        ]
+      ],
+      [
+        "S5",
+        "Facilities collection schedule",
+        "Facilities collects the used filter tray on Thursdays.",
+        "Thursdays",
+        [
+          "What day does facilities collect the used filter tray?",
+          "When will the workshop pick up the tray?"
+        ]
+      ],
+      [
+        "S6",
+        "Drying work surface",
+        "Use bench Maple 4 for drying the clean dehumidifier filter.",
+        "Maple 4",
+        [
+          "Which bench is used for drying the dehumidifier filter?",
+          "Where is the clean screen left to dry after service?"
+        ]
+      ]
+    ],
+    "primary": [
+      "S1",
+      "19 March 2031",
+      [
+        "When is the filter inspection for D-02 due?",
+        "On which date should the records-room filter be checked?"
+      ]
+    ],
+    "unsupported": [
+      "Where is the nearest public bus stop?",
+      "What is the dehumidifier serial number?",
+      "What is the service contractor's telephone number?",
+      "How much electricity did D-02 use last December?",
+      "What is the motor winding voltage?"
+    ]
+  }
+}

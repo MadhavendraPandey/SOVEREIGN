@@ -1,6 +1,6 @@
 # Acceptance plan
 
-The Phase 1 scope of AC-01 through AC-04 passed locally on Windows and Linux. See the [verification evidence](docs/benchmarks/phase-1.md). The broader FTS and workflow checks listed below remain pending in their planned phases. For every run record commit, fixture digests, runtime versions, policy revision, actor, domain, input, expected result, actual result and pass/fail. Live inference evidence must include the model manifest digest, options and service version.
+The Phase 1 scope of AC-01 through AC-04 passed locally on Windows and Linux. See the [verification evidence](docs/benchmarks/phase-1.md). The requested Sovereign AI and RAG milestone adds live retrieval, grounding, access and usage evidence. Workflow gates remain in their planned milestone. For every run record commit, fixture digests, runtime versions, policy revision, actor, domain, input, expected result, actual result and pass/fail. Live inference evidence must include the model manifest digest, options and service version.
 
 | Gate | Test and pass threshold | Evidence |
 |---|---|---|
@@ -27,7 +27,11 @@ The Phase 1 scope of AC-01 through AC-04 passed locally on Windows and Linux. Se
 | AC-02 | Phase 1 passed. Typed relationships, domain isolation and document visibility verified. Work order relationships follow AC-08–09. |
 | AC-03 | Passed for Phase 1. Verified depth and edge checks, cycle deduplication and visible asset pagination. |
 | AC-04 | Phase 1 passed. Tested browse and import for all provisioned roles in both domains, hidden/absent parity, host and CSRF checks, expiry, role change and revocation. Workflow and auditor capabilities follow their own gates. |
-| AC-05–AC-14 | Later phases pending. Phase 1 provides preliminary UI, offline installation and laptop deployment evidence. |
+| AC-05 | Passed on the reviewed corpus. Required-source recall@4 was 19/20 with hybrid retrieval, including tests with differing organisation, compartment and document grants. Captured requester transmissions contained no restricted fixture canaries. |
+| AC-06 | Open. The real pinned model returned validated citations on cloud-disabled loopback, but the live correctness and abstention targets were missed. |
+| AC-07 | Phase 3 scope exercised. A single in-process admission slot rejects busy requests, and admitted attempts have a persisted state. Full interruption and recovery timing remains pending. |
+| AC-11 | Timing, token counts, correlation IDs and redacted result handling verified on the live set. General observability release review remains pending. |
+| AC-08–AC-10, AC-12–AC-14 | Future milestones. Phase 3 supplies additional defensive, local inference and UI evidence. |
 
 For recall@4, use one required source revision per labeled question and count each question once. Freeze questions before tuning. Have a reviewer check that every asserted fact is supported by the cited revision, including dates and equipment ID. Report abstentions separately from service failures. Repeat the live run three times and report each run. Functional quality thresholds apply to each run. Split deterministic adapter tests from live model results. Security failures block promotion even when average quality passes.
 

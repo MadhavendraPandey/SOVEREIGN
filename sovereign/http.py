@@ -10,20 +10,24 @@ from flask import Flask, g, jsonify, make_response, redirect, render_template, r
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from werkzeug.exceptions import HTTPException
 
-from . import catalog
+from . import catalog, rag_http
+from .assistant import Assistant
 from .config import MAX_BODY, Settings
 from .db import check_schema, connect, transaction
 from .errors import Problem, missing
 from .identity import authenticate, digest, list_domains, open_session, revoke, scope, session_account
 from .ingest import import_records, parse
+from .ollama import Ollama, Registry
 
 COOKIE = "sovereign_session"
 LOG = logging.getLogger("sovereign.http")
 
 
-def create_app(settings=None):
+def create_app(settings=None, *, registry=None, model_client=None):
     settings = settings or Settings.load()
     app = Flask(__name__)
+    registry = registry or Registry.load(settings.model_registry)
+    assistant = Assistant(settings.database, registry, model_client or Ollama(settings.ollama_endpoint))
     app.config.update(MAX_CONTENT_LENGTH=MAX_BODY, MAX_FORM_MEMORY_SIZE=8192)
 
     @app.before_request
@@ -42,7 +46,7 @@ def create_app(settings=None):
         response.headers.update({
             "X-Request-ID": g.request_id,
             "Cache-Control": "no-store",
-            "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+            "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
             "X-Frame-Options": "DENY",
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "same-origin",
@@ -231,7 +235,8 @@ def create_app(settings=None):
             result["sources"] = catalog.sources(db, access, object_id)
         if request.path.startswith("/api/"):
             return result
-        return render_template("object.html", domain=domain, graph=result)
+        return render_template("object.html", domain=domain, graph=result,
+                               assistant_enabled=bool(registry.default))
 
     @app.get("/api/v1/domains/<domain>/sources/<identifier>/<int:revision>")
     @app.get("/domains/<domain>/sources/<identifier>/<int:revision>")
@@ -253,4 +258,5 @@ def create_app(settings=None):
             receipt = import_records(db, domain, parse(json_request()), account, g.request_id)
         return receipt, 200 if receipt["replayed"] else 201
 
+    rag_http.register(app, assistant, token, identity, verify_csrf, digest)
     return app

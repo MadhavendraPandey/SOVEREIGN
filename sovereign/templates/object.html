@@ -5,6 +5,7 @@
 {% set nodes = graph.nodes | groupby('id', case_sensitive=true) %}
 {% set by_id = dict(nodes) %}
 <p class="meta">{{ root.type | capitalize }} · {{ root.id }} · v{{ root.version }}</p><h1>{{ root.name }}</h1>
+{% if assistant_enabled %}<p><a href="{{ url_for('assistant_page', domain=domain, anchor=root.id) }}">Ask the local assistant</a></p>{% endif %}
 <div class="columns">
 <section class="panel"><h2>Relationships</h2>
 <ul class="entries">{% for edge in graph.edges %}

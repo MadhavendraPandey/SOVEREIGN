@@ -4,8 +4,10 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
+from .chunks import backfill
+
 MIGRATIONS = Path(__file__).with_name("migrations")
-SCHEMA = 1
+SCHEMA = 2
 
 
 @contextmanager
@@ -51,6 +53,8 @@ def migrate(path):
                         statement = ""
                 if statement.strip():
                     raise RuntimeError("Incomplete migration statement.")
+                if number == 2:
+                    backfill(db)
                 db.execute(f"PRAGMA user_version = {number}")
             db.execute(
                 "INSERT OR IGNORE INTO application_settings VALUES ('csrf_key', ?)",

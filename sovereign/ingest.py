@@ -1,6 +1,8 @@
 import json
 
+from .chunks import MAX_CHUNKS, replace_chunks
 from .db import canonical, transaction
+from .document_policy import check_document
 from .errors import Problem, missing
 from .identity import COMPARTMENTS, IDENTIFIER, digest, record_event, scope
 
@@ -100,17 +102,19 @@ def permitted(compartment, groups):
         raise missing()
 
 
-def get_object(db, domain, identifier, groups):
+def get_object(db, domain, identifier, groups, account):
     row = db.execute(
         "SELECT * FROM objects WHERE domain = ? AND id = ?", (domain, identifier),
     ).fetchone()
     if row is None:
         raise invalid()
     permitted(row["compartment"], groups)
+    if account is not None:
+        check_document(db, domain, identifier, account)
     return row
 
 
-def save_object(db, domain, row, groups):
+def save_object(db, domain, row, groups, account):
     permitted(row["compartment"], groups)
     current = db.execute(
         "SELECT * FROM objects WHERE domain = ? AND id = ?", (domain, row["id"]),
@@ -122,6 +126,8 @@ def save_object(db, domain, row, groups):
         )
     else:
         permitted(current["compartment"], groups)
+        if account is not None:
+            check_document(db, domain, row["id"], account)
         if (current["type"], current["compartment"]) != (row["type"], row["compartment"]):
             raise conflict()
         if current["name"] != row["name"]:
@@ -129,9 +135,9 @@ def save_object(db, domain, row, groups):
                        (row["name"], domain, row["id"]))
 
 
-def save_edge(db, domain, row, groups):
-    left = get_object(db, domain, row["from"], groups)
-    right = get_object(db, domain, row["to"], groups)
+def save_edge(db, domain, row, groups, account):
+    left = get_object(db, domain, row["from"], groups, account)
+    right = get_object(db, domain, row["to"], groups, account)
     if (left["type"], right["type"]) != EDGE_TYPES[row["type"]]:
         raise invalid()
     labels = (left["compartment"], right["compartment"])
@@ -150,9 +156,9 @@ def save_edge(db, domain, row, groups):
         db.execute("INSERT INTO edges VALUES (?, ?, ?, ?, ?)", (*key, compartment))
 
 
-def save_source(db, domain, row, groups):
-    document = get_object(db, domain, row["document_id"], groups)
-    asset = get_object(db, domain, row["asset_id"], groups)
+def save_source(db, domain, row, groups, account):
+    document = get_object(db, domain, row["document_id"], groups, account)
+    asset = get_object(db, domain, row["asset_id"], groups, account)
     if (document["type"], asset["type"]) != ("document", "equipment"):
         raise invalid()
     if document["compartment"] != row["compartment"]:
@@ -190,6 +196,7 @@ def save_source(db, domain, row, groups):
            ON CONFLICT(domain, id) DO UPDATE SET revision = excluded.revision""",
         (*key, row["revision"]),
     )
+    replace_chunks(db, domain, row["id"], row["revision"], row["text"])
 
 
 def import_records(db, domain, payload, actor, request_id, *, bootstrap=False):
@@ -205,7 +212,7 @@ def import_records(db, domain, payload, actor, request_id, *, bootstrap=False):
             db.execute("SAVEPOINT replay")
         for section, save in (("objects", save_object), ("edges", save_edge), ("sources", save_source)):
             for row in payload[section]:
-                save(db, domain, row, groups)
+                save(db, domain, row, groups, None if bootstrap else actor)
         if replay:
             db.execute("ROLLBACK TO replay")
             db.execute("RELEASE replay")
@@ -214,6 +221,8 @@ def import_records(db, domain, payload, actor, request_id, *, bootstrap=False):
                 count = db.execute(f"SELECT count(*) FROM {table} WHERE domain = ?", (domain,)).fetchone()[0]
                 if count > maximum:
                     raise invalid()
+            if db.execute("SELECT count(*) FROM source_chunks").fetchone()[0] > MAX_CHUNKS:
+                raise invalid()
             db.execute("INSERT INTO imports(domain, digest) VALUES (?, ?)", key)
             record_event(db, actor, domain, "import", checksum, request_id)
     return {"digest": checksum, "replayed": bool(replay)}

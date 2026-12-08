@@ -29,6 +29,7 @@ TOKEN = re.compile(r"[a-zA-Z0-9_-]{43}", re.ASCII)
 class Access:
     domain: str
     compartments: tuple[str, ...]
+    account: str
 
 
 def scope(db, account, domain, capability):
@@ -43,7 +44,7 @@ def scope(db, account, domain, capability):
         "SELECT compartment FROM grants WHERE domain = ? AND account = ? ORDER BY compartment",
         (domain, account),
     )
-    return Access(domain, tuple(row[0] for row in grants))
+    return Access(domain, tuple(row[0] for row in grants), account)
 
 
 def list_domains(db, account):
@@ -108,7 +109,7 @@ def open_session(db, username, password_hash, prior):
     return token
 
 
-def session_account(db, token, now=None):
+def session_account(db, token, now=None, *, touch=True):
     if not TOKEN.fullmatch(token):
         return None
     now = int(time.time()) if now is None else now
@@ -120,8 +121,9 @@ def session_account(db, token, now=None):
     ).fetchone()
     if row is None:
         return None
-    db.execute("UPDATE sessions SET last_seen = ? WHERE token_hash = ? AND last_seen < ?",
-               (now, key, now))
+    if touch:
+        db.execute("UPDATE sessions SET last_seen = ? WHERE token_hash = ? AND last_seen < ?",
+                   (now, key, now))
     return row["account"]
 
 

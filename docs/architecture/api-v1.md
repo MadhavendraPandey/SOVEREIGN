@@ -26,3 +26,22 @@ Each request may contain at most 1,000 records and 2 MiB. An established domain 
 ### Errors
 
 API error responses contain `{"error":{"code":"...","message":"..."}}`. A missing session returns 401. CSRF or cross-origin denial returns 403. Hidden records, absent IDs, superseded revisions and unsupported domain capabilities share the same 404 response. Expect 400 for invalid parameters or schema, 409 for conflicts, 413 for size limits, 415 for incorrect import media type and 429 for throttled sign-in. A storage failure or an unavailable readiness check returns 503. Readiness reports only the service state.
+
+
+## Sovereign AI
+
+The following routes share the Phase 1 session and CSRF controls. POST and DELETE requests require the signed session token in the CSRF header. The routes below use the prefix `/api/v1/domains/{domain}/ai` except for the model list.
+
+| Method and path | Input and result |
+|---|---|
+| GET `/api/v1/ai/models` | Configured model aliases, roles, context sizes and defaults. This describes the registry. Live model identity is checked before calls. |
+| POST `/index` | Optional `anchor` ontology ID and `limit` from 1 to 8. Returns `indexed` for the number of current permitted chunks saved in the model's vector namespace. |
+| POST `/search` | `query` up to 512 characters, optional ontology `anchor`, and mode `keyword`, `semantic` or `hybrid`. Returns actual mode and up to four authorized items with text, provenance and ranking methods. Semantic requires visible vectors. |
+| POST `/sessions` | Optional `anchor` and chat model alias `model`. Returns 201 with session ID, alias, anchor and expiry. |
+| GET `/sessions/{sid}` | Owner's session and up to 100 eligible attempts with usage, outcome and verified citations. |
+| DELETE `/sessions/{sid}` | Closes the session and clears its saved citation payloads. Returns 204. |
+| POST `/sessions/{sid}/ask` | `question` up to 512 characters. Returns `text/event-stream`. |
+
+An ask stream emits `status` for retrieval and generation, then each authorized `citation` and a terminal `done` or `error`. Each citation includes source and document IDs, exact revision, revision digest, chunk ordinal and chunk range, quote and exact quote offsets. The terminal event includes the request ID. `done` reports `answered` or `abstained`. Unknown evidence references, fabricated quotes and malformed output become abstentions. An unavailable model, timeout, authorization change or busy inference slot produces an error after streaming begins. The HTTP status may already be 200 when a stream emits an error. Read and act on the terminal event.
+
+AI sessions are private to their owners and expire after 24 hours. Source links use the existing current-revision authorization rules. See [deployment and authorization](rag.md).

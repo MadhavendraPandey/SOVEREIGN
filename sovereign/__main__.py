@@ -13,6 +13,7 @@ from werkzeug.security import generate_password_hash
 from . import ingest
 from .config import MAX_BODY, Settings
 from .db import connect, migrate, transaction
+from .document_policy import set_readers
 from .errors import Problem
 from .http import create_app
 from .identity import COMPARTMENTS, FIXTURE_DOMAINS, IDENTIFIER, ROLES, apply_membership, record_event
@@ -98,6 +99,12 @@ def main():
         if name == "revoke":
             command.add_argument("domain", choices=sorted(FIXTURE_DOMAINS))
 
+    acl = sub.add_parser("document-access", help="Set or clear a document reader allowlist.")
+    acl.add_argument("domain", choices=sorted(FIXTURE_DOMAINS))
+    acl.add_argument("document")
+    acl.add_argument("--readers", nargs="*", help="Replace the allowlist. An empty list denies all readers.")
+    acl.add_argument("--inherit", action="store_true", help="Remove the document-specific allowlist.")
+
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     os.umask(0o077)
@@ -128,6 +135,10 @@ def main():
                     if args.command == "account":
                         secret = password_prompt(args.username, from_stdin=args.password_stdin)
                     update_account(db, args.username, args.domain, args.role, args.compartments, secret)
+                elif args.command == "document-access":
+                    if args.inherit == (args.readers is not None):
+                        raise ValueError("Choose exactly one of --readers or --inherit.")
+                    set_readers(db, args.domain, args.document, args.readers or [], inherit=args.inherit)
                 else:
                     change_access(db, args.username, getattr(args, "domain", None))
     except (ValueError, RuntimeError, OSError, Problem) as exc:
