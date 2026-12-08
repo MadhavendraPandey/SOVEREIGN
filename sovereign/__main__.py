@@ -16,6 +16,7 @@ from .db import connect, migrate, transaction
 from .document_policy import set_readers
 from .errors import Problem
 from .http import create_app
+from .workflow_tools import seed_inventory
 from .identity import COMPARTMENTS, FIXTURE_DOMAINS, IDENTIFIER, ROLES, apply_membership, record_event
 
 FIXTURES = Path(__file__).resolve().parent.parent / "docs" / "research" / "fixtures"
@@ -72,6 +73,10 @@ def load_data(db, domain, fixture):
         db.execute("INSERT OR IGNORE INTO domains VALUES (?)", (domain,))
     data = {key: fixture[key] for key in ingest.KEYS}
     result = ingest.import_records(db, domain, data, "local-admin", secrets.token_hex(12), bootstrap=True)
+    inventory = ingest.parse((FIXTURES / "operations.json").read_bytes())
+    if inventory.get("synthetic") is not True:
+        raise ValueError("Inventory fixture must be synthetic.")
+    seed_inventory(db, domain, inventory[domain])
     print(f"{domain} fixture receipt {result['digest']} (replayed={result['replayed']})", flush=True)
 
 

@@ -11,9 +11,9 @@ from .db import transaction
 from .errors import Problem, missing
 
 ROLES = {
-    "viewer": {"browse"},
-    "requester": {"browse"},
-    "approver": {"browse"},
+    "viewer": {"browse", "workflow_run"},
+    "requester": {"browse", "workflow_run", "workflow_propose"},
+    "approver": {"browse", "workflow_run", "workflow_decide"},
     "auditor": set(),
     "importer": {"import"},
 }

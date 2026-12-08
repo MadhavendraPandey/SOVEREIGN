@@ -5,8 +5,8 @@
 | 0 · Research and planning | Inspect host and read primary sources. Select components, establish scope, create synthetic case files, model threats and define test oracles. | [State and evidence](PROJECT_STATE.md) |
 | 1 · Trusted data slice · complete | Provision isolated environment. Build migrations, scoped storage, sessions and importer. Deliver searchable-by-ID asset detail, graph links and curated document revisions in the browser. | AC-01 through AC-04. A working allowed and denied route in each domain, duplicate import and rollback evidence. |
 | Phase 3 · Sovereign AI and RAG, per owner scope | Delivers the previously planned grounded assistant plus vector indexing, hybrid retrieval, document-specific allowlists and sessions. | [AC-05–07 and AC-11 results](ACCEPTANCE.md). |
-| Future · Governed work order | Bind exact proposals, target versions and expiry. Add independent approval, audit chain, decision reconciliation and restore rehearsal. | AC-08 through AC-10 including duplicate approval and crash recovery. |
-| 4 · Portfolio validation | Freeze evaluation fixtures, harden UI, run access and capacity suites, rehearse both cases, package offline installation evidence and notices. | AC-12 through AC-14, all earlier gates rerun on the release candidate, published limitations and measured benchmark. |
+| Phase 4 · Agent orchestration and operational workflows | Five synthetic workflows, fixed agent permissions, local read-only MCP, independent approval and recovery. | [AC-08–AC-10 evidence](docs/benchmarks/workflows.md). |
+| Future · Portfolio validation | Freeze evaluation fixtures, harden UI, run access and capacity suites, rehearse both cases, package offline installation evidence and notices. | AC-12 through AC-14, all earlier gates rerun on the release candidate, published limitations and measured benchmark. |
 
 ## Phase 1 execution order
 

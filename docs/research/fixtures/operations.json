@@ -1,0 +1,52 @@
+{
+  "synthetic": true,
+  "industrial": [
+    {
+      "asset": "IND-E1",
+      "facility": "IND-F1",
+      "sku": "LABEL-76",
+      "label": "Sample label stock",
+      "on_hand": 18,
+      "required": 4,
+      "compartment": "general"
+    },
+    {
+      "asset": "IND-E1",
+      "facility": "IND-F1",
+      "sku": "ROLLER-P04",
+      "label": "Spare printer roller",
+      "on_hand": 0,
+      "required": 1,
+      "compartment": "general"
+    },
+    {
+      "asset": "IND-E1",
+      "facility": "IND-F1",
+      "sku": "SHOP-RESERVE",
+      "label": "Synthetic reserve bin",
+      "on_hand": 2,
+      "required": 1,
+      "compartment": "restricted"
+    }
+  ],
+  "workshop": [
+    {
+      "asset": "WK-E1",
+      "facility": "WK-F1",
+      "sku": "PREFILTER-D02",
+      "label": "Sample workshop pre-filter",
+      "on_hand": 2,
+      "required": 3,
+      "compartment": "general"
+    },
+    {
+      "asset": "WK-E1",
+      "facility": "WK-F1",
+      "sku": "TRAY-D02",
+      "label": "Filter service tray",
+      "on_hand": 4,
+      "required": 1,
+      "compartment": "general"
+    }
+  ]
+}

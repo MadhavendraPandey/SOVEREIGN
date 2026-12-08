@@ -6,6 +6,7 @@
 {% set by_id = dict(nodes) %}
 <p class="meta">{{ root.type | capitalize }} · {{ root.id }} · v{{ root.version }}</p><h1>{{ root.name }}</h1>
 {% if assistant_enabled %}<p><a href="{{ url_for('assistant_page', domain=domain, anchor=root.id) }}">Ask the local assistant</a></p>{% endif %}
+{% if root.type == "equipment" %}<p><a href="{{ url_for('workflow_console', domain=domain, asset=root.id) }}">Run an operational workflow</a></p>{% endif %}
 <div class="columns">
 <section class="panel"><h2>Relationships</h2>
 <ul class="entries">{% for edge in graph.edges %}

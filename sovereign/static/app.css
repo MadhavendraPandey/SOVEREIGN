@@ -41,3 +41,6 @@ button { border: 1px solid var(--accent); background: var(--accent); color: #142
 .evidence { white-space: pre-wrap; }
 
 textarea, select { font: inherit; border: 1px solid #778e95; border-radius: .3rem; padding: .55rem .75rem; background: #10171d; color: inherit; }
+
+#workflow-console [hidden] { display: none; }
+#workflow-console pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }

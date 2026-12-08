@@ -45,3 +45,22 @@ The following routes share the Phase 1 session and CSRF controls. POST and DELET
 An ask stream emits `status` for retrieval and generation, then each authorized `citation` and a terminal `done` or `error`. Each citation includes source and document IDs, exact revision, revision digest, chunk ordinal and chunk range, quote and exact quote offsets. The terminal event includes the request ID. `done` reports `answered` or `abstained`. Unknown evidence references, fabricated quotes and malformed output become abstentions. An unavailable model, timeout, authorization change or busy inference slot produces an error after streaming begins. The HTTP status may already be 200 when a stream emits an error. Read and act on the terminal event.
 
 AI sessions are private to their owners and expire after 24 hours. Source links use the existing current-revision authorization rules. See [deployment and authorization](rag.md).
+
+
+## Operational workflows
+
+Routes use `/api/v1/domains/{domain}/workflows`. State-changing requests require the standard signed session CSRF header.
+
+| Method and route | Contract |
+|---|---|
+| GET `/definitions` | Authorized definitions, model-independent step IDs, deadlines and approval requirements |
+| GET `/runs` | Up to 30 visible runs owned by the operator |
+| POST `/runs` | `definition`, `input.asset`; maintenance request also accepts `input.draft` (`template` or `local_ai`) and optional configured chat alias `input.model` for a local-model draft. Returns 201. |
+| GET `/runs/{rid}` | Scoped state, attempts, outputs, durations, proposal reference and verified chain |
+| POST `/runs/{rid}/advance` | Empty body. Claims and advances one authorized tool attempt. |
+| POST `/runs/{rid}/cancel` | Empty body. Cancels an in-progress run or unexecuted proposal. |
+| POST `/runs/{rid}/recover` | Empty body. Reopens an eligible interrupted or retryable attempt within its attempt limit. |
+| GET `/proposals` and `/proposals/{pid}` | Scoped reviewer queue and exact proposal. An owner can read their proposal. |
+| POST `/proposals/{pid}/decision` | A separate approver sends the reviewed `digest` and `choice` (`approve` or `reject`). Returns one durable receipt. |
+
+A stale authorized proposal returns 409 and expires with 410 when a decision reaches its expiry boundary. An unavailable or out-of-scope object returns 404. An incompatible run state returns 409 and tool timeouts return 504. Replaying the committed decision as the same authorized approver returns the same result. The [workflow guide](workflows.md) documents the local MCP endpoint and recovery policy.

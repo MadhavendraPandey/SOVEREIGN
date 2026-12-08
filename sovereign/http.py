@@ -10,7 +10,7 @@ from flask import Flask, g, jsonify, make_response, redirect, render_template, r
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from werkzeug.exceptions import HTTPException
 
-from . import catalog, rag_http
+from . import catalog, rag_http, workflow_http
 from .assistant import Assistant
 from .config import MAX_BODY, Settings
 from .db import check_schema, connect, transaction
@@ -18,6 +18,7 @@ from .errors import Problem, missing
 from .identity import authenticate, digest, list_domains, open_session, revoke, scope, session_account
 from .ingest import import_records, parse
 from .ollama import Ollama, Registry
+from .workflows import Workflows
 
 COOKIE = "sovereign_session"
 LOG = logging.getLogger("sovereign.http")
@@ -259,4 +260,5 @@ def create_app(settings=None, *, registry=None, model_client=None):
         return receipt, 200 if receipt["replayed"] else 201
 
     rag_http.register(app, assistant, token, identity, verify_csrf, digest)
+    workflow_http.register(app, Workflows(settings.database, assistant), token, identity, verify_csrf)
     return app

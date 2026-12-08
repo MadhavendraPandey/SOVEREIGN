@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Workflows · Sovereign{% endblock %}
+{% block content %}
+<h1>Operational workflows</h1>
+<div id="workflow-console" class="columns" data-domain="{{ domain }}">
+  <div class="stack">
+    <section class="panel">
+      <h2>Start a run</h2>
+      <form id="workflow-form" class="stack">
+        <label>Workflow
+          <select name="definition">
+            {% for item in definitions %}<option value="{{ item.id }}">{{ item.title }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Equipment ID <input name="asset" maxlength="64" required value="{{ asset }}"></label>
+        <label id="draft-row" hidden>Draft source
+          <select name="draft">
+            <option value="template">Maintenance template</option>
+            <option value="local_ai">Configured local model</option>
+          </select>
+        </label>
+        <button>Start and advance</button>
+      </form>
+      <p id="workflow-status" role="status"></p>
+    </section>
+    <section class="panel"><h2>My runs</h2><ul id="workflow-history" class="entries"></ul></section>
+  </div>
+  <div class="stack">
+    <section class="panel">
+      <h2>Run details</h2>
+      <div id="workflow-current"></div>
+      <div class="toolbar" id="workflow-controls" hidden>
+        <button type="button" id="workflow-advance">Advance</button>
+        <button type="button" id="workflow-recover">Recover</button>
+        <button type="button" id="workflow-cancel" class="secondary">Cancel</button>
+      </div>
+    </section>
+    <section class="panel" id="workflow-review" hidden>
+      <h2>Pending approvals</h2>
+      <ul id="workflow-queue" class="entries"></ul>
+    </section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='workflows.js') }}" defer></script>
+{% endblock %}

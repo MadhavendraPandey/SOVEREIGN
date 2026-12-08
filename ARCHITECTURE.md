@@ -17,7 +17,7 @@ flowchart LR
     Q --> S
 ```
 
-The diagram includes the planned work-order workflow. The requested Phase 3 implements local model selection, classification-aware retrieval, SSE and usage tracking. [RAG design](docs/architecture/rag.md) [Phase 1 evidence](docs/benchmarks/phase-1.md)
+Phase 4 adds durable workflow runs, typed tools, independent approvals and work orders. [Workflow design](docs/architecture/workflows.md) The requested Phase 3 implements local model selection, classification-aware retrieval, SSE and usage tracking. [RAG design](docs/architecture/rag.md) [Phase 1 evidence](docs/benchmarks/phase-1.md)
 
 | Module | Responsibility and boundary |
 |---|---|
@@ -26,14 +26,14 @@ The diagram includes the planned work-order workflow. The requested Phase 3 impl
 | Identity and policy | Map an opaque session to a local account. Load current memberships, independent role capabilities and compartment grants. Apply the same checks to HTML, API, jobs, citations and writes. |
 | Retrieval | Split text on paragraph boundaries with stable revision/ordinal IDs. Join FTS5 hits and persisted vectors to SQL-authorized document revisions and relationships. Rank within the visible corpus and merge lexical and cosine results by reciprocal rank. Recheck evidence at model dispatch and on release. |
 | Inference | Build a bounded prompt from at most four cited chunks. Use the preselected model, structured response schema, a single local endpoint and a hard deadline. Validate every citation against retrieved IDs. Display insufficient evidence on invalid or missing support. |
-| Orchestration | Persist typed job states. A bounded sequence retrieves evidence, makes up to one chat call, validates returned quotations and streams structured citations. The governed action workflow is a separate milestone. |
+| Orchestration | Persist typed job states. A bounded sequence retrieves evidence, makes up to one chat call, validates returned quotations and streams structured citations. The operational runner executes fixed, versioned plans and may pause for approval. |
 | Actions | Expose one write capability, create maintenance work order. Requester submits a proposal. A separate authorized approver confirms exact arguments and revision. The server checks both actors again and atomically records the effect. |
 | Evidence | Store mandatory audit events with domain writes. Store limited trace measurements by correlation ID with distinct retention and access rules. |
 | Interface | A domain switcher, asset table, relationship list, source drawer, question form, proposal queue and audit view share a server-rendered shell. Every control is keyboard accessible. Show source revision, lifecycle status, approver and service health in context. |
 
 **Read path.** Resolve the session, domain and scope server-side. Filter both endpoints before enumerating links or counts. Serve answers only after a fresh visibility check at model dispatch and again before presentation. Buffer answers until validation completes. Revocation hides stored answers, citations and job status when their dependencies are no longer visible. Search and browsing remain usable if Ollama is down.
 
-**Write path.** An inference job may suggest structured arguments. The server defines the action type, actor, domain and target. Only a human request creates a pending proposal. Approval and execution are a single local transaction. Local graph changes have no outbound equipment or ticketing-system side effects.
+**Write path.** An inference job may suggest structured arguments. The server defines the action type, actor, domain and target. A human starts the maintenance-request workflow. The workflow may stage a proposal that incorporates a validated model suggestion. Approval and execution are a single local transaction. Local graph changes have no outbound equipment or ticketing-system side effects.
 
 **Storage and concurrency.** Use one SQLite connection per request or worker, foreign keys on each connection, WAL, a bounded busy timeout and short write transactions. Run one application instance per database. A short authorization transaction serializes the bounded loopback send with policy updates. The app releases it before waiting for model I/O. Index memberships by principal/domain, graph edges by both endpoints, and jobs by state. See the [data contracts](docs/architecture/contracts.md).
 
