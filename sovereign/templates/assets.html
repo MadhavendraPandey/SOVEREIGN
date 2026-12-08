@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ domain | capitalize }} assets · Sovereign{% endblock %}
+{% block content %}
+<p class="meta">Equipment catalogue</p><h1>{{ domain | capitalize }} assets</h1>
+<form method="get" action="{{ url_for('asset_list', domain=domain) }}" class="toolbar">
+  <label>Exact asset ID <input name="id" value="{{ query }}" maxlength="64"></label>
+  <button>Find asset</button>
+  {% if query %}<a href="{{ url_for('asset_list', domain=domain) }}">Clear</a>{% endif %}
+</form>
+<section class="panel">
+  <h2>{{ result.total }} visible {{ 'asset' if result.total == 1 else 'assets' }}</h2>
+  {% if result["items"] %}
+  <ul class="entries">
+    {% for asset in result["items"] %}
+    <li><a href="{{ url_for('object_detail', domain=domain, object_id=asset.id) }}">{{ asset.name }}</a><span class="meta">{{ asset.id }} · v{{ asset.version }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>No assets found.</p>{% endif %}
+  {% if result.offset > 0 or result.offset + result.limit < result.total %}
+  <nav class="pager" aria-label="Asset pages">
+    {% if result.offset > 0 %}<a href="{{ url_for('asset_list', domain=domain, id=query, offset=[result.offset-result.limit,0]|max, limit=result.limit) }}">Previous</a>{% endif %}
+    {% if result.offset + result.limit < result.total %}<a href="{{ url_for('asset_list', domain=domain, id=query, offset=result.offset+result.limit, limit=result.limit) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

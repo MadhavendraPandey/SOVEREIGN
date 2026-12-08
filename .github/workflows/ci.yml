@@ -1,0 +1,40 @@
+name: Phase 1 CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            lock: windows-cp313.lock
+          - os: ubuntu-latest
+            lock: linux-cp313.lock
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13.14'
+      - run: python -m pip install --require-hashes --only-binary=:all: -r docs/architecture/${{ matrix.lock }}
+      - run: python -m pip check
+      - run: python -m unittest discover -v
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: sovereign-ci
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: docker compose config --quiet
+      - run: docker compose up --build --wait --wait-timeout 60
+      - run: python -m tests.live_smoke --docker "$COMPOSE_PROJECT_NAME"
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down --volumes

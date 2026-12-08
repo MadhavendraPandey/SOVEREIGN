@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Request unavailable · Sovereign{% endblock %}
+{% block content %}
+<section class="panel narrow"><h1>{{ message }}</h1><p class="meta">Status {{ status }}</p>
+<a href="{{ url_for('home') }}">Return to workspaces</a></section>
+{% endblock %}

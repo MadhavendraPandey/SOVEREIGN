@@ -1,0 +1,24 @@
+# Threat model
+
+Assets include source text and revisions, object relationships, membership and clearance, model-bound context, decisions, credentials, audit continuity and availability. Entry points are local browser requests, reviewed fixture import, model replies, dependency installation, backups and the operator CLI. Trust boundaries are browser → app, untrusted content → retrieval/model, app → shared Ollama, and process → local files. The policy service mediates all business operations. Local OS administrators and the model service are trusted infrastructure.
+
+Severity below is the impact if the control fails in this prototype. Gates refer to [acceptance tests](ACCEPTANCE.md).
+
+| Scenario and actor | Impact | Control and detection | Verification and residual exposure |
+|---|---|---|---|
+| Another local browser origin submits a decision using a signed-in session | High · unauthorized write | Exact Host and Origin, CSRF token, strict cookie, POST-only effects, separate approver | AC-04/09. Malware with account access remains privileged. |
+| A user guesses an object, citation, trace or job in another domain | High · disclosure | Scoped composite keys and joins for lists, direct reads, counts and both link endpoints. Generic missing response. Log denial category. | AC-02/03/04/11. Fine timing differences still require measurement. |
+| Restricted text affects search results or a prompt | High · indirect disclosure | Index by domain and compartment, authorize before ranking and before dispatch. Inspect boundary payload with synthetic canaries. | AC-05/12. Previously seen information cannot be recalled. |
+| Access changes during generation or while a draft awaits approval | High · stale authority | Recheck at dispatch, display and decision. Bind versions and both principals. Invalidate cached dependencies. | AC-05/09. Bytes already delivered to trusted Ollama remain in that process until released. |
+| Imported text steers the model toward an unauthorized action | High · integrity | Data-only importer, closed response schema, fixed tool registry and human initiation. Reject unknown fields. | AC-08/12. The model can still produce misleading prose. |
+| A model invents an answer or cites unrelated evidence | Medium · decision error | Require current retrieved IDs, show excerpts, permit abstention, review expected facts and relevance. | AC-06. Citation membership alone cannot establish entailment. |
+| A reviewer confirms altered arguments, or a concurrent retry creates two orders | High · integrity | Immutable digest, version check, expiry, separate identity, unique proposal key and one audited transaction. | AC-08/09/10. Two colluding authorized users can approve a poor decision. |
+| Malformed fixture, large query or expensive inference exhausts memory | Medium · availability | File, token, result, traversal, concurrency and time limits. Bound retries and disk use. Surface refusal reason. | AC-01/03/07/14. Other applications compete for the same resources. |
+| Revoked, guessed or stolen credentials are reused | High · impersonation | Salted password hashes, throttling, random revocable sessions, login rotation and account disable. | AC-04. Local malware can read process memory. |
+| Browser executes imported text or stale responses appear after logout | High · disclosure | Escape output, restrictive CSP, private no-store, per-request checks, session invalidation. | AC-04/12/13. Screen captures are outside app control. |
+| Model tag drifts, service redirects, or external dependency changes | High · supply chain or egress | Verify local model digest, literal endpoint, no redirects/proxies, package hash lock and licence inventory. | AC-06/14. Host and upstream binary provenance remain trust assumptions. |
+| Audit modification, missing event, clock change or restored old backup conceals a write | High · repudiation | Atomic audit, monotonic sequence, hash chain, checkpoint outside active DB, integrity and restore drill. | AC-09/10. An OS administrator controlling all copies can forge history. |
+| Private material escapes via logs, backups or error pages | High · disclosure | Field allowlist, retention, ACL checks, no debug output, scoped auditor view, checkpointed exports. | AC-10/11/12. Backups inherit host-level risk. |
+| Process crash, full disk or shared service outage interrupts a workflow | Medium · availability | Atomic writes, offline browse, interrupted-job terminal state, bounded timeouts and verified restore. | AC-06/07/09/10. A lone laptop remains a single failure domain. |
+
+Reassess threats when adding a connector, new action, remote user, new model endpoint, semantic index or operating-system identity boundary. Record affected assets, control owner, new regression case and residual risk before enabling the change.

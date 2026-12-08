@@ -1,0 +1,20 @@
+# SOVEREIGN
+
+**Secure AI Operations Platform · Phase 1 · trusted data foundation · 8 December 2026**
+
+A maintenance coordinator needs to know which inspection is due, where that requirement came from, and who can authorize a work order. SOVEREIGN connects those steps in a local Windows application. An operator can trace a recommendation back to a permitted source revision. A second person must approve a proposed change before it becomes a work order.
+
+Run the application natively on Windows or under Docker Compose. Phase 1 includes local sign-in, synthetic imports, scoped asset and relationship views, and current source revisions. [Setup and deployment](docs/architecture/development.md) · [HTTP API](docs/architecture/api-v1.md)
+
+| Start here | What you can inspect |
+|---|---|
+| [Architecture](ARCHITECTURE.md) and [data contracts](docs/architecture/contracts.md) | Boundaries, storage, permission checks and transactional writes |
+| [Industrial case](docs/research/fixtures/industrial.json) and [administrative workshop case](docs/research/fixtures/workshop.json) | Source records, restricted evidence, expected citations and proposed actions |
+| [Research](REFERENCES.md) and [selection decisions](docs/research/component-selection.md) | Primary sources, licence boundaries and reasons for choosing each dependency |
+| [Hardware and sizing](docs/benchmarks/laptop.md) | Windows measurements, admission limits and verification protocol |
+| [Security architecture](SECURITY.md) and [threat model](THREAT_MODEL.md) | Trust assumptions, policy and residual exposure |
+| [Requirements](REQUIREMENTS.md), [acceptance](ACCEPTANCE.md) and [traceability](docs/research/requirement-traceability.md) | Which evidence will demonstrate each capability |
+| [Roadmap](ROADMAP.md) and [current state](PROJECT_STATE.md) | Build order, validation status and open gates |
+| [Licensing](LICENSING.md) and [contributor instructions](AGENTS.md) | Conditions for reuse and for working beside existing personal AI services |
+
+**Try the trusted data slice.** Seed both synthetic workspaces, then sign in to browse an asset and its current source revision. Each account sees only its authorized domain and compartments. [Phase 1 verification](docs/benchmarks/phase-1.md)

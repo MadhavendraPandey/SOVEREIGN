@@ -1,0 +1,18 @@
+# Licensing and provenance
+
+**Distribution boundary.** This phase contains original planning text, invented JSON records and a hash manifest. It includes no upstream source, model weights, corporate logos or copied product UI. The owner has not selected a public licence for original SOVEREIGN material. Make that decision before distributing the project with reuse permissions.
+
+| Selected item | Finding | Handling |
+|---|---|---|
+| CPython 3.13.14 and sqlite3 | CPython uses the PSF licence and includes third-party notices. SQLite core is dedicated to the public domain. | Use the installed interpreter. Preserve the distribution's licence material if it is ever bundled. [Python](https://docs.python.org/3/license.html) · [SQLite](https://www.sqlite.org/copyright.html) |
+| Flask, Werkzeug, Jinja2, MarkupSafe, Click and ItsDangerous | The selected wheels include BSD three-clause terms. Werkzeug also includes a separate icon notice. | Preserve all bundled notices and disclaimers with any redistributed wheels. See [Windows lock](docs/architecture/windows-cp313.lock). |
+| Blinker | The 1.9.0 wheel contains an MIT permission notice. | Retain copyright and permission notice with redistribution. |
+| Waitress | Version 3.0.2 ships the Zope Public License 2.1. | Preserve copyright and licence text. Mark modified files as required if modifying the distribution. Use stock wheels. |
+| Ollama | The inspected service source has an MIT licence. | Access the existing installation through its HTTP API. The runtime licence does not grant rights to weights. [Code and licence evidence](docs/research/open-source-analysis.md) |
+| Local qwen2.5:3b candidate | The installed manifest identifies a Qwen Research License Agreement dated 19 September 2024. It limits the grant to non-commercial research or evaluation and calls for a separate licence for commercial use. | Use only for eligible local evaluation after reviewing the complete terms. Exclude the weights and model-derived artifacts from release packaging pending rights review. Independently license any replacement model. [Upstream model licence](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE) |
+
+The local model licence layer hash was verified against the manifest: `b5c0e5cf74cf51af1ecbc4af597cfcd13fd9925611838884a681070838a14a50`. The manifest digest and weight size are in the [hardware record](docs/benchmarks/laptop.md). Treat a changed digest as a new candidate requiring review.
+
+Onyx and Langfuse both have per-directory enterprise restrictions. PyRIT includes third-party material. Promptfoo includes separately attributed code. xyflow's library licence applies to the library. Do not assume a root licence covers every example, dataset, asset or hosted offering. Apache-licensed candidates may require preservation of NOTICE material and change notices. Inspect each proposed file and release before reuse. [Pinned repository reviews](docs/research/open-source-analysis.md)
+
+**Release evidence.** For each shipped file or package record name, version, digest, origin, applicable licence, copyright and included notices. Keep the dependency manifest and model register separate. Produce a package inventory, run the dependency advisory check for those exact versions, and archive notices alongside a distributable wheelhouse. The current lock identifies selected artifacts and has not been assessed as a security advisory report. Palantir and iDEX materials are cited for comparison. No affiliation or rights transfer is claimed.

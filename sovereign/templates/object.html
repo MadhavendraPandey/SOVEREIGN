@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ graph.nodes[0].name }} · Sovereign{% endblock %}
+{% block content %}
+{% set root = graph.nodes[0] %}
+{% set nodes = graph.nodes | groupby('id', case_sensitive=true) %}
+{% set by_id = dict(nodes) %}
+<p class="meta">{{ root.type | capitalize }} · {{ root.id }} · v{{ root.version }}</p><h1>{{ root.name }}</h1>
+<div class="columns">
+<section class="panel"><h2>Relationships</h2>
+<ul class="entries">{% for edge in graph.edges %}
+<li><a href="{{ url_for('object_detail', domain=domain, object_id=edge.from) }}">{{ by_id[edge.from][0].name }}</a>
+<span class="meta">{{ edge.type }}</span>
+<a href="{{ url_for('object_detail', domain=domain, object_id=edge.to) }}">{{ by_id[edge.to][0].name }}</a></li>
+{% else %}<li>No visible relationships.</li>{% endfor %}</ul></section>
+<section class="panel"><h2>Current source revisions</h2>
+<ul class="entries">{% for source in graph.sources %}
+<li><a href="{{ url_for('source_detail', domain=domain, identifier=source.id, revision=source.revision) }}">{{ source.title }}</a>
+<span class="meta">{{ source.id }} · revision {{ source.revision }}</span></li>
+{% else %}<li>No visible sources.</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

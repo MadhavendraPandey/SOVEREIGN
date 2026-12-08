@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Workspaces · Sovereign{% endblock %}
+{% block content %}
+<div class="heading"><div><p class="meta">Signed in as {{ account }}</p><h1>Workspaces</h1></div>
+<form method="post" action="{{ url_for('logout') }}">
+<input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Sign out</button>
+</form></div>
+<ul class="cards">
+{% for name in domains %}
+<li class="panel"><a class="card-title" href="{{ url_for('asset_list', domain=name) }}">{{ name | capitalize }}</a>
+<p>{{ 'Industrial maintenance records' if name == 'industrial' else 'Administrative equipment maintenance' }}</p></li>
+{% else %}
+<li class="panel">No asset workspaces are available for this account.</li>
+{% endfor %}
+</ul>
+{% endblock %}

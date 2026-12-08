@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sovereign{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <nav aria-label="Primary"><a class="brand" href="{{ url_for('home') }}">Sovereign</a>
+    {% if domain %}<a href="{{ url_for('asset_list', domain=domain) }}">{{ domain | capitalize }} assets</a>{% endif %}
+    </nav>
+    <span class="boundary">Synthetic data</span>
+  </header>
+  <main id="main">{% block content %}{% endblock %}</main>
+</body>
+</html>

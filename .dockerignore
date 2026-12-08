@@ -1,0 +1,11 @@
+**
+!sovereign/
+!sovereign/**
+**/__pycache__
+!docs/
+!docs/architecture/
+!docs/architecture/linux-cp313.lock
+!docs/research/
+!docs/research/fixtures/
+!docs/research/fixtures/*.json
+!Dockerfile
