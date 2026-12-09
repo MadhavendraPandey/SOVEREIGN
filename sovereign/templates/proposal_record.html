@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Approval record · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">Governance lineage</p><h1>Approval record</h1>
+<p class="technical">{{ item.proposal_id }} · {{ item.state }} · {{ item.category }}</p>
+<div class="columns">
+<section class="panel"><h2>Proposed action</h2>
+<p>{{ item.draft_origin | replace('_', ' ') }} · requested by {{ item.requester }}</p>
+<p><a href="{{ url_for('object_detail', domain=domain, object_id=item.asset) }}">{{ item.asset }}</a> · requested at version {{ item.target_version }}</p>
+<p class="technical">{{ item.digest }}</p>
+{% if item.state == 'pending' and 'workflow_decide' in permissions | default([]) %}
+<a href="{{ url_for('approval_centre', domain=domain, proposal=item.proposal_id) }}">Review exact proposal</a>{% endif %}
+{% if item.work_order %}<p><a href="{{ url_for('object_detail', domain=domain, object_id=item.work_order) }}">Open work order {{ item.work_order }}</a></p>{% endif %}
+{% if account == item.requester %}<p><a href="{{ url_for('workflow_console', domain=domain, run=item.run) }}">Open originating run</a></p>{% endif %}
+</section>
+<section class="panel"><h2>Review and audit receipt</h2>
+{% if item.decision %}
+<p>{{ item.decision.reviewer }} · {{ item.decision.choice }} · {{ item.decision.made_at | utc_time }}</p>
+<p class="technical">Request {{ item.decision.request_id }}</p>
+{% if event %}<p>Recorded event {{ event.sequence }} · {{ event.action | replace('_', ' ') }} · {{ 'chain verified' if verified else 'chain mismatch' }}</p>
+<code>{{ event.hash }}</code>{% endif %}
+{% else %}<p>No human decision recorded.</p>{% endif %}
+</section>
+<section class="panel"><h2>Supporting evidence</h2><ul class="entries">
+{% for reference in item.dependencies if reference[0] == 'source' %}
+<li><a href="{{ url_for('source_detail', domain=domain, identifier=reference[1], revision=reference[2]) }}">{{ reference[1] }} · revision {{ reference[2] }}</a>
+<code>{{ reference[3] }}</code></li>{% endfor %}
+</ul></section>
+</div>
+{% endblock %}

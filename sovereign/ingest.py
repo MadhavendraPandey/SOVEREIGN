@@ -231,5 +231,12 @@ def import_records(db, domain, payload, actor, request_id, *, bootstrap=False, c
             if db.execute("SELECT count(*) FROM source_chunks").fetchone()[0] > MAX_CHUNKS:
                 raise invalid()
             db.execute("INSERT INTO imports(domain, digest) VALUES (?, ?)", key)
+            identifiers = {row["id"] for row in payload["objects"]}
+            for row in payload["sources"]:
+                identifiers.update((row["document_id"], row["asset_id"]))
+            for row in payload["edges"]:
+                identifiers.update((row["from"], row["to"]))
+            db.executemany("INSERT INTO object_imports VALUES (?,?,?)",
+                           ((domain, identifier, checksum) for identifier in sorted(identifiers)))
             record_event(db, actor, domain, "import", checksum, request_id)
     return {"digest": checksum, "replayed": bool(replay)}

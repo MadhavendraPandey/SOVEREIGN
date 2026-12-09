@@ -1,0 +1,58 @@
+{% extends "report_document.html" if download else "base.html" %}
+{% block title %}Operations report · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">Intelligence reporting</p>
+<div class="heading"><div><h1>Operations report</h1>
+<p class="technical">{{ domain | capitalize }} · {{ report.generated }} · requested by {{ report.author }}</p>
+</div>{% if not download %}<a class="action-link" href="{{ url_for('reports', domain=domain, asset=asset, download=1) }}">Download HTML</a>{% endif %}</div>
+{% if asset and not download %}<p><a href="{{ url_for('reports', domain=domain) }}">View organisation report</a></p>{% endif %}
+<section class="panel">
+  <h2>Executive summary</h2>
+  <div class="metric-strip">
+    <div><strong>{{ report.equipment | length }}</strong><span>Visible equipment records</span></div>
+    <div><strong>{{ report.shortages | length }}</strong><span>Stock lines below requirement</span></div>
+    <div><strong>{{ report.completed }}</strong><span>Completed recent owned runs</span></div>
+  </div>
+  <p class="meta">Deterministic snapshot of current records and scoped workflow results.</p>
+</section>
+<div class="columns product-grid">
+<section class="panel"><h2>Equipment condition and maintenance evidence</h2>
+<ul class="entries">
+{% for record in report.equipment %}
+<li><a href="{{ url_for('object_detail', domain=domain, object_id=record.id, _external=download) }}">{{ record.name }}</a>
+<span class="technical">{{ record.id }} · {{ record.compartment }}</span>
+{% if not asset %}<a href="{{ url_for('reports', domain=domain, asset=record.id, _external=download) }}">Equipment report</a>{% endif %}
+{% if record.checklist %}
+<ul>{% for check in record.checklist %}<li>{{ check.requirement }} · {{ check.state | replace('_', ' ') }}</li>{% endfor %}</ul>
+{% endif %}</li>
+{% else %}<li>No visible equipment.</li>{% endfor %}
+</ul></section>
+<section class="panel"><h2>Inventory shortages</h2>
+{% if report.shortages %}
+<div class="scroll-table" tabindex="0" aria-label="Inventory shortages" role="region">
+<table><thead><tr><th scope="col">SKU</th><th scope="col">Equipment</th><th scope="col">On hand</th><th scope="col">Required</th><th scope="col">Shortfall</th></tr></thead>
+<tbody>{% for row in report.shortages %}<tr><td class="technical">{{ row.sku }}</td><td>{{ row.asset }}</td><td>{{ row.on_hand }}</td><td>{{ row.required }}</td><td>{{ row.required - row.on_hand }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>No visible stock lines below requirement.</p>{% endif %}
+</section>
+<section class="panel"><h2>Supporting sources</h2><ul class="entries">
+{% for row in report.sources %}<li><a href="{{ url_for('source_detail', domain=domain, identifier=row.id, revision=row.revision, _external=download) }}">{{ row.title }}</a>
+<span class="technical">{{ row.id }} · r{{ row.revision }}</span></li>
+{% else %}<li>No visible sources.</li>{% endfor %}</ul>
+{% for quote in report.excerpts %}<blockquote>{{ quote.excerpt }}
+<p><a href="{{ url_for('source_detail', domain=domain, identifier=quote.source_id, revision=quote.revision, _external=download) }}">{{ quote.source_id }} · revision {{ quote.revision }}</a></p></blockquote>{% endfor %}
+</section>
+<section class="panel"><h2>Operational activity and governance</h2><ul class="entries">
+{% for run in report.runs %}
+<li><a href="{{ url_for('workflow_console', domain=domain, run=run.id, _external=download) }}">{{ run.definition }}</a>
+<span class="technical">{{ run.asset }} · {{ run.state }} · {{ run.updated_at | utc_time }}</span>
+<a href="{{ url_for('audit_centre', domain=domain, run=run.id, _external=download) }}">Audit</a>
+{% if run.proposal %}<a href="{{ url_for('proposal_record', domain=domain, proposal_id=run.proposal.id, _external=download) }}">Approval record</a>{% endif %}</li>
+{% else %}<li>No visible owned workflow runs.</li>{% endfor %}
+</ul>
+{% if report.decisions %}<h3>My decisions</h3><ul class="entries">
+{% for item in report.decisions %}<li><a href="{{ url_for('proposal_record', domain=domain, proposal_id=item.proposal_id, _external=download) }}">{{ item.asset }} · {{ item.decision.choice }}</a>
+<span class="technical">{{ item.state }} · {{ item.decision.made_at | utc_time }}</span></li>{% endfor %}
+</ul>{% endif %}
+</section>
+</div>
+{% endblock %}

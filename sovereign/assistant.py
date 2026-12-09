@@ -70,6 +70,11 @@ def token_count(result, key):
     return value if type(value) is int and 0 <= value <= 1_000_000 else None
 
 
+def run_evidence_visible(db, access, anchor, evidence):
+    keys = json.loads(evidence)
+    return not keys or len(retrieval.visible_keys(db, access, anchor, keys)) == len(keys)
+
+
 def ms(started):
     return round((time.monotonic() - started) * 1000)
 
@@ -238,8 +243,7 @@ class Assistant:
                 """SELECT * FROM ai_runs WHERE session_id=? ORDER BY created DESC, rowid DESC LIMIT 100""", (sid,),
             )
             for row in rows:
-                keys = json.loads(row["evidence"])
-                if keys and len(retrieval.visible_keys(db, access, session["anchor"], keys)) != len(keys):
+                if not run_evidence_visible(db, access, session["anchor"], row["evidence"]):
                     continue
                 item = {key: row[key] for key in (
                     "id", "created", "state", "outcome", "retrieval_ms", "first_token_ms",

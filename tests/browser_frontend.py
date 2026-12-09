@@ -91,6 +91,7 @@ def main():
     parser.add_argument("--port", type=int, default=18768)
     parser.add_argument("--live", action="store_true", help="Use the configured Ollama listener.")
     parser.add_argument("--demo", action="store_true", help="Populate the integrated Phase 7 demonstration pack.")
+    parser.add_argument("--product", action="store_true", help="Exercise the Phase 8 integrated workspace journey.")
     parser.add_argument("--unavailable-endpoint", help="Unused loopback endpoint for the live outage test.")
     parser.add_argument("--metrics", type=Path)
     options = parser.parse_args()
@@ -134,6 +135,7 @@ def main():
         env = dict(os.environ, SOVEREIGN_FIXTURE_PASSWORD=password)
         if options.demo:
             env["SOVEREIGN_BROWSER_DEMO"] = "1"
+        script = Path(__file__).with_name("browser_product.cjs") if options.product else Path(__file__).with_suffix(".cjs")
         outage = None
         meter = None
         try:
@@ -148,19 +150,20 @@ def main():
                 meter = Meter()
                 meter.thread.start()
             cpu_started = time.process_time()
-            subprocess.run(["node", str(Path(__file__).with_suffix(".cjs")), str(options.driver.resolve()),
+            subprocess.run(["node", str(script), str(options.driver.resolve()),
                             str(options.browser.resolve()), settings.origin, str(options.screenshots.resolve()),
                             str(scratch)], env=env, check=True)
             with connect(settings.database) as db:
                 orders = dict(db.execute("SELECT domain,count(*) FROM maintenance_orders GROUP BY domain"))
-                if orders != {"industrial": 1, "workshop": 1}:
-                    raise RuntimeError(f"Expected one approved work order in each domain, observed {orders}.")
+                expected_orders = {"industrial": 1} if options.product else {"industrial": 1, "workshop": 1}
+                if orders != expected_orders:
+                    raise RuntimeError(f"Unexpected approved work orders: {orders}.")
                 if live:
                     rows = [dict(row) for row in db.execute(
                         """SELECT s.domain,r.state,r.outcome,r.first_token_ms,r.generation_ms,r.elapsed_ms,r.output_tokens
                            FROM ai_runs r JOIN ai_sessions s ON s.id=r.session_id ORDER BY r.rowid""")]
                     outage_domains = {row["domain"] for row in rows if row["outcome"] == "model_unavailable"}
-                    expected = 12 if options.demo else 8
+                    expected = 2 if options.product else 12 if options.demo else 8
                     if len(live.responses) != expected or (outage and outage_domains != set(orders)):
                         raise RuntimeError(f"Expected {expected} live completions and both outage results.")
                     if options.metrics:

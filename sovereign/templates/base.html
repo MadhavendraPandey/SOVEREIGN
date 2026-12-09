@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
 <body>
+  {% set palette = (permissions | default([])) or ((account | default('')) and not domain) %}
   <a class="skip" href="#main">Skip to content</a>
   <div class="shell">
     <aside class="rail">
@@ -16,8 +17,10 @@
         <nav aria-label="Primary">
           <span class="eyebrow">Operations</span>
           <a href="{{ url_for('home') }}">Overview</a>
+          {% if palette %}<a href="{{ url_for('global_search') }}">Search all organisations</a>{% endif %}
           {% if domain and 'workflow_run' in permissions | default([]) %}
           <a href="{{ url_for('workflow_console', domain=domain) }}">Workflows</a>
+          <a href="{{ url_for('agents', domain=domain) }}">Agent catalogue</a>
           <a href="{{ url_for('audit_centre', domain=domain) }}">Execution audit</a>
           {% endif %}
           {% if domain and 'workflow_decide' in permissions | default([]) %}
@@ -26,6 +29,8 @@
           {% if domain and 'browse' in permissions | default([]) %}
           <span class="eyebrow">Data &amp; intelligence</span>
           <a href="{{ url_for('data_explorer', domain=domain) }}">Data explorer</a>
+          <a href="{{ url_for('reports', domain=domain) }}">Operations report</a>
+          <a href="{{ url_for('model_workspace', domain=domain) }}">Local models</a>
           <a href="{{ url_for('system_centre', domain=domain) }}">System health</a>
           {% endif %}
           {% if domain and 'security_report' in permissions | default([]) %}
@@ -33,6 +38,11 @@
           {% endif %}
           {% if domain and 'import' in permissions | default([]) %}
           <a href="{{ url_for('import_centre', domain=domain) }}">Import fixture</a>
+          {% endif %}
+          {% if domain and permissions | default([]) %}
+          <span class="eyebrow">Workspace</span>
+          <a href="{{ url_for('notification_centre', domain=domain) }}">Notifications</a>
+          <a href="{{ url_for('access_workspace', domain=domain) }}">Workspace access</a>
           {% endif %}
         </nav>
       </details>
@@ -46,13 +56,19 @@
           {% endif %}
         </nav>
         {% if domain and 'browse' in permissions | default([]) %}
-        <form class="shell-search" action="{{ url_for('data_explorer', domain=domain) }}" role="search">
+        <form class="shell-search" action="{{ url_for('global_search', domain=domain) }}" role="search">
           <input name="q" type="search" maxlength="80" aria-label="Search this workspace" placeholder="Find an object">
           <button type="submit" class="secondary">Search</button>
         </form>
         {% endif %}
+        {% if domain is not defined and account is defined %}
+        <form class="shell-search" action="{{ url_for('global_search') }}" role="search">
+          <input name="q" type="search" maxlength="80" aria-label="Search all organisations" placeholder="Search all organisations" required>
+          <button class="secondary">Search</button>
+        </form>
+        {% endif %}
         <div class="top-actions">
-          {% if permissions | default([]) %}<button type="button" class="secondary" id="quick-open" hidden
+          {% if palette %}<button type="button" class="secondary" id="quick-open" hidden
             aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">Quick navigation</button>{% endif %}
           <span class="boundary">Synthetic data</span>
         </div>
@@ -60,7 +76,7 @@
       <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
     </div>
   </div>
-  {% if permissions | default([]) %}
+  {% if palette %}
   <dialog id="quick-navigation" class="panel" aria-labelledby="quick-title">
     <div class="heading"><h2 id="quick-title">Quick navigation</h2>
       <form method="dialog"><button class="secondary">Close</button></form>

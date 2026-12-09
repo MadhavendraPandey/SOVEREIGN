@@ -10,7 +10,7 @@ from flask import Flask, g, jsonify, make_response, redirect, render_template, r
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from werkzeug.exceptions import HTTPException
 
-from . import catalog, rag_http, workflow_http
+from . import catalog, product_http, rag_http, workflow_http
 from .assistant import Assistant
 from .config import MAX_BODY, Settings
 from .db import check_schema, connect, transaction
@@ -130,11 +130,15 @@ def create_app(settings=None, *, registry=None, model_client=None):
             raise Problem(415, "json_required", "Use application/json.")
         return request.get_data(cache=False)
 
-    def credential():
+    def form_token(db):
+        return csrf(db).dumps("session:" + digest(token()))
+
+    def credential(supplied=None):
         value = token()
         with connect(settings.database) as db:
             account = identity(db)
-            verify_csrf(db, "session:" + digest(value), request.headers.get("X-CSRF-Token"), 1800)
+            verify_csrf(db, "session:" + digest(value),
+                        request.headers.get("X-CSRF-Token") if supplied is None else supplied, 1800)
             admit_operation(db, account)
         return value
 
@@ -359,5 +363,7 @@ def create_app(settings=None, *, registry=None, model_client=None):
             return {}
 
     rag_http.register(app, assistant, token, identity, credential, signal)
-    workflow_http.register(app, Workflows(settings.database, assistant), token, credential, signal)
+    workflows = Workflows(settings.database, assistant)
+    workflow_http.register(app, workflows, token, credential, signal)
+    product_http.register(app, workflows, settings, registry, token, credential, form_token)
     return app

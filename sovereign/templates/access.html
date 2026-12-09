@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Workspace access · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">Administration &amp; governance</p><h1>Workspace access</h1>
+<div class="columns">
+<section class="panel"><h2>Current identity</h2><dl>
+<dt>Account</dt><dd class="technical">{{ member.account }}</dd>
+<dt>Organisation</dt><dd>{{ domain | capitalize }}</dd>
+<dt>Assigned role</dt><dd>{{ member.role | capitalize }}</dd>
+<dt>Classification grants</dt><dd>{{ member.compartments | join(', ') or 'None' }}</dd></dl></section>
+<section class="panel"><h2>Effective controls</h2><ul class="entries">{% for permission in member.permissions %}<li>{{ permission | replace('_', ' ') }}</li>{% endfor %}</ul>
+<p>Document-specific visibility rules and independent approval also apply.</p>
+{% if 'security_report' in permissions | default([]) %}<p><a href="{{ url_for('security_centre', domain=domain) }}">Security assurance</a></p>{% endif %}
+{% if 'browse' in permissions | default([]) %}<p><a href="{{ url_for('system_centre', domain=domain) }}">Application health and deployment</a></p>{% endif %}
+</section></div>
+{% endblock %}

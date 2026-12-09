@@ -13,8 +13,10 @@
 {% else %}
 <p><a href="{{ url_for('ontology_studio', domain=domain, object_id=root.id) }}">Inspect in Ontology Studio</a></p>
 {% endif %}
+<p><a data-command href="{{ url_for('lineage', domain=domain, object_id=root.id) }}">Inspect object lineage</a></p>
 {% if assistant_enabled and root.type in ['equipment', 'facility', 'document'] %}<p><a href="{{ url_for('assistant_page', domain=domain, anchor=root.id) }}">Ask the local assistant</a></p>{% endif %}
-{% if root.type == "equipment" %}<p><a href="{{ url_for('workflow_console', domain=domain, asset=root.id) }}">Run an operational workflow</a></p>{% endif %}
+{% if root.type == "equipment" %}<p><a data-command href="{{ url_for('workflow_console', domain=domain, asset=root.id) }}">Run an operational workflow</a>
+ · <a data-command href="{{ url_for('reports', domain=domain, asset=root.id) }}">Open equipment report</a></p>{% endif %}
 <section class="panel graph-panel" aria-labelledby="graph-title" data-graph>
 <div class="heading"><div><p class="eyebrow">Ontology</p><h2 id="graph-title">Knowledge graph</h2></div>
 <span class="technical">{{ graph.nodes | length }} objects · {{ graph.edges | length }} relationships</span></div>

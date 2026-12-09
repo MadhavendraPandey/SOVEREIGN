@@ -189,9 +189,12 @@ class RagTests(unittest.TestCase):
         sid = self.session()
         self.assertIn("event: citation", self.ask(sid))
         self.assertEqual(len(self.requester.request(f"{BASE}/sessions/{sid}").json["runs"]), 1)
+        model_page = "/domains/industrial/models"
+        self.assertIn("mean elapsed", self.requester.request(model_page).text)
         with connect(self.path) as db:
             set_readers(db, "industrial", "IND-D1", [])
         self.assertEqual(self.requester.request(f"{BASE}/sessions/{sid}").json["runs"], [])
+        self.assertNotIn("mean elapsed", self.requester.request(model_page).text)
         self.assertEqual(self.requester.request(f"{BASE}/sessions/{sid}", method="DELETE").status_code, 204)
         self.assertEqual(self.requester.request(f"{BASE}/sessions/{sid}").status_code, 404)
 

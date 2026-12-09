@@ -42,3 +42,7 @@ Phase 4 adds durable workflow runs, typed tools, independent approvals and work 
 ## Demonstration provisioning
 
 `python -m sovereign.demo` provisions reproducible, isolated SQLite snapshots outside version control. It uses the normal typed importer, role and compartment grants, and workflow services. The generator extends both current domains with equipment stations and scoped revisioned records. Components, suppliers and departmental context are documented facts connected through these records. Reset publishes a new database pointer under the named demo directory while preserving earlier snapshots. The demonstration runner can constrain browser requests and its Python process to the loopback listener. [Synthetic data design](docs/demo/synthetic-data-design.md) · [Reproduction](docs/demo/demonstration-guide.md)
+
+## Integrated product workspaces
+
+Schema 005 adds version snapshots, import lineage, model availability observations and per-account notification receipts. Product views recheck existing record visibility before projecting search, reporting, provenance and notifications. The original Flask deployment and workflow write authority are preserved. [Product integration](docs/architecture/product-integration.md) · [Reports](docs/architecture/reporting.md) · [Administration](docs/architecture/administration.md)

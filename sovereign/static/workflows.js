@@ -4,6 +4,13 @@ const base = "/api/v1/domains/" + domain + "/workflows";
 const form = el("workflow-form");
 const statusLine = el("workflow-status");
 let selected = null;
+const parameters = new URLSearchParams(location.search);
+
+function workspaceLink(label, path) {
+  const link = element("a", label);
+  link.href = "/domains/" + domain + path;
+  return link;
+}
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -54,6 +61,8 @@ function proposalDetails(item) {
     link.href = "/domains/" + domain + "/objects/" + encodeURIComponent(item.work_order);
     details.append(link);
   }
+  details.append(element("p", ""));
+  details.lastChild.append(workspaceLink("Approval and audit record", "/approval-records/" + encodeURIComponent(item.proposal_id)));
   const evidence = element("ul", "");
   for (const dependency of item.dependencies.filter(row => row[0] === "source")) {
     const [, id, rev] = dependency;
@@ -83,14 +92,34 @@ async function showRun(runId) {
   selected = item.id;
   const area = el("workflow-current");
   area.replaceChildren(element("p", item.asset + " · " + item.state));
+  const links = element("p", "");
+  links.className = "product-links";
+  links.append(workspaceLink("Equipment", "/objects/" + encodeURIComponent(item.asset)),
+    workspaceLink("Equipment report", "/reports?asset=" + encodeURIComponent(item.asset)),
+    workspaceLink("Execution audit", "/audit?run=" + encodeURIComponent(item.id)));
+  area.append(links);
   for (const task of item.tasks) {
     const details = document.createElement("details");
     details.append(element("summary", task.tool.replaceAll("_", " ") + " · " + task.state));
     if (task.output) details.append(element("pre", JSON.stringify(task.output, null, 2)));
+    const sources = task.tool === "document_evidence" ? task.output?.sources || [] : [];
+    for (const source of sources) {
+      const id = source.id || source.source_id;
+      if (id && source.revision) {
+        const row = element("p", "");
+        row.append(workspaceLink(id + " · revision " + source.revision,
+          "/sources/" + encodeURIComponent(id) + "/" + encodeURIComponent(source.revision)));
+        details.append(row);
+      }
+    }
     if (task.outcome !== null) details.append(element("p", task.outcome + (task.elapsed_ms === null ? "" : " · " + task.elapsed_ms + " ms")));
     area.append(details);
   }
-  if (item.proposal) area.append(element("p", "Proposal " + item.proposal.state + " · " + item.proposal.id));
+  if (item.proposal) {
+    const proposal = element("p", "Proposal " + item.proposal.state + " · " + item.proposal.id + " ");
+    proposal.append(workspaceLink("View approval record", "/approval-records/" + encodeURIComponent(item.proposal.id)));
+    area.append(proposal);
+  }
   area.append(element("p", "Trace chain " + (item.audit.valid ? "verified" : "verification failed")));
   el("workflow-controls").hidden = false;
   el("workflow-advance").disabled = item.state !== "ready";
@@ -124,6 +153,7 @@ async function refresh() {
   for (const item of items) {
     const li = document.createElement("li");
     const summary = proposalDetails(item);
+    if (parameters.get("proposal") === item.proposal_id) summary.open = true;
     const decide = (choice) => async () => {
       const receipt = await post("/proposals/" + encodeURIComponent(item.proposal_id) + "/decision",
         {digest: item.digest, choice});
@@ -153,9 +183,18 @@ async function refresh() {
 }
 
 if (form) {
-  form.elements.definition.addEventListener("change", () => {
-    el("draft-row").hidden = form.elements.definition.value !== "maintenance-request";
-  });
+  const definition = parameters.get("definition");
+  if ([...form.elements.definition.options].some(option => option.value === definition)) {
+    form.elements.definition.value = definition;
+  }
+  function updateDraft() {
+    const request = form.elements.definition.value === "maintenance-request";
+    el("draft-row").hidden = !request;
+    if (el("draft-model-row")) el("draft-model-row").hidden = !request || form.elements.draft.value !== "local_ai";
+  }
+  form.elements.definition.addEventListener("change", updateDraft);
+  form.elements.draft.addEventListener("change", updateDraft);
+  updateDraft();
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const startButton = form.querySelector("button");
@@ -165,6 +204,7 @@ if (form) {
         const definition = form.elements.definition.value;
         const input = {asset: form.elements.asset.value.trim()};
         if (definition === "maintenance-request") input.draft = form.elements.draft.value;
+      if (input.draft === "local_ai" && form.elements.model) input.model = form.elements.model.value;
         const run = await post("/runs", {definition, input});
         selected = run.id;
         await showRun(run.id);
@@ -191,4 +231,7 @@ if (form) {
   }
 }
 
-act(refresh);
+act(async () => {
+  await refresh();
+  if (form && parameters.get("run")) await showRun(parameters.get("run"));
+});

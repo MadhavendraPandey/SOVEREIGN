@@ -49,20 +49,23 @@ class Workflows:
         with self.authorized(credential) as (db, account):
             scope(db, account, domain, "workflow_run")
 
-    def available(self, credential, domain):
-        with self.authorized(credential) as (db, account):
-            scope(db, account, domain, "workflow_run")
-            items = []
-            for item in WORKFLOWS.values():
-                try:
-                    item.policy(db, account, domain)
-                except Problem:
-                    continue
-                items.append({"id": item.id, "title": item.title, "agent": item.agent.id,
+    def definitions(self, db, account, domain):
+        scope(db, account, domain, "workflow_run")
+        items = []
+        for item in WORKFLOWS.values():
+            try:
+                item.policy(db, account, domain)
+            except Problem:
+                continue
+            items.append({"id": item.id, "title": item.title, "agent": item.agent.id,
                               "version": item.version, "approval": item.approval,
                               "steps": [{"id": key, "timeout_seconds": TOOLS[key].timeout_seconds}
                                         for key in item.steps]})
-            return items
+        return items
+
+    def available(self, credential, domain):
+        with self.authorized(credential) as (db, account):
+            return self.definitions(db, account, domain)
 
     def start(self, credential, domain, name, payload, trace):
         spec = definition(name)
@@ -120,21 +123,24 @@ class Workflows:
         return {field: row[field] for field in ("id", "definition", "asset", "state", "cursor",
                                                 "created_at", "updated_at", "lease_until")}
 
+    def run_detail(self, db, account, domain, rid):
+        row, _, access = self.owned(db, account, domain, rid)
+        tasks = self.steps(db, rid)
+        _, deps = self.snapshots(tasks)
+        verify_dependencies(db, access, row["asset"], deps, fresh=False)
+        proposal = db.execute("SELECT id,state,digest,expires_at FROM workflow_proposals WHERE run_id=?",
+                              (rid,)).fetchone()
+        result = dict(self.summary(row), proposal=dict(proposal) if proposal else None,
+                      audit=verified_events(db, rid))
+        result["tasks"] = [
+            {key: (json.loads(value) if key == "output" and value else value)
+             for key, value in task.items() if key not in {"run_id", "dependencies"}} for task in tasks
+        ]
+        return result
+
     def detail(self, credential, domain, rid):
         with self.authorized(credential) as (db, account):
-            row, _, access = self.owned(db, account, domain, rid)
-            tasks = self.steps(db, rid)
-            _, deps = self.snapshots(tasks)
-            verify_dependencies(db, access, row["asset"], deps, fresh=False)
-            proposal = db.execute("SELECT id,state,digest,expires_at FROM workflow_proposals WHERE run_id=?",
-                                  (rid,)).fetchone()
-            result = dict(self.summary(row), proposal=dict(proposal) if proposal else None,
-                          audit=verified_events(db, rid))
-            result["tasks"] = [
-                {key: (json.loads(value) if key == "output" and value else value)
-                 for key, value in task.items() if key not in {"run_id", "dependencies"}} for task in tasks
-            ]
-            return result
+            return self.run_detail(db, account, domain, rid)
 
     def list_runs(self, credential, domain):
         with self.authorized(credential) as (db, account):
@@ -396,55 +402,65 @@ class Workflows:
                             allow_superseded=allow_superseded)
         return asset
 
+    def visible_proposal(self, db, account, domain, pid):
+        row = self.proposal_row(db, domain, pid)
+        payload = self.checked_payload(row)
+        if account == row["owner"]:
+            access = definition(row["definition"]).policy(db, account, domain)
+            asset_info(db, access, row["asset"])
+            verify_dependencies(db, access, row["asset"], payload["dependencies"], fresh=False)
+        else:
+            self.review_scope(db, row, account, payload)
+        return row, payload
+
     def proposal_detail(self, credential, domain, pid):
         with self.authorized(credential) as (db, account):
-            row = self.proposal_row(db, domain, pid)
-            payload = self.checked_payload(row)
-            if account == row["owner"]:
-                access = definition(row["definition"]).policy(db, account, domain)
-                asset_info(db, access, row["asset"])
-                verify_dependencies(db, access, row["asset"], payload["dependencies"], fresh=False)
-            else:
-                self.review_scope(db, row, account, payload)
+            row, payload = self.visible_proposal(db, account, domain, pid)
             return self.described_proposal(db, row, payload)
+
+    def pending_proposals(self, db, account, domain):
+        scope(db, account, domain, "workflow_decide")
+        ids = db.execute(
+                """SELECT id FROM workflow_proposals WHERE domain=? AND state='pending' AND expires_at>?
+                   ORDER BY expires_at,id LIMIT 100""", (domain, now()),
+        ).fetchall()
+        proposals = []
+        for record in ids:
+            row = self.proposal_row(db, domain, record["id"])
+            try:
+                payload = self.checked_payload(row)
+                self.review_scope(db, row, account, payload)
+            except Problem:
+                continue
+            if row["owner"] != account:
+                proposals.append(self.described_proposal(db, row, payload))
+        return proposals
 
     def queue(self, credential, domain):
         with self.authorized(credential) as (db, account):
-            scope(db, account, domain, "workflow_decide")
-            ids = db.execute(
-                """SELECT id FROM workflow_proposals WHERE domain=? AND state='pending' AND expires_at>?
-                   ORDER BY expires_at,id LIMIT 100""", (domain, now()),
-            ).fetchall()
-            proposals = []
-            for record in ids:
-                row = self.proposal_row(db, domain, record["id"])
-                try:
-                    payload = self.checked_payload(row)
-                    self.review_scope(db, row, account, payload)
-                except Problem:
-                    continue
-                if row["owner"] != account:
-                    proposals.append(self.described_proposal(db, row, payload))
-            return proposals
+            return self.pending_proposals(db, account, domain)
 
-    def decision_history(self, credential, domain):
-        with self.authorized(credential) as (db, account):
-            scope(db, account, domain, "workflow_decide")
-            decisions = db.execute(
+    def reviewed_proposals(self, db, account, domain):
+        scope(db, account, domain, "workflow_decide")
+        decisions = db.execute(
                 """SELECT p.id FROM workflow_decisions d JOIN workflow_proposals p ON p.id=d.proposal_id
                    WHERE p.domain=? AND d.reviewer=? ORDER BY d.made_at DESC, p.id LIMIT 100""",
                 (domain, account),
-            )
-            visible = []
-            for decision in decisions:
-                proposal = self.proposal_row(db, domain, decision["id"])
-                try:
-                    payload = self.checked_payload(proposal)
-                    self.review_scope(db, proposal, account, payload)
-                except Problem:
-                    continue
-                visible.append(self.described_proposal(db, proposal, payload))
-            return visible
+        )
+        visible = []
+        for decision in decisions:
+            proposal = self.proposal_row(db, domain, decision["id"])
+            try:
+                payload = self.checked_payload(proposal)
+                self.review_scope(db, proposal, account, payload)
+            except Problem:
+                continue
+            visible.append(self.described_proposal(db, proposal, payload))
+        return visible
+
+    def decision_history(self, credential, domain):
+        with self.authorized(credential) as (db, account):
+            return self.reviewed_proposals(db, account, domain)
 
     @staticmethod
     def described_proposal(db, row, payload):

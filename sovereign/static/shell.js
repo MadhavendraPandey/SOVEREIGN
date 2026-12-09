@@ -3,7 +3,7 @@ const openButton = document.getElementById("quick-open");
 const filter = document.getElementById("quick-filter");
 const results = document.getElementById("quick-results");
 const statusLine = document.getElementById("quick-status");
-const destinations = [...document.querySelectorAll("nav[aria-label='Primary'] a")];
+const destinations = [...document.querySelectorAll("nav[aria-label='Primary'] a, main a[data-command]")];
 
 for (const link of destinations) {
   if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");

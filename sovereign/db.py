@@ -7,7 +7,7 @@ from pathlib import Path
 from .chunks import backfill
 
 MIGRATIONS = Path(__file__).with_name("migrations")
-SCHEMA = 4
+SCHEMA = 5
 
 
 @contextmanager

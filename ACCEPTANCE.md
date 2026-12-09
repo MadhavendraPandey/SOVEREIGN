@@ -43,3 +43,7 @@ For recall@4, use one required source revision per labeled question and count ea
 Run access tests through normal HTML and JSON routes. Use a recording test adapter only for inspecting model-bound bytes and forcing invalid responses or timing. Use clock control for expiry and a barrier for concurrent decisions. Keep screenshots and reports synthetic, and review them for hidden information before publishing.
 
 The Phase 6B browser harness and screenshot evidence are recorded in [browser validation](docs/benchmarks/frontend-validation.md).
+
+## Phase 8 product validation
+
+R-15–R-17 were exercised through the integrated routes and browser journey, including an authorized download, denied cross-domain access, work-order linkage and a scoped model health observation. AC-06 and AC-14 remain open under the Phase 8 deferral. The phase did not re-run the frozen quality or disconnected-capacity protocols. [Phase 8 evidence](docs/benchmarks/product-validation.md)

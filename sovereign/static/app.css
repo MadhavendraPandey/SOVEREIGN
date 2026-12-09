@@ -154,3 +154,17 @@ button:disabled { opacity: .55; cursor: default; }
 @media (max-width: 600px) {
   .shell-search { order: 3; flex-basis: 100%; }
 }
+.product-grid { margin-top: 1.25rem; }
+.metric-strip { display: flex; flex-wrap: wrap; gap: 1rem; }
+.metric-strip > div { flex: 1 1 10rem; padding: .9rem; border-inline-start: 2px solid var(--accent); background: var(--surface-elevated); }
+.metric-strip strong { display: block; font: 2.4rem var(--display); }
+.metric-strip span, dt { color: var(--text-secondary); }
+.product-links { display: flex; flex-wrap: wrap; gap: .75rem; }
+.notification-row { justify-content: space-between; }
+.notification-row p { margin-bottom: 0; }
+.action-link { display: inline-block; border: 1px solid var(--earth-brown); padding: .6rem .8rem; text-decoration: none; }
+.panel dl { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .55rem .9rem; }
+.panel dd { margin: 0; }
+.lineage-stages { display: flex; gap: .55rem; flex-wrap: wrap; padding: 0; list-style: none; }
+.lineage-stages li { border-inline-start: 2px solid var(--accent); padding: .5rem .8rem; background: var(--surface); }
+[id^="lineage-"]:target { outline: 2px solid var(--accent); outline-offset: 2px; }

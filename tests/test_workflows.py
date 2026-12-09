@@ -93,6 +93,77 @@ class WorkflowTests(unittest.TestCase):
             return tuple(db.execute(f"SELECT count(*) FROM {name}").fetchone()[0]
                          for name in ("workflow_proposals", "workflow_decisions", "maintenance_orders"))
 
+    def test_product_search_and_reports_preserve_scope(self):
+        outsider = Client(self.app, "WK-requester")
+        specialist = Client(self.app, "IND-specialist")
+        self.assertNotIn("/objects/IND-D2", self.requester.request("/search?q=IND-D2").text)
+        self.assertIn("/objects/IND-D2", specialist.request("/search?q=IND-D2").text)
+        self.assertNotIn("/objects/IND-E1", outsider.request("/search?q=IND-E1").text)
+        report = self.requester.request("/domains/industrial/reports?asset=IND-E1&download=1")
+        self.assertEqual(report.status_code, 200)
+        self.assertIn("attachment;", report.headers["Content-Disposition"])
+        self.assertIn("ROLLER-P04", report.text)
+        self.assertNotIn("SHOP-RESERVE", report.text)
+        self.assertEqual(outsider.request("/domains/industrial/reports").status_code, 404)
+        with connect(self.path) as db:
+            update_account(db, "IND-requester", "workshop", "viewer", ("general",))
+        member = Client(self.app, "IND-requester")
+        results = member.request("/search?q=E1").text
+        self.assertIn("/domains/industrial/objects/IND-E1", results)
+        self.assertIn("/domains/workshop/objects/WK-E1", results)
+
+    def test_receipt_lineage_audit_and_notification_reads(self):
+        run = self.run_to_end()
+        pid = run["proposal"]["id"]
+        centre = "/domains/industrial/notifications"
+        record = "/domains/industrial/approval-records/" + pid
+        self.assertIn("Approval requested", self.reviewer.request(centre).text)
+        self.assertNotIn("Approval requested", self.requester.request(centre).text)
+        data = {"key": "review:" + pid, "mode": "read"}
+        self.assertEqual(self.reviewer.browser.post(centre, base_url=HOST, data=data).status_code, 403)
+        self.assertEqual(self.reviewer.browser.post(centre, base_url=HOST, data=dict(data, csrf=self.reviewer.csrf)).status_code, 303)
+        self.assertIn("0 unread", self.reviewer.request(centre).text)
+        self.assertEqual(self.reviewer.browser.post(centre, base_url=HOST,
+                         data=dict(data, mode="unread", csrf=self.reviewer.csrf)).status_code, 303)
+        self.assertIn("1 unread", self.reviewer.request(centre).text)
+        self.assertEqual(self.requester.browser.post(centre, base_url=HOST,
+                         data=dict(data, csrf=self.requester.csrf)).status_code, 404)
+        decided = self.decide(run["proposal"]).json
+        lineage = "/domains/industrial/objects/" + decided["work_order"] + "/lineage"
+        self.assertIn(record, self.reviewer.request(lineage).text)
+        self.assertIn(decided["decision"]["request_id"], self.reviewer.request(record).text)
+        self.assertIn("proposal executed", self.requester.request("/search?q=proposal+executed").text)
+        self.assertNotIn("proposal executed</a>", self.reviewer.request("/search?q=proposal+executed").text)
+        viewer = Client(self.app, "IND-viewer")
+        self.assertNotIn(record, viewer.request(lineage).text)
+        self.assertEqual(viewer.request(record).status_code, 404)
+
+    def test_lineage_versions_and_workspace_roles(self):
+        with connect(self.path) as db:
+            db.execute("UPDATE objects SET version=version+1,name='Revised sample printer' WHERE domain='industrial' AND id='IND-E1'")
+        lineage = self.requester.request("/domains/industrial/objects/IND-E1/lineage")
+        self.assertIn("v1", lineage.text)
+        self.assertIn("v2", lineage.text)
+        self.assertIn("Dataset receipts", lineage.text)
+        self.assertIn("workflow_propose".replace("_", " "), self.requester.request("/domains/industrial/access").text)
+        auditor = Client(self.app, "IND-auditor")
+        self.assertEqual(auditor.request("/domains/industrial/access").status_code, 200)
+        self.assertEqual(auditor.request("/domains/industrial/agents").status_code, 404)
+        self.assertEqual(auditor.request("/domains/industrial/models").status_code, 404)
+        self.assertEqual(self.requester.request("/domains/industrial/objects/IND-D2/lineage").status_code, 404)
+
+    def test_model_observations_are_scoped_and_only_show_registry_pins(self):
+        path = "/domains/industrial/models"
+        records = {"models": [{"name": CHAT.tag, "digest": CHAT.digest,
+                               "details": {"quantization_level": "Q4_K_M"}}, {"name": "Unreviewed tag"}]}
+        with patch("sovereign.product_http.Ollama.json", return_value=records) as inspect:
+            reply = self.requester.browser.post(path, base_url=HOST, data={"csrf": self.requester.csrf})
+            self.assertIn("Pinned artifact available", reply.text)
+            self.assertNotIn("Unreviewed tag", reply.text)
+            self.assertEqual(inspect.call_args.args[:3], ("GET", "/api/tags", None))
+        self.assertIn("Model endpoint available", self.requester.request("/domains/industrial/notifications").text)
+        self.assertNotIn("Model endpoint available", self.reviewer.request("/domains/industrial/notifications").text)
+
     def test_all_five_workflows_complete_in_both_domains(self):
         final_tasks = {"maintenance-assessment": "assess", "inventory-availability": "analyze_stock",
                        "document-compliance": "compare_evidence", REQUEST: "stage_proposal",

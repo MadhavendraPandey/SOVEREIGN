@@ -10,15 +10,13 @@ filter.addEventListener("input", () => {
   }
 });
 
-workspace.addEventListener("click", async (event) => {
-  const button = event.target.closest("[data-run]");
-  if (!button) return;
+async function showAudit(run, eventSequence) {
   const current = ++selection;
   events.replaceChildren();
   status.textContent = "Loading execution events…";
   try {
     const path = "/api/v1/domains/" + encodeURIComponent(workspace.dataset.audit) +
-      "/workflows/runs/" + encodeURIComponent(button.dataset.run);
+      "/workflows/runs/" + encodeURIComponent(run);
     const response = await fetch(path);
     if (!response.ok) throw new Error("Execution evidence is unavailable.");
     const {audit} = await response.json();
@@ -31,6 +29,7 @@ workspace.addEventListener("click", async (event) => {
       const metadata = document.createElement("pre");
       metadata.textContent = JSON.stringify(record, null, 2);
       detail.append(label, metadata);
+      if (String(record.sequence) === eventSequence) detail.open = true;
       item.append(detail);
       events.append(item);
     }
@@ -39,4 +38,12 @@ workspace.addEventListener("click", async (event) => {
   } catch (error) {
     if (current === selection) status.textContent = error.message;
   }
+}
+
+workspace.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-run]");
+  if (button) showAudit(button.dataset.run);
 });
+
+const target = new URLSearchParams(location.search);
+if (target.get("run")) showAudit(target.get("run"), target.get("event"));

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Agent catalogue · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">Governed execution</p><h1>Agent catalogue</h1>
+<div class="columns">
+{% for row, spec in inventory %}
+<section class="panel"><p class="technical">{{ row.agent }} · v{{ row.version }}</p><h2>{{ row.title }}</h2>
+<dl><dt>Agent compartment ceiling</dt><dd>{{ spec.agent.compartments | join(', ') }}</dd>
+<dt>Required permissions</dt><dd>workflow_run{% if spec.agent.capabilities %}, {{ spec.agent.capabilities | join(', ') }}{% endif %}</dd>
+<dt>Model association</dt><dd>{% if row.approval %}Optional configured chat model{% if models.default %} · default {{ models.default }}{% endif %}{% else %}Deterministic tool execution{% endif %}</dd>
+<dt>Decision requirement</dt><dd>{{ 'Independent reviewer' if row.approval else 'Read-only workflow' }}</dd></dl>
+<details><summary>Approved tools, in execution order</summary><ol>
+{% for step in row.steps %}<li>{{ step.id | replace('_', ' ') }} · {{ step.timeout_seconds }} s deadline</li>{% endfor %}
+</ol></details>
+<p><a href="{{ url_for('workflow_console', domain=domain, definition=row.id) }}">Open workflow</a></p>
+</section>
+{% else %}<p>No authorised agent definitions.</p>{% endfor %}
+</div>
+{% endblock %}

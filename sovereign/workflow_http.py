@@ -92,7 +92,10 @@ def register(app, workflows, token, credential, signal):
         if asset:
             with workflows.authorized(token()) as (db, account):
                 asset_info(db, scope(db, account, domain, "browse"), asset)
-        return render_template("workflows.html", domain=domain, asset=asset, definitions=options)
+        registry = workflows.assistant.registry
+        return render_template("workflows.html", domain=domain, asset=asset, definitions=options,
+                               models=[item for item in registry.models.values() if item.role == "chat"],
+                               default_model=registry.default)
 
     @app.get("/domains/<domain>/approvals")
     def approval_centre(domain):

@@ -4,5 +4,6 @@
 <p class="technical">{{ source.id }} · revision {{ source.revision }} · {{ source.compartment | capitalize }}</p><h1>{{ source.title }}</h1>
 <article class="panel"><p class="evidence">{{ source.text }}</p>
 <a href="{{ url_for('object_detail', domain=domain, object_id=source.asset_id) }}">View linked equipment</a>
+ · <a href="{{ url_for('lineage', domain=domain, object_id=source.document_id) }}">Inspect document lineage</a>
 <details><summary>Source checksum</summary><code>{{ source.digest }}</code></details></article>
 {% endblock %}

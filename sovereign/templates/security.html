@@ -2,6 +2,7 @@
 {% block title %}Security assurance · Sovereign{% endblock %}
 {% block content %}
 <p class="eyebrow">Security &amp; governance</p><h1>Security assurance</h1>
+<p><a data-command href="{{ url_for('access_workspace', domain=domain) }}">Inspect effective workspace access</a></p>
 <div class="columns">
 <section class="panel"><h2>{{ domain | capitalize }} security signals</h2>
 <ul class="entries">{% for item in report['items'] %}

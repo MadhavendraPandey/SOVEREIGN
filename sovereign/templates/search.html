@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Search · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">Workspace index</p><h1>Search</h1>
+<form class="toolbar" action="{{ url_for('global_search') }}" role="search">
+  <label>Search across my organisations <input name="q" type="search" maxlength="80" value="{{ query }}" required></label>
+  <button>Search all</button>
+</form>
+{% if query %}
+  <p class="meta">Results for “{{ query }}”{% if domain %} in {{ domain | capitalize }}{% endif %}</p>
+  <div class="columns">
+  {% for category, rows in matches.items() %}
+    <section class="panel"><h2>{{ category }}</h2><ul class="entries">
+    {% for row in rows %}
+      <li><a href="{{ url_for(row.endpoint, **row.params) }}">{{ row.label }}</a>
+        <span class="technical">{{ row.detail }} · {{ row.params.domain | capitalize }}</span></li>
+    {% endfor %}
+    </ul></section>
+  {% else %}
+    <p>No visible objects match these filters.</p>
+  {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -18,6 +18,9 @@ SOVEREIGN is a single-laptop portfolio demonstration for invented industrial and
 | R-12 | Defensive evaluation | Score fixed synthetic cases for retrieval, identity isolation, object and tool access, document instructions, disclosure and independent approval. Retain case-level expected and observed outcomes. Track separate live-model quality evidence. |
 | R-13 | Operator interface and demonstrations | Deliver an accessible, independently designed UI for both synthetic workflows with visible evidence and action status. |
 | R-14 | Offline operation and laptop limits | Install from a pinned wheelhouse and run without cloud services, Docker or access to personal files. |
+| R-15 | Product navigation | Search authorized catalogue, evidence, workflow and audit records and open linked workspaces by persisted IDs. |
+| R-16 | Reporting and lineage | Generate deterministic scoped reports with identity and timestamp, and connect current records to revisions, import receipts, decisions and audit evidence. |
+| R-17 | Workspace operations | Inspect agent permissions, local model status and effective access. Retain notification read state while rechecking the underlying event scope. |
 
 Fixtures are the only input during the demonstration. Use schema-versioned data, deterministic IDs and separate visibility compartments. Installation must use the [Windows lock](docs/architecture/windows-cp313.lock). Changes to installed hardware, OS security controls, unrelated personal services and model files are outside project scope.
 

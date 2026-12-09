@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Object lineage · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">Ontology lineage</p><h1>{{ item.name }}</h1>
+<p class="technical">{{ item.id }} · {{ item.type | replace('_', ' ') }} · {{ item.compartment }}</p>
+<p><a href="{{ url_for('ontology_studio', domain=domain, object_id=item.id) }}">Explore relationships</a></p>
+<nav aria-label="Lineage stages">
+  <ol class="lineage-stages">
+    <li><a href="#lineage-imports">Dataset receipts <span class="technical">{{ records.receipts | length }}</span></a></li>
+    <li><a href="#lineage-revisions">Object revisions <span class="technical">{{ records.revisions | length }}</span></a></li>
+    <li><a href="#lineage-sources">Source revisions <span class="technical">{{ records.sources | length }}</span></a></li>
+    <li><a href="#lineage-workflows">Workflow &amp; approvals</a></li>
+  </ol>
+</nav>
+<div class="columns">
+<section class="panel" id="lineage-revisions"><h2>Object revisions</h2>
+<ol class="entries">{% for revision in records.revisions %}<li><span class="technical">v{{ revision.version }}</span> {{ revision.name }} <span class="meta">{{ revision.recorded_at | utc_time }}</span></li>{% endfor %}</ol></section>
+<section class="panel" id="lineage-imports"><h2>Dataset receipts</h2><ul class="entries">
+{% for receipt in records.receipts %}<li><code>{{ receipt.digest }}</code><span class="meta">{{ receipt.created_at }} UTC</span></li>
+{% else %}<li>No linked dataset receipt. Receipt associations are captured on new imports.</li>{% endfor %}</ul></section>
+<section class="panel" id="lineage-sources"><h2>Source provenance</h2><ul class="entries">
+{% for source in records.sources %}<li><span class="technical">{{ source.id }} · revision {{ source.revision }}</span><code>{{ source.digest }}</code></li>
+{% else %}<li>No visible source revisions.</li>{% endfor %}</ul></section>
+<section class="panel" id="lineage-workflows"><h2>Workflow lineage</h2><ul class="entries">
+{% for run in records.runs %}<li><a href="{{ url_for('workflow_console', domain=domain, run=run.id) }}">{{ run.definition }}</a>
+<span class="technical">{{ run.state }}</span><a href="{{ url_for('audit_centre', domain=domain, run=run.id) }}">Audit</a></li>
+{% else %}{% if not records.proposal %}<li>No visible linked workflows.</li>{% endif %}{% endfor %}
+{% if records.proposal %}<li><a href="{{ url_for('proposal_record', domain=domain, proposal_id=records.proposal) }}">Work-order approval and audit receipt</a></li>{% endif %}
+</ul></section></div>
+{% endblock %}

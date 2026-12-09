@@ -11,7 +11,7 @@ Flask and Jinja render the shell, catalogue, ontology, system and security views
 | Audit and security | Execution audit filters the existing owner-scoped workflow events. The auditor view shows domain counters, recorded Phase 5 cases and findings, and the recorded artifact integrity evidence. Global security events and the administrative audit ledger remain operator-only. |
 | System | An authenticated workspace displays application readiness and registered model metadata. The production adapter checks actual model availability on request. Configuration files, account editing and deployment controls stay in their existing operator interfaces. |
 
-Search is scoped to the selected domain. Security statistics and integrity checks are labeled as recorded evidence where applicable. The Phase 5 evidence file is bundled with the same Docker context that already supplies the synthetic fixtures.
+The header searches the selected domain. Unified search also supports all of the caller's memberships. Security statistics and integrity checks are labeled as recorded evidence where applicable. The Phase 5 evidence file is bundled with the same Docker context that already supplies the synthetic fixtures.
 
 ## Shared endpoints
 
@@ -20,3 +20,5 @@ Search is scoped to the selected domain. Security statistics and integrity check
 - The file form uses the existing domain import API and receives its normal receipt. It leaves validation, CSRF, admission limits and write permissions to the server.
 
 [Browser evidence](../benchmarks/frontend-validation.md) · [Design system](../design/design-system.md)
+
+Phase 8 adds the integrated product workspaces and evidence links. [Product integration](product-integration.md) · [Phase 8 browser evidence](../benchmarks/product-validation.md)

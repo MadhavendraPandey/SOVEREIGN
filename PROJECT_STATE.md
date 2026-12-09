@@ -1,6 +1,6 @@
 # Project state · 9 December 2026
 
-**Current milestone.** Phase 7 integrates the two local demonstration environments and has evaluated the open release gates. Phase 6 is complete. Phase 6C verified the native frontend with the pinned local Ollama model in both synthetic domains. Phase 5 cybersecurity, governance and AI security assurance is implemented. The local application passed the fixed policy evaluation and regression suite. [Phase 5 evidence](docs/security/phase-5.md) · [Roadmap](ROADMAP.md)
+**Current milestone.** Phase 8 integrates the portfolio product. Phase 7 integrates the two local demonstration environments and has evaluated the open release gates. Phase 6 is complete. Phase 6C verified the native frontend with the pinned local Ollama model in both synthetic domains. Phase 5 cybersecurity, governance and AI security assurance is implemented. The local application passed the fixed policy evaluation and regression suite. [Phase 5 evidence](docs/security/phase-5.md) · [Roadmap](ROADMAP.md)
 
 | Topic | Observed state |
 |---|---|
@@ -14,4 +14,6 @@
 
 **Phase 6 closure.** The 70 automated application tests and both AC-13 keyboard walkthroughs passed. Live Ollama produced source-grounded answers and draft proposals in both domains. One independently approved work order per domain was recorded and audited. Both browser outage cases preserved ontology navigation. [Frontend architecture](docs/architecture/frontend.md) · [Browser evidence](docs/benchmarks/frontend-validation.md)
 
-**Phase 7 demonstration.** Both fictional environments run from the same native Flask and SQLite stack. Quick, standard and capacity snapshots are reproducible and reset preserves previous databases. The Phase 7 browser evidence includes the model-backed workflows and independently approved work orders. Phase 8 has not begun. [Demo guide](docs/demo/demonstration-guide.md) · [Phase 7 evidence](docs/benchmarks/demonstration-validation.md)
+**Phase 7 demonstration.** Both fictional environments run from the same native Flask and SQLite stack. Quick, standard and capacity snapshots are reproducible and reset preserves previous databases. The Phase 7 browser evidence includes the model-backed workflows and independently approved work orders. [Demo guide](docs/demo/demonstration-guide.md) · [Phase 7 evidence](docs/benchmarks/demonstration-validation.md)
+
+**Phase 8 product integration is complete.** Scoped search and quick navigation, HTML reports, object and work-order lineage, agent and model inspection, workspace access and notifications are integrated in the native browser application. All 76 Python regression tests passed. The live product journey and the existing two-domain browser and keyboard journeys passed in Edge. AC-06 and AC-14 remain open. Extensive reliability and retrieval-quality optimization and independent engineering audits are deferred. [Product architecture](docs/architecture/product-integration.md) · [Browser evidence](docs/benchmarks/product-validation.md)
