@@ -23,3 +23,9 @@ Base spacing uses a 4, 8, 12, 16, 24 and 32 px scale at the standard browser fon
 | Notifications and evidence | Text accompanies semantic colour. Supporting quotations and technical metadata have distinct layout and reading widths. |
 
 Use the component closest to the actual task. Models and settings need key/value inspection. Reports use report sections and tables. Workflow and audit workspaces benefit from sequence and selection. [Brand guidelines](brand-guidelines.md) · [Accessibility](accessibility.md)
+
+## Public site formatting
+
+The public pages use a 12-column grid with a 1,376 px maximum content width, responsive margins, and spacing based on 4 and 8 px increments. Cormorant Garamond is reserved for the opening and editorial headings. Inter sets interface labels and document sections. IBM Plex Mono identifies source references, commands and record metadata. Desktop heading scales use up to 88 px for the homepage, 56 px for page titles and 40 px for sections, with a 16 px body. [Public layout tokens](../../site/site.css)
+
+Use the capsule for a primary entry action. Use square controls for workspace commands, inline links for related reading, flat rules for lists and tables, and surface colour for the selected record or procedure. A capture shows the native dashboard or graph. A diagram describes a named process or data relationship. [Shared theme and button rules](../../sovereign/static/theme.css)

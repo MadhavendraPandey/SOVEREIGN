@@ -1,106 +1,77 @@
-<section class="frame opening" aria-labelledby="opening-title">
-  <div class="opening-copy">
-    <p class="overline"><span class="dot"></span> Self-hosted operational intelligence</p>
-    <h1 id="opening-title">Intelligence that understands.<br><em>Actions you control.</em></h1>
-    <p class="intro">Connect equipment, source records and local AI. Turn a cited recommendation into a human-approved work order with an evidence trail.</p>
-    <div class="actions"><a class="button button-premium" href="#platform">Explore the platform <span aria-hidden="true">↓</span></a><a class="button button-premium" href="demo.html">Explore the demo <span aria-hidden="true">↗</span></a><a class="text-link" href="docs.html#installation">Run locally</a></div>
+<section class="frame grid-12 home-hero" aria-labelledby="opening-title">
+  <div class="hero-copy">
+    <h1 id="opening-title">Operational Intelligence.<br><em>Governed by Design.</em></h1>
+    <p class="intro">Connect organisational data, analyse it with local AI and turn recommendations into accountable actions.</p>
+    <div class="actions">
+      <a class="button button-premium" href="demo.html?case=industrial&amp;guided=1">Explore the demo <span aria-hidden="true">↗</span></a>
+      <a href="#platform">View the platform <span aria-hidden="true">↓</span></a>
+    </div>
   </div>
-  <figure class="opening-graphic">
-    <figcaption><span>Operational object map</span><span>IND-E1 · Synthetic</span></figcaption>
-    <svg class="signal-map" viewBox="0 0 680 550" role="img" aria-labelledby="map-title map-detail">
-      <title id="map-title">Equipment connected to its operating evidence</title><desc id="map-detail">A carton label printer sits between its facility, inspection record, proposed work order and human review.</desc>
-      <defs>
-        <pattern id="map-grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" class="map-dot"/></pattern>
-      </defs>
-      <rect x="0" y="0" width="680" height="550" fill="url(#map-grid)"/>
-      <g class="contours" fill="none">
-        <circle cx="340" cy="270" r="122"/><circle cx="340" cy="270" r="166"/><circle cx="340" cy="270" r="211"/>
-        <path d="M340 34v475M70 270h540M175 105l330 330M505 105 175 435"/>
-      </g>
-      <g class="map-traces">
-        <path d="M340 210V120H150"/><path d="M406 270h115v-88"/><path d="M340 334v120H171"/><path d="M274 270h-88v85h-66"/><path d="M390 312l83 84h69"/>
-      </g>
-      <g class="map-routing">
-        <path d="M150 120h190v90"/><path d="M521 182v88H406"/><path d="M340 334v120H171"/><path d="M390 312l83 84h69"/>
-      </g>
-      <g class="map-core">
-        <path d="M340 203 407 237V302L340 337 273 302V237Z"/><path d="M273 237l67 34 67-34m-67 34v66"/>
-        <circle cx="340" cy="271" r="4"/>
-      </g>
-      <g class="map-points">
-        <circle cx="150" cy="120" r="7"/><circle cx="521" cy="182" r="7"/><circle cx="171" cy="454" r="7"/><circle cx="120" cy="355" r="7"/><circle cx="542" cy="396" r="7"/>
-      </g>
-      <g class="map-labels">
-        <text x="92" y="92">FACILITY</text><text x="92" y="109" class="muted-label">IND-F1</text>
-        <text x="532" y="153">DOCUMENT</text><text x="532" y="170" class="muted-label">IND-D1</text>
-        <text x="85" y="390">INVENTORY</text><text x="85" y="408" class="muted-label">LABEL-76</text>
-        <text x="130" y="488">AUDIT</text><text x="130" y="506" class="muted-label">EVENT TRAIL</text>
-        <text x="538" y="432">REVIEW</text><text x="538" y="450" class="muted-label">APPROVER</text>
-        <text x="340" y="365" text-anchor="middle" class="central-label">P-04</text>
-      </g>
-    </svg>
-    <div class="graphic-key"><span><span class="dot"></span> Linked evidence</span><a href="ontology.html#object-map">Inspect the ontology →</a></div>
+  <figure class="hero-capture">
+    <a href="assets/operations.png" aria-label="Open the native operations dashboard capture"><img src="assets/operations.png" width="1440" height="900" alt="SOVEREIGN dashboard showing equipment checks, stock shortfalls and workflow status" fetchpriority="high"></a>
+    <figcaption><span>Operations dashboard</span><span>Native application · synthetic records</span></figcaption>
   </figure>
 </section>
 
-<section id="platform" class="platform-track" aria-labelledby="platform-title">
-  <div class="frame section-lead"><p class="overline">Operational intelligence</p><h2 id="platform-title">Follow a decision<br>from source to outcome.</h2></div>
-  <div class="frame sequence" data-sequence>
-    <aside class="sequence-display" aria-label="Active decision stage">
-      <div class="sequence-rail" data-steps><!-- stages navigation --></div>
-      <figure class="sequence-figure">
-        <div class="sequence-line" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <p class="overline" data-stage-kind>Recorded input</p>
-        <strong data-stage-record>IND-S1 · rev 1</strong>
-        <figcaption data-stage-caption>Inspection card for printer P-04</figcaption>
-      </figure>
-    </aside>
-    <div class="sequence-articles"><!-- stages articles --></div>
+<section class="frame chapter" id="product" aria-labelledby="product-title">
+  <div class="grid-12 section-intro">
+    <h2 id="product-title">From inspection to work order</h2>
+    <p>Cedar Glass needs to schedule a registration check for its carton label printer. Follow the record, recommendation and independent approval through the audit trail.</p>
+  </div>
+  <!-- operational story -->
+</section>
+
+<section class="frame chapter" id="platform" aria-labelledby="platform-title">
+  <div class="grid-12 section-intro"><h2 id="platform-title">Platform architecture</h2><p>Follow the data path through retrieval, proposal review and the audit record.</p></div>
+  <!-- platform architecture -->
+</section>
+
+<div class="frame chapter platform-chapters" id="capabilities">
+  <section class="grid-12 capability-row" id="intelligence">
+    <div class="row-copy"><h2>Answers grounded in your data.</h2><p>Ask a maintenance question and inspect the source behind the answer. The installed application filters evidence by the current session and validates citations.</p><a href="intelligence.html">Explore intelligence →</a></div>
+    <!-- intelligence example -->
+  </section>
+  <section class="grid-12 capability-row" id="ontology">
+    <div class="row-copy"><h2>Understand the relationships.</h2><p>Follow equipment to its facility, service records, inventory and approved work. The graph preserves the identity and source revision of each record.</p><a href="ontology.html#object-map">Inspect the public object map →</a></div>
+    <figure class="row-evidence capture-inline"><img src="assets/knowledge-graph.png" width="1440" height="900" loading="lazy" alt="Native knowledge graph showing equipment, linked records and the object inspector"><figcaption>Native knowledge graph · synthetic equipment records</figcaption></figure>
+  </section>
+  <section class="grid-12 capability-row" id="workflows">
+    <div class="row-copy"><h2>From analysis to action.</h2><p>The workflow captures the task, target and citation in a proposal. A separate reviewer decides whether the exact request should create a work order.</p><a href="workflows.html">Inspect workflow states →</a></div>
+    <!-- workflow example -->
+  </section>
+  <section class="grid-12 capability-row" id="governed-ai">
+    <div class="row-copy"><h2>Keep decisions accountable.</h2><p>The native application checks data access before retrieval and limits the tools an agent can call. Approval records and audit events connect each effect to its actor and source.</p><a href="governance.html">See how governance works →</a></div>
+    <!-- governance example -->
+  </section>
+  <section class="grid-12 capability-row" id="infrastructure">
+    <div class="row-copy"><h2>Run within your own environment.</h2><p>Flask serves the browser workspace and SQLite stores its records. Optional inference uses an existing Ollama listener over loopback. The full disconnected acceptance test is still open.</p><a href="infrastructure.html">Inspect the local deployment →</a></div>
+    <!-- infrastructure example -->
+  </section>
+</div>
+
+<section class="frame chapter" id="solutions">
+  <div class="grid-12 section-intro"><h2>Use cases</h2><p>Two synthetic environments exercise the same equipment, evidence and approval model.</p></div>
+  <div class="case-rows">
+    <article><h3>Cedar Glass</h3><p>Industrial operations. Check the registration deadline for a carton label printer and prepare a maintenance request.</p><a href="showcase.html?case=industrial">Browse industrial cases →</a></article>
+    <article><h3>Harbour Office</h3><p>Fictional aerospace maintenance. Review the dehumidifier inspection card and determine whether there are enough replacement filters.</p><a href="showcase.html?case=workshop">Browse workshop cases →</a></article>
   </div>
 </section>
 
-<section class="frame editorial" id="product">
-  <div class="section-lead"><p class="overline">Product in action</p><h2>One workspace for the decision.</h2><p class="intro">Inspect reviewed screens from the native application and open the corresponding browser exercise.</p></div>
-  <!-- product viewer -->
+<section class="frame chapter" id="evidence">
+  <div class="grid-12 section-intro"><h2>Engineering evidence</h2><p>Recorded results from the native prototype and its synthetic test fixtures.</p></div>
+  <table class="evidence-table">
+    <caption class="sr-only">Verification checkpoints</caption>
+    <thead><tr><th scope="col">Check</th><th scope="col">Observed result</th><th scope="col">Evidence</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Application regression</th><td>79 passing tests</td><td><a href="<!-- repo -->/actions/workflows/ci.yml">Windows, Linux and container CI ↗</a></td></tr>
+      <tr><th scope="row">Synthetic assurance</th><td>42 fixed cases matched expected outcomes</td><td><a href="docs.html#security">Phase 5 assurance evidence</a></td></tr>
+      <tr><th scope="row">Warm keyword search</th><td>145.19 ms p95 across 10,000 chunks</td><td><a href="docs.html#benchmarks">Capacity run and methodology</a></td></tr>
+      <tr><th scope="row">Acceptance gates</th><td>AC-06 and AC-14 remain open</td><td><a href="docs.html#limits">Grounding and disconnected validation</a></td></tr>
+    </tbody>
+  </table>
 </section>
 
-<section class="story-band" id="governed-ai">
-  <div class="frame editorial story-layout">
-    <div><p class="overline">Governed AI</p><h2>Evidence first.<br>Approval before action.</h2><p class="intro">Step through a synthetic maintenance request for Cedar Glass. The answer is scripted and the review is simulated.</p><div class="actions"><a class="button button-premium" href="demo.html?case=industrial&amp;guided=1">Start the guided walkthrough →</a></div></div>
-    <!-- governed story -->
-  </div>
-</section>
-
-<section class="frame editorial" id="capabilities">
-  <div class="section-lead"><p class="overline">Platform capabilities</p><h2>Linked by the ontology.</h2></div>
-  <!-- capabilities matrix -->
-</section>
-
-<section class="frame editorial" id="solutions">
-  <div class="section-lead"><p class="overline">Synthetic solutions</p><h2>Two operating environments.</h2></div>
-  <div class="scenario-spread">
-    <article>
-      <p class="overline">Corporate industrial operations</p><h3>Cedar Glass</h3>
-      <div class="scenario-trace" aria-label="Printer, inspection card, maintenance request"><span>IND-E1</span><span>IND-D1</span><span>Request</span></div>
-      <p>Trace a packaging printer registration check from its inspection card to a reviewed maintenance request.</p>
-      <a href="demo.html?case=industrial">Open the industrial scenario →</a>
-    </article>
-    <article>
-      <p class="overline">Fictional aerospace administration</p><h3>Harbour Office</h3>
-      <div class="scenario-trace" aria-label="Dehumidifier, service card, stock evidence"><span>WK-E1</span><span>WK-D1</span><span>Stock</span></div>
-      <p>Review a records-room dehumidifier inspection and its replacement pre-filter in an invented ground workshop.</p>
-      <a href="demo.html?case=workshop">Open the workshop scenario →</a>
-    </article>
-  </div>
-  <div class="actions"><a class="button button-premium" href="showcase.html">Browse SOVEREIGN Showcase →</a></div>
-</section>
-
-<section class="evidence-band" id="evidence"><div class="frame editorial">
-  <div class="section-lead"><p class="overline">Engineering evidence</p><h2>Measured on the prototype.</h2></div>
-  <dl class="evidence-strip">
-    <div><dt>Native regression suite</dt><dd>79</dd><a href="docs.html#benchmarks">Passing application tests</a></div>
-    <div><dt>Synthetic assurance</dt><dd>42</dd><a href="docs.html#security">Fixed cases at the Phase 5 checkpoint</a></div>
-    <div><dt>Warm keyword search</dt><dd>145.19 <small>ms p95</small></dd><a href="docs.html#benchmarks">10,000-chunk capacity run</a></div>
-  </dl>
-  <div class="evidence-links"><a href="<!-- repo -->/actions/workflows/ci.yml">Windows, Linux and container CI ↗</a><a href="docs.html#architecture">Architecture</a><a href="docs.html#limits">Open AC-06 and AC-14</a><a href="<!-- repo -->/releases/tag/v0.1.0">v0.1.0 release ↗</a></div>
+<section class="get-started"><div class="frame grid-12 chapter">
+  <div class="start-copy"><h2>Get started</h2><p>Try the synthetic maintenance workflow or install the prototype on a trusted local host.</p></div>
+  <div class="start-actions"><a class="button button-premium" href="demo.html?guided=1">Open the guided demo ↗</a><a href="docs.html#installation">Local installation</a><a href="docs.html">Technical documentation</a><a href="<!-- repo -->">Source code ↗</a></div>
 </div></section>

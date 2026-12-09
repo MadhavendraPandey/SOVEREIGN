@@ -1,13 +1,13 @@
 <div class="frame demo-page">
-    <div class="demo-lead"><p class="overline">Interactive preview</p><h1>Operations workspace</h1><p class="notice">Browser simulation with synthetic records and a scripted AI response. Roles, approvals and audit events are simulated in this tab. Live Ollama inference and server security require the installed application.</p></div>
-    <p id="load-status" role="status">Loading demonstration records…</p>
-    <noscript><p>Enable JavaScript for the interactive simulation, or <a href="docs.html">read the technical documentation</a>.</p></noscript>
+    <div class="demo-lead"><h1>Operations workspace</h1><details class="demo-help"><summary>About this simulation</summary><p>The demo uses synthetic records and scripted AI responses. Identity switches, approvals and work orders stay in this tab. The installed application provides local inference and server-side permissions.</p></details></div>
+    <p id="load-status" role="status">Loading synthetic records…</p>
+    <noscript><p>The workspace needs JavaScript. <a href="docs.html#demonstrations">Read the demonstration guide</a>.</p></noscript>
     <div class="demo-shell" id="demo" hidden>
       <aside class="demo-rail">
         <label for="scenario">Organisation</label>
         <select id="scenario"></select>
-        <nav aria-label="Demo workspace">
-          <button type="button" data-view="overview" aria-current="page">Dashboard</button>
+        <details class="demo-menu" data-demo-menu open><summary>Workspace views</summary><nav aria-label="Demo workspace">
+          <button type="button" data-view="overview" aria-current="page">Overview</button>
           <button type="button" data-view="equipment">Equipment</button>
           <button type="button" data-view="intelligence">Intelligence</button>
           <button type="button" data-view="workflow">Workflows</button>
@@ -15,16 +15,15 @@
           <button type="button" data-view="lineage">Work order lineage</button>
           <button type="button" data-view="audit">Execution audit</button>
           <button type="button" data-view="report">Operations report</button>
-        </nav>
-        <button class="button reset" id="reset" type="button">Reset scenario</button>
+        </nav><button class="button reset" id="reset" type="button">Reset scenario</button></details>
       </aside>
       <div class="demo-workspace">
         <div class="demo-toolbar">
-          <form id="find" role="search"><label class="sr-only" for="query">Find a record</label><input id="query" type="search" maxlength="80" placeholder="Find a synthetic record"><button class="button" type="submit">Search</button></form>
+          <form id="find" role="search"><label class="sr-only" for="query">Find a record</label><input id="query" type="search" maxlength="80" placeholder="Search equipment or sources"><button class="button" type="submit">Search</button></form>
           <label class="role-control">Simulated identity <select id="role"><option value="requester">Requester</option><option value="approver">Approver</option></select></label>
         </div>
         <section class="demo-panel" aria-labelledby="view-title">
-          <p class="overline" id="view-context"></p>
+          <p class="technical" id="view-context"></p>
           <h2 id="view-title" tabindex="-1"></h2>
           <div class="guide" id="guide" hidden></div>
           <div id="view-body"></div>
@@ -32,5 +31,5 @@
         </section>
       </div>
     </div>
-    <p class="demo-after">View the <a href="ontology.html#object-map">interactive object map</a> or <a href="docs.html#installation">install the application locally</a> for live inference and permission enforcement.</p>
+    <p class="demo-after"><a href="ontology.html#object-map" data-demo-graph>Open the object map</a> · <a href="docs.html#installation">Install SOVEREIGN locally</a></p>
   </div>

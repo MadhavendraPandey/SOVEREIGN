@@ -93,13 +93,13 @@ def build(output):
         shutil.copyfile(ROOT / "site" / name, output / name)
     home_template = (ROOT / "site/index.html").read_text(encoding="utf-8")
     demo_template = (ROOT / "site/demo.html").read_text(encoding="utf-8")
-    write_text(output / "index.html", shell("Operational intelligence", "Connect equipment, evidence and local AI.", homepage(home_template)))
-    write_text(output / "demo.html", shell("Browser demo", "Guided browser simulation with synthetic maintenance records.", demo_template, scripts=("demo.js",)))
+    write_text(output / "index.html", shell("Operational intelligence", "Connect equipment, evidence and local AI.", homepage(home_template, fixtures["industrial"])))
+    write_text(output / "demo.html", shell("Browser demo", "Guided browser simulation with synthetic maintenance records.", demo_template, "demo.html", scripts=("demo.js",)))
     write_text(output / "docs.html", shell("Documentation", "Installation, architecture, evidence and limitations.", docs(), "docs.html"))
     write_text(output / "showcase.html", shell("Showcase", "Search synthetic operational scenarios.", showcase(), "showcase.html"))
     for item in PLATFORM:
         slug, name = item[:2]
-        write_text(output / f"{slug}.html", shell(name, item[2], capability(item),
+        write_text(output / f"{slug}.html", shell(name, item[2], capability(item, fixtures["industrial"]), f"{slug}.html",
                                                   scripts=("ontology.js",) if slug == "ontology" else ()))
     for name in ("sovereign.svg", "sovereign-mark.svg", "theme.css", "theme.js"):
         shutil.copyfile(ROOT / "sovereign/static" / name, assets / name)

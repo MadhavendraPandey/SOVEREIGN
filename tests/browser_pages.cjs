@@ -7,6 +7,7 @@ const [driver, executablePath, base, screenshots] = process.argv.slice(2);
 const {chromium} = require(path.resolve(driver));
 const repo = "https://github.com/MadhavendraPandey/SOVEREIGN";
 const theme = process.env.SOVEREIGN_TEST_THEME || "light";
+const browserName = path.basename(executablePath).toLowerCase() === "chrome.exe" ? "Chrome" : "Edge";
 const pages = ["", "docs.html", "demo.html", "showcase.html", "intelligence.html", "ontology.html",
   "workflows.html", "governance.html", "infrastructure.html"];
 
@@ -63,19 +64,22 @@ async function verify() {
     await open("");
     await page.getByRole("link", {name: "Explore the demo"}).waitFor();
     await verifyThemes(page, theme);
-    assert.equal(await page.locator(".map-routing").evaluate(item => getComputedStyle(item).animationName), "trace-signal");
+    assert.equal(await page.locator(".home-hero img").getAttribute("src"), "assets/operations.png");
     await shot("landing");
-    await page.getByRole("link", {name: "AI intelligence", exact: true}).click();
-    await page.locator("[data-stage-record]").getByText("12 February 2031", {exact: true}).waitFor();
+    const tab = page.getByRole("tab", {name: "Equipment record"});
+    await tab.press("ArrowDown");
+    assert.equal(await page.getByRole("tab", {name: "Supporting document"}).getAttribute("aria-selected"), "true");
+    await page.getByRole("tab", {name: "AI assessment"}).press("Enter");
+    await page.getByRole("tabpanel", {name: "AI assessment"}).getByText(/12 February 2031/).waitFor();
     await shot("operational-story");
-    const tab = page.getByRole("tab", {name: "Operations"});
-    await tab.press("ArrowRight");
-    assert.equal(await page.getByRole("tab", {name: "Intelligence"}).getAttribute("aria-selected"), "true");
-    await page.getByRole("tabpanel", {name: "Intelligence"}).getByRole("button", {name: /Intelligence/}).press("Enter");
-    await page.getByRole("tabpanel", {name: "Intelligence"}).getByText("Replay the inspection answer and inspect its citation.").first().waitFor();
-    await shot("product-viewer");
+    await page.getByRole("tab", {name: "AI assessment"}).press("End");
+    await page.getByRole("tabpanel", {name: "Audit evidence"}).getByText("Trace the decision").waitFor();
+    const platform = page.locator("#platform");
+    await platform.getByRole("button", {name: "Human approval"}).press("Enter");
+    await platform.locator(".diagram-output").getByText(/separate authorised identity/).waitFor();
+    await shot("platform-architecture");
     await page.emulateMedia({reducedMotion: "reduce"});
-    assert.equal(await page.locator(".map-routing").evaluate(item => getComputedStyle(item).animationName), "none");
+    assert.equal(await page.locator(".home-hero").evaluate(item => item.getAnimations({subtree: true}).length), 0);
     await page.emulateMedia({reducedMotion: "no-preference"});
     await open("docs.html");
     await assertTheme(page, theme);
@@ -107,17 +111,21 @@ async function verify() {
     await scenarioSearch.fill("shortage");
     await page.getByText("1 scenario", {exact: true}).waitFor();
     await page.getByRole("heading", {name: "Inventory shortage analysis"}).click();
-    const entry = page.getByRole("link", {name: "Open the scenario"});
+    const entry = page.getByRole("link", {name: "Open the simulation"});
     await entry.waitFor();
     assert.match(await entry.getAttribute("href"), /^ontology\.html\?case=workshop/);
     await shot("showcase");
+    await open("showcase.html?case=industrial&topic=equipment-assessment#equipment-assessment");
+    assert.equal(await page.getByRole("combobox", {name: "Environment"}).inputValue(), "industrial");
+    assert(await page.locator("#equipment-assessment details").evaluate(details => details.open));
     for (const route of pages.slice(4)) {
       await open(route);
       await assertTheme(page, theme);
-      const diagram = page.locator(".cap-hero .interactive-diagram");
+      assert(await page.locator(".page-summary .intro").evaluate(copy => copy.clientWidth >= 400), "Capability reading width: " + route);
+      await shot(route.replace(".html", ""));
+      const diagram = page.locator("#how-it-works .interactive-diagram");
       await diagram.locator("button").last().press("Enter");
       assert.equal(await diagram.locator("button").last().getAttribute("aria-pressed"), "true");
-      await shot(route.replace(".html", ""));
     }
     await open("ontology.html?case=workshop#object-map");
     await page.getByRole("button", {name: /Equipment: Records-room/}).press("Enter");
@@ -179,7 +187,7 @@ async function verify() {
       await button("Approve simulated proposal").press("Enter");
       await button("Inspect audit trail").press("Enter");
       await page.locator(".records").getByText("Simulated work order created", {exact: true}).waitFor();
-      assert.equal(await page.locator(".records li").count(), 4);
+      assert.equal(await page.locator(".records tbody tr").count(), 4);
       await shot(id + "-audit");
       await button("Reset scenario").press("Enter");
       await page.getByRole("heading", {name: asset, exact: true}).waitFor();
@@ -203,19 +211,27 @@ async function verify() {
     await page.setViewportSize({width: 390, height: 844});
     for (const route of pages) await open(route);
     await open("demo.html?case=workshop");
-    await button("Equipment").waitFor();
+    await page.getByRole("heading", {name: "Operational overview"}).waitFor();
     await shot("mobile-demo");
+    await page.getByText("Workspace views", {exact: true}).press("Enter");
+    await button("Equipment").waitFor();
+    await button("Equipment").press("Enter");
+    await page.getByRole("heading", {name: "Equipment and documents"}).waitFor();
+    assert(!(await page.locator("[data-demo-menu]").evaluate(menu => menu.open)));
     await open("");
     const menu = button("Menu");
     await menu.press("Enter");
     assert.equal(await menu.getAttribute("aria-expanded"), "true");
     await page.getByText("Platform", {exact: true}).first().press("Enter");
-    await page.getByRole("navigation", {name: "Site", exact: true}).getByRole("link", {name: "SOVEREIGN Intelligence"}).waitFor();
+    await page.getByRole("navigation", {name: "Site", exact: true}).getByRole("link", {name: "Intelligence", exact: true}).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByText("Use cases", {exact: true}).first().press("Enter");
+    await page.getByRole("link", {name: "Fictional aerospace maintenance", exact: true}).waitFor();
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     assert.equal(await menu.getAttribute("aria-expanded"), "false");
     await shot("mobile-landing");
-    for (const width of [320, 768]) {
+    for (const width of [320, 768, 920]) {
       await page.setViewportSize({width, height: 890});
       for (const route of ["", "docs.html", "showcase.html", "demo.html", "ontology.html"]) await open(route);
     }
@@ -225,7 +241,7 @@ async function verify() {
       if (!targets.has(target.pathname)) assert((await page.request.get(href)).ok(), href);
     }
     assert.deepEqual(errors, []);
-    console.log("Pages " + theme + " theme, all nine pages, architecture, scenario search, guided and free simulations, links, and mobile layout passed in Edge " + browser.version());
+    console.log("Pages " + theme + " theme, all nine pages, architecture, scenario search, guided and free simulations, links, and mobile layout passed in " + browserName + " " + browser.version());
     console.log("Desktop DOMContentLoaded samples, ms: " + JSON.stringify(Object.fromEntries(timings)));
   } finally {
     await browser.close();

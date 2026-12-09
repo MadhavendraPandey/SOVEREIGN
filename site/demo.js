@@ -10,6 +10,9 @@ const body = document.querySelector("#view-body");
 const activity = document.querySelector("#activity");
 const query = document.querySelector("#query");
 const guide = document.querySelector("#guide");
+const menu = document.querySelector("[data-demo-menu]");
+const objectMap = document.querySelector("[data-demo-graph]");
+const compact = matchMedia("(max-width: 640px)");
 const links = [...document.querySelectorAll("[data-view]")];
 const sessions = new Map();
 const params = new URLSearchParams(location.search);
@@ -25,7 +28,7 @@ function node(tag, text, className) {
 }
 
 function action(label, handler, primary = false) {
-  const button = node("button", label, primary ? "button button-premium" : "button");
+  const button = node("button", label, primary ? "button button-action" : "button");
   button.type = "button";
   button.addEventListener("click", handler);
   return button;
@@ -66,14 +69,50 @@ function evidence(data, state) {
   return panel(data.source.title, node("p", data.source.id + " · revision " + data.source.revision, "technical"), detail);
 }
 
-function stockList(data) {
-  const stock = node("ul", "", "records");
-  for (const row of data.stock) {
-    const item = node("li", "", "record");
-    item.append(node("strong", row.label), node("span", `${row.sku} · ${row.on_hand} on hand / ${row.required} required`, "technical"));
-    stock.append(item);
+function table(label, headers, rows, className = "") {
+  const table = node("table", "", "stock-table " + className);
+  const heading = node("tr");
+  for (const name of headers) {
+    const cell = node("th", name);
+    cell.scope = "col";
+    heading.append(cell);
   }
-  return stock;
+  const head = node("thead");
+  head.append(heading);
+  const body = node("tbody");
+  for (const values of rows) {
+    const row = node("tr");
+    for (const value of values) {
+      const cell = node("td");
+      cell.append(value);
+      row.append(cell);
+    }
+    body.append(row);
+  }
+  const caption = node("caption", label, "sr-only");
+  table.append(caption, head, body);
+  return table;
+}
+
+function stockList(data) {
+  return table("Synthetic inventory", ["Stock item", "On hand", "Required"], data.stock.map(row => {
+    const item = node("div");
+    item.append(node("strong", row.label), node("span", row.sku, "technical"));
+    return [item, String(row.on_hand), String(row.required)];
+  }));
+}
+
+function facts(data, state) {
+  const overview = node("dl", "", "demo-facts");
+  const shortage = data.stock.filter(row => row.on_hand < row.required).length;
+  const values = [["Next inspection", data.fact], ["Stock lines below requirement", String(shortage)],
+    ["Maintenance request", state.approved ? "Approved" : state.requested ? "Awaiting review" : "No proposal"]];
+  for (const [label, value] of values) {
+    const item = node("div");
+    item.append(node("dt", label), node("dd", value));
+    overview.append(item);
+  }
+  return overview;
 }
 
 function equipment(data, state) {
@@ -114,24 +153,26 @@ function equipment(data, state) {
     })) : null;
   if (selection) {
     selection.querySelector("button").dataset.guideAction = "record";
-    if (state.recordSeen) selection.append(node("p", "Next recorded inspection: " + data.fact + ".", "quote"));
+    if (state.recordSeen) selection.append(node("p", "The maintenance record lists " + data.fact + " as the next inspection date.", "quote"));
   }
-  const records = panel("Visible sample records", entries.length ? list : node("p", "No matching sample records."));
+  const records = panel("Matching records", entries.length ? list : node("p", "No records match this search."));
   if (selection) records.append(selection);
-  return columns(records, panel("Supporting records", evidence(data, state), panel("Fixture inventory", stockList(data))));
+  const side = node("div");
+  side.append(evidence(data, state), panel("Inventory", stockList(data)));
+  return columns(records, side);
 }
 
 const guideSteps = [
-  ["Select equipment", "Choose the equipment object in this scenario.", "equipment", "equipment"],
-  ["Inspect the record", "Open its maintenance requirement.", "equipment", "record"],
-  ["Read the source", "Expand the exact evidence revision.", "equipment", "source"],
-  ["Request assessment", "Request a replay of the scripted assessment.", "intelligence", "replay"],
-  ["Inspect citation", "Confirm the supporting revision for the scripted response.", "intelligence", "citation"],
-  ["Create proposal", "Stage the simulated maintenance proposal.", "workflow", "proposal"],
-  ["Switch identity", "Continue as an independent simulated reviewer.", "approval", "reviewer"],
-  ["Approve request", "Confirm the exact simulated maintenance proposal.", "approval", "approve"],
-  ["Inspect work order", "Open the resulting order and its lineage.", "lineage", "order"],
-  ["Trace audit evidence", "Read the ordered events and the identity behind each decision.", "audit", "audit"],
+  ["Select equipment", "Equipment record", "equipment", "equipment"],
+  ["Inspect the record", "Maintenance record", "equipment", "record"],
+  ["Read the source", "Supporting document", "equipment", "source"],
+  ["Request assessment", "Scripted AI assessment", "intelligence", "replay"],
+  ["Inspect citation", "Source revision", "intelligence", "citation"],
+  ["Create proposal", "Simulated maintenance proposal", "workflow", "proposal"],
+  ["Switch identity", "Independent reviewer", "approval", "reviewer"],
+  ["Approve request", "Separate human approval", "approval", "approve"],
+  ["Inspect work order", "Work order and lineage", "lineage", "order"],
+  ["Trace audit evidence", "Audit events and actors", "audit", "audit"],
 ];
 
 function renderGuide(data, state) {
@@ -140,19 +181,23 @@ function renderGuide(data, state) {
   const complete = [state.equipmentSelected, state.recordSeen, state.sourceSeen, state.replayed, state.citationSeen,
     state.requested, role.value === "approver" || state.approved, state.approved, state.lineageSeen, state.auditSeen];
   const step = complete.findIndex(done => !done);
+  const header = node("div", "", "guide-header");
+  header.append(node("strong", step < 0 ? "Walkthrough complete." : guideSteps[step][1]),
+    node("span", step < 0 ? "10 of 10 steps complete" : `Guided walkthrough · Step ${step + 1} of 10`, "technical"));
+  const contents = node("details");
   const list = node("ol");
-  guideSteps.forEach(([label], index) => {
-    const item = node("li", label);
+  guideSteps.forEach(([, name], index) => {
+    const item = node("li", name);
     if (index === step) item.setAttribute("aria-current", "step");
     list.append(item);
   });
-  guide.replaceChildren(node("strong", "Guided maintenance walkthrough"), list);
+  contents.append(node("summary", "All walkthrough steps"), list);
+  guide.replaceChildren(header);
   if (step === -1) {
-    guide.append(node("p", "Walkthrough complete. The simulated work order and audit evidence remain in this tab."));
+    guide.append(node("p", "Inspect the simulated order in Work order lineage or read the event history in Execution audit."));
     return;
   }
-  const [label, description, destination, target] = guideSteps[step];
-  guide.append(node("p", description));
+  const [label, , destination, target] = guideSteps[step];
   const advance = action(label, () => {
     if (target === "proposal") role.value = "requester";
     if (target === "reviewer") role.value = "approver";
@@ -166,7 +211,7 @@ function renderGuide(data, state) {
       renderGuide(data, state);
     } else control?.click();
   }, true);
-  guide.append(advance);
+  guide.append(advance, contents);
 }
 
 function orderRecord(data, state) {
@@ -192,31 +237,31 @@ function orderRecord(data, state) {
 function render() {
   const data = cases[select.value];
   const state = sessions.get(select.value);
-  context.textContent = data.name + " / " + role.value;
+  context.textContent = data.name + " · Browser simulation";
+  objectMap.href = `ontology.html?case=${select.value}#object-map`;
   for (const link of links) {
     if (link.dataset.view === view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   body.replaceChildren();
   activity.textContent = "";
-  const names = {overview: "Dashboard", equipment: "Equipment and documents", intelligence: "Intelligence",
+  const names = {overview: "Operational overview", equipment: "Equipment and documents", intelligence: "Intelligence",
     workflow: "Operational workflows", approval: "Approval centre", lineage: "Work order lineage",
     audit: "Execution audit", report: "Operations report"};
   title.textContent = names[view];
 
   if (view === "overview") {
-    body.append(columns(
+    body.append(facts(data, state), columns(
       panel(data.asset.name, node("p", data.asset.id + " · " + data.facility.name, "technical"),
-        node("p", "Follow the maintenance question from its source revision through a simulated approval."),
         action("Inspect equipment", () => navigate("equipment"), true)),
-      panel("Maintenance evidence", node("p", data.source.title), node("p", data.source.id + " · revision " + data.source.revision, "technical"),
-        action("Open Intelligence", () => navigate("intelligence"))),
+      panel("Inspection source", node("p", data.source.title), node("p", data.source.id + " · revision " + data.source.revision, "technical"),
+        action("Open intelligence", () => navigate("intelligence"))),
     ));
   } else if (view === "equipment") {
     body.append(equipment(data, state));
   } else if (view === "intelligence") {
-    const question = panel("Sample question", node("p", data.question, "quote"),
-      node("p", "Scripted replay from the synthetic evidence. No model call."));
+    const question = panel("Maintenance question", node("p", data.question, "quote"));
+    if (!state.replayed) question.append(node("p", "Replay a scripted answer from the selected source.", "technical"));
     question.append(action("Replay response", () => {
       if (!state.replayed) {
         state.replayed = true;
@@ -243,7 +288,7 @@ function render() {
     }
     body.append(columns(question, evidence(data, state)));
   } else if (view === "workflow") {
-    const run = panel("Maintenance request", node("p", data.proposal),
+    const run = panel("Proposed maintenance", node("p", data.proposal),
       node("p", "Target " + data.asset.id + " · source " + data.source.id + " / " + data.source.revision, "technical"));
     if (!state.requested) {
       run.append(node("p", role.value === "requester" ? "Stage a simulated proposal for separate review." : "Select the requester identity to stage a proposal."));
@@ -263,9 +308,9 @@ function render() {
     }
     body.append(columns(run, evidence(data, state)));
   } else if (view === "approval") {
-    const review = panel("Human review");
+    const review = panel("Independent review");
     if (!state.requested) {
-      review.append(node("p", "Stage a proposal in Workflows before opening a review."),
+      review.append(node("p", "There is no proposal to review. Stage a request in Workflows first."),
         action("Open Workflows", () => navigate("workflow")));
     } else if (state.approved) {
       review.append(node("p", "Simulated work order created for " + data.asset.id + "."),
@@ -273,8 +318,8 @@ function render() {
         action("Inspect audit trail", () => navigate("audit"), true));
     } else {
       review.append(node("p", data.proposal), node("p", role.value === "approver"
-        ? "Review the exact sample request and simulate the approval."
-        : "The simulated requester cannot approve this proposal. Select Approver in the identity control."));
+        ? "Check the maintenance task and source revision before approving."
+        : "This request needs a different reviewer. Switch the simulated identity to Approver."));
       const approve = action("Approve simulated proposal", () => {
         if (role.value !== "approver" || state.approved) return;
         state.approved = true;
@@ -299,14 +344,11 @@ function render() {
       `${shortage} stock ${shortage === 1 ? "line" : "lines"} below requirement · ${orders}`, "technical"),
       stockList(data), capture), evidence(data, state)));
   } else if (view === "audit") {
-    const list = node("ol", "", "records");
-    for (const [index, event] of state.events.entries()) {
-      const item = node("li", "", "record");
-      item.append(node("strong", event.label), node("span", "#" + (index + 1) + " · " + event.identity, "technical"));
-      list.append(item);
-    }
-    body.append(panel("Simulated audit trail", node("p", "This event trail is held in the current tab and clears when refreshed."),
-      state.events.length ? list : node("p", "No actions recorded for this scenario.")));
+    const events = state.events.map((event, index) => [
+      String(index + 1), node("strong", event.label), event.identity === "requester" ? "Requester" : "Approver"
+    ]);
+    body.append(panel("Simulated audit trail", events.length ? table("Audit events", ["Step", "Event", "Identity"], events, "records")
+      : node("p", "No actions recorded for this scenario.")));
   }
   renderGuide(data, state);
 }
@@ -323,7 +365,13 @@ async function start() {
   if (sessions.has(chosen)) select.value = chosen;
   const initial = params.get("view");
   if (links.some(link => link.dataset.view === initial)) view = initial;
-  for (const link of links) link.addEventListener("click", () => navigate(link.dataset.view));
+  const syncMenu = () => { menu.open = !compact.matches; };
+  compact.addEventListener("change", syncMenu);
+  syncMenu();
+  for (const link of links) link.addEventListener("click", () => {
+    if (compact.matches) menu.open = false;
+    navigate(link.dataset.view);
+  });
   select.addEventListener("change", () => {
     query.value = "";
     role.value = "requester";

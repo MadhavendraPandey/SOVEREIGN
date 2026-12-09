@@ -3,22 +3,30 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function setNavigation() {
   const menu = document.querySelector(".menu-toggle");
   const nav = document.querySelector("#site-navigation");
-  const dropdown = nav.querySelector("details");
-  const mobile = matchMedia("(max-width: 880px)");
+  const dropdowns = [...nav.querySelectorAll("details")];
+  const mobile = matchMedia("(max-width: 980px)");
   const setOpen = open => {
     menu.setAttribute("aria-expanded", String(open));
     nav.hidden = mobile.matches && !open;
-    if (!open) dropdown.open = false;
+    if (!open) dropdowns.forEach(dropdown => { dropdown.open = false; });
   };
   const sync = () => { menu.hidden = !mobile.matches; setOpen(false); };
   menu.addEventListener("click", () => setOpen(nav.hidden));
-  nav.addEventListener("click", event => { if (event.target.closest("a")) setOpen(false); });
+  nav.addEventListener("click", event => {
+    if (event.target.closest("a")) setOpen(false);
+    const active = event.target.closest("details");
+    if (active && event.target.closest("summary")) {
+      dropdowns.filter(dropdown => dropdown !== active).forEach(dropdown => { dropdown.open = false; });
+    }
+  });
   document.addEventListener("click", event => {
-    if (dropdown.open && !dropdown.contains(event.target)) dropdown.open = false;
+    dropdowns.filter(dropdown => dropdown.open && !dropdown.contains(event.target))
+      .forEach(dropdown => { dropdown.open = false; });
   });
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
-    if (dropdown.open) {
+    const dropdown = dropdowns.find(item => item.open);
+    if (dropdown) {
       dropdown.open = false;
       dropdown.querySelector("summary").focus();
     } else if (mobile.matches && !nav.hidden) {
@@ -32,8 +40,7 @@ function setNavigation() {
 
 function pulse(element) {
   if (!reducedMotion.matches) {
-    element.animate([{opacity: .6, transform: "translateY(4px)"}, {opacity: 1, transform: "translateY(0)"}],
-      {duration: 230, easing: "ease-out"});
+    element.animate([{opacity: .78}, {opacity: 1}], {duration: 125, easing: "ease-out"});
   }
 }
 
@@ -45,36 +52,12 @@ function followSections(items, select) {
   items.forEach(item => observer.observe(item));
 }
 
-function wireSequence(sequence) {
-  const items = [...sequence.querySelectorAll("[data-stage]")];
-  const links = [...sequence.querySelectorAll(".sequence-rail a")];
-  const signals = [...sequence.querySelectorAll(".sequence-line i")];
-  const label = sequence.querySelector("[data-stage-kind]");
-  const record = sequence.querySelector("[data-stage-record]");
-  const caption = sequence.querySelector("[data-stage-caption]");
-  let current = -1;
-  const select = index => {
-    if (index === current) return;
-    current = index;
-    const stage = items[index];
-    links.forEach((link, i) => i === index ? link.setAttribute("aria-current", "step") : link.removeAttribute("aria-current"));
-    signals.forEach((signal, i) => signal.classList.toggle("active", i === index));
-    label.textContent = stage.querySelector(".overline").textContent;
-    record.textContent = stage.querySelector(".stage-record").textContent;
-    caption.textContent = stage.querySelector(".stage-caption").textContent;
-    pulse(record);
-  };
-  links.forEach((link, index) => link.addEventListener("click", () => select(index)));
-  select(0);
-  followSections(items, select);
-}
-
 function wireViewer(viewer) {
   const tablist = viewer.querySelector(".product-controls");
   const tabs = [...tablist.querySelectorAll("button")];
   const panels = [...viewer.querySelectorAll(".product-panel")];
   tablist.setAttribute("role", "tablist");
-  tablist.setAttribute("aria-label", "Product workspaces");
+  tablist.setAttribute("aria-label", "Maintenance workflow stages");
   const show = (index, focus = false) => {
     tabs.forEach((tab, i) => {
       tab.setAttribute("aria-selected", String(i === index));
@@ -92,26 +75,29 @@ function wireViewer(viewer) {
     panels[i].setAttribute("aria-labelledby", tab.id);
     tab.addEventListener("click", () => show(i));
     tab.addEventListener("keydown", event => {
-      const targets = {ArrowLeft: (i + tabs.length - 1) % tabs.length, ArrowRight: (i + 1) % tabs.length,
+      const previous = (i + tabs.length - 1) % tabs.length;
+      const next = (i + 1) % tabs.length;
+      const targets = {ArrowLeft: previous, ArrowUp: previous, ArrowRight: next, ArrowDown: next,
         Home: 0, End: tabs.length - 1};
       if (Object.hasOwn(targets, event.key)) { event.preventDefault(); show(targets[event.key], true); }
     });
   });
-  show(0);
+  show(Math.max(0, panels.findIndex(panel => "#" + panel.id === location.hash)));
 }
 
 function wireDiagram(diagram) {
   const buttons = [...diagram.querySelectorAll(".diagram-step")];
-  const points = [...diagram.querySelectorAll(".trace-nodes circle")];
   const output = diagram.querySelector(".diagram-output");
+  const label = diagram.querySelector("[data-diagram-label]");
   const show = button => {
     buttons.forEach(control => control.setAttribute("aria-pressed", String(control === button)));
-    points.forEach((point, index) => point.classList.toggle("active", buttons[index] === button));
+    label.textContent = button.getAttribute("aria-label");
     output.textContent = button.querySelector(".diagram-description").textContent;
     pulse(output);
   };
   buttons.forEach(button => button.addEventListener("click", () => show(button)));
-  show(buttons[0]);
+  const linked = buttons.find(button => button.parentElement.id && "#" + button.parentElement.id === location.hash);
+  show(linked || buttons[0]);
 }
 
 function matches(search, content) {
@@ -124,6 +110,10 @@ function wireShowcase(catalogue) {
   const category = catalogue.querySelector("[data-case-category]");
   const count = catalogue.querySelector("[data-case-count]");
   const entries = [...catalogue.querySelectorAll("[data-case]")];
+  const initial = new URLSearchParams(location.search);
+  if ([...environment.options].some(option => option.value === initial.get("case"))) environment.value = initial.get("case");
+  const topic = entries.find(entry => entry.id === initial.get("topic") || "#" + entry.id === location.hash);
+  if (topic) topic.querySelector("details").open = true;
   const filter = () => {
     let visible = 0;
     for (const entry of entries) {
@@ -132,7 +122,7 @@ function wireShowcase(catalogue) {
         !matches(query.value, entry.textContent));
       if (!entry.hidden) visible += 1;
     }
-    count.textContent = visible === 1 ? "1 scenario" : `${visible} scenarios`;
+    count.textContent = visible === 0 ? "No scenarios match these filters." : visible === 1 ? "1 scenario" : `${visible} scenarios`;
   };
   query.addEventListener("input", filter);
   environment.addEventListener("change", filter);
@@ -158,7 +148,7 @@ function wireDocs(docs) {
         .map(element => element.textContent).join(" "));
       if (!section.hidden) { visible.add("#" + section.id); count += 1; }
     }
-    for (const link of links) link.closest("li").hidden = !visible.has(link.hash);
+    for (const link of links) link.closest("li").hidden = !visible.has(link.dataset.docTopic || link.hash);
     for (const header of details.querySelectorAll("h3")) {
       header.hidden = !header.nextElementSibling.querySelector("li:not([hidden])");
     }
@@ -172,11 +162,19 @@ function wireDocs(docs) {
     filter();
   });
   followSections(sections, index => {
-    for (const link of links) {
+    for (const link of links.filter(item => !item.dataset.docTopic)) {
       if (link.hash === "#" + sections[index].id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
   });
+  const markSubsection = () => {
+    for (const link of links.filter(item => item.dataset.docTopic)) {
+      if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  window.addEventListener("hashchange", markSubsection);
+  markSubsection();
   for (const button of docs.querySelectorAll("[data-copy]")) {
     button.addEventListener("click", async () => {
       const command = button.parentElement.querySelector("code");
@@ -197,7 +195,6 @@ function wireDocs(docs) {
 }
 
 setNavigation();
-document.querySelectorAll("[data-sequence]").forEach(wireSequence);
 document.querySelectorAll("[data-viewer]").forEach(wireViewer);
 document.querySelectorAll("[data-diagram]").forEach(wireDiagram);
 document.querySelectorAll("[data-showcase]").forEach(wireShowcase);
