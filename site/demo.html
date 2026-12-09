@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Interactive browser-only SOVEREIGN demonstration with synthetic maintenance records.">
   <title>Browser demo · SOVEREIGN</title>
   <link rel="icon" href="assets/sovereign.svg">
+  <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="assets/theme.css">
   <script src="demo.js" defer></script>
 </head>
 <body>
@@ -14,6 +16,7 @@
   <header class="masthead"><div class="frame masthead-content">
     <a class="brand" href="./"><img src="assets/sovereign-mark.svg" alt="" width="32" height="32">SOVEREIGN</a>
     <nav aria-label="Site"><a href="./">Platform</a><a href="demo.html" aria-current="page">Demo</a><a href="docs.html">Documentation</a><a href="https://github.com/MadhavendraPandey/SOVEREIGN">GitHub ↗</a></nav>
+    <div data-theme-control></div>
   </div></header>
   <main id="main" class="frame demo-page">
     <div class="demo-lead"><p class="overline">Interactive preview</p><h1>Operations workspace</h1><p class="notice">Browser simulation with synthetic records and a scripted AI response. Roles, approvals and audit events are simulated in this tab. Live Ollama inference and server security require the installed application.</p></div>

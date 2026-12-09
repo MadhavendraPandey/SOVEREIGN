@@ -1,12 +1,15 @@
 const assert = require("node:assert/strict");
 const path = require("node:path");
+const {assertTheme, assertFirstPaint, observeFirstPaint, verifyThemes} = require("./browser_theme.cjs");
 
 const [driver, executablePath, base, screenshots] = process.argv.slice(2);
 const {chromium} = require(driver);
+const theme = process.env.SOVEREIGN_TEST_THEME || "light";
 
 async function capture() {
   const browser = await chromium.launch({executablePath, headless: true});
-  const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: "dark"});
+  await observeFirstPaint(page);
   await page.route("**/*", route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
   const errorMessages = [];
   page.on("pageerror", error => errorMessages.push(error.message));
@@ -34,6 +37,7 @@ async function capture() {
   try {
     const industrial = "/domains/industrial";
     await open("/login");
+    await verifyThemes(page, theme);
     await shot("sign-in");
     assert.equal(await page.getByRole("navigation", {name: "Primary"}).count(), 0);
     await page.getByLabel("Account").fill("IND-requester");
@@ -46,6 +50,8 @@ async function capture() {
     await page.getByRole("alert").waitFor();
     assert.equal(await page.getByRole("alert").innerText(), "Sign-in failed.");
     await login("IND-requester", industrial + "/dashboard");
+    await assertTheme(page, theme);
+    await assertFirstPaint(page, theme);
     await page.getByRole("heading", {name: "Operations dashboard"}).waitFor();
     const primary = page.getByRole("navigation", {name: "Primary"});
     await primary.getByRole("link", {name: "Equipment", exact: true}).waitFor();
@@ -167,9 +173,10 @@ async function capture() {
     await page.context().clearCookies();
     await page.setViewportSize({width: 390, height: 844});
     await open("/login");
+    await assertTheme(page, theme);
     await shot("mobile-sign-in");
     assert.deepEqual(errorMessages, []);
-    console.log("Visual matrix passed on Edge " + browser.version());
+    console.log("Visual matrix (" + theme + ") passed on Edge " + browser.version());
   } finally {
     await browser.close();
   }

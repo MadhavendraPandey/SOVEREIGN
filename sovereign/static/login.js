@@ -13,11 +13,13 @@ toggle.addEventListener("click", () => {
 form.addEventListener("submit", () => {
   password.type = "password";
   submit.disabled = true;
+  submit.setAttribute("aria-busy", "true");
   submit.textContent = "Signing in…";
 });
 window.addEventListener("pageshow", event => {
   if (event.persisted) {
     submit.disabled = false;
+    submit.removeAttribute("aria-busy");
     submit.textContent = "Sign in";
     password.type = "password";
     toggle.textContent = "Show password";

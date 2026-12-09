@@ -47,7 +47,7 @@ def build(output):
     fonts.mkdir(parents=True)
     for name in SITE_FILES:
         shutil.copyfile(ROOT / "site" / name, output / name)
-    for name in ("sovereign.svg", "sovereign-mark.svg"):
+    for name in ("sovereign.svg", "sovereign-mark.svg", "theme.css", "theme.js"):
         shutil.copyfile(ROOT / "sovereign/static" / name, assets / name)
     for name in ("operations.png", "knowledge-graph.png", "reports.png"):
         shutil.copyfile(ROOT / "docs/screenshots/preview" / name, assets / name)

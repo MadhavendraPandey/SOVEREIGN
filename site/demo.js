@@ -22,7 +22,7 @@ function node(tag, text, className) {
 }
 
 function action(label, handler, primary = false) {
-  const button = node("button", label, primary ? "button primary" : "button");
+  const button = node("button", label, primary ? "button button-premium" : "button");
   button.type = "button";
   button.addEventListener("click", handler);
   return button;

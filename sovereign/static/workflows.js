@@ -164,7 +164,9 @@ async function refresh() {
     actions.className = "approval-actions";
     const reject = button("Reject", decide("reject"));
     reject.className = "secondary";
-    actions.append(button("Approve exact proposal", decide("approve")), reject);
+    const approve = button("Approve exact proposal", decide("approve"));
+    approve.className = "button-premium";
+    actions.append(approve, reject);
     summary.append(actions);
     li.append(summary);
     queue.append(li);
@@ -198,7 +200,10 @@ if (form) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const startButton = form.querySelector("button");
+    const startLabel = startButton.textContent;
     startButton.disabled = true;
+    startButton.setAttribute("aria-busy", "true");
+    startButton.textContent = "Starting…";
     act(async () => {
       try {
         const definition = form.elements.definition.value;
@@ -216,6 +221,8 @@ if (form) {
         await refresh();
       } finally {
         startButton.disabled = false;
+        startButton.removeAttribute("aria-busy");
+        startButton.textContent = startLabel;
       }
     });
   });

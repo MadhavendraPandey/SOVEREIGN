@@ -16,7 +16,7 @@ SOVEREIGN is a single-laptop portfolio demonstration for invented industrial and
 | R-10 | Audit logging | Keep attributable, scoped and integrity-checkable evidence for state changes and access decisions. |
 | R-11 | AI observability | Capture retrieval and model timing, model identity, token counts when available, and failure categories without recording raw content. |
 | R-12 | Defensive evaluation | Score fixed synthetic cases for retrieval, identity isolation, object and tool access, document instructions, disclosure and independent approval. Retain case-level expected and observed outcomes. Track separate live-model quality evidence. |
-| R-13 | Operator interface and demonstrations | Deliver an accessible, independently designed UI for both synthetic workflows with visible evidence and action status. |
+| R-13 | Operator interface and demonstrations | Deliver an accessible, independently designed UI for both synthetic workflows with visible evidence and action status. Provide shared light and dark presentation on the public site and native workspace, with keyboard switching, a persisted preference and reduced-motion support. |
 | R-14 | Offline operation and laptop limits | Install from a pinned wheelhouse and run without cloud services, Docker or access to personal files. |
 | R-15 | Product navigation | Open an authorized workspace directly on sign-in. Switch among authorized organisations and search their permitted catalogue, evidence, workflow and audit records from the header. |
 | R-16 | Reporting and lineage | Generate deterministic scoped reports with identity and timestamp, and connect current records to revisions, import receipts, decisions and audit evidence. |

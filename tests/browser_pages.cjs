@@ -1,15 +1,18 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const {assertTheme, assertFirstPaint, observeFirstPaint, verifyThemes} = require("./browser_theme.cjs");
 
 const [driver, executablePath, base, screenshots] = process.argv.slice(2);
 const {chromium} = require(path.resolve(driver));
 const repo = "https://github.com/MadhavendraPandey/SOVEREIGN";
+const theme = process.env.SOVEREIGN_TEST_THEME || "light";
 
 async function verify() {
   const browser = await chromium.launch({executablePath, headless: true});
   try {
-    const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+    const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: "dark"});
+    await observeFirstPaint(page);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
@@ -33,8 +36,11 @@ async function verify() {
     const button = label => page.getByRole("button", {name: label, exact: true});
     await open("");
     await page.getByRole("link", {name: "Explore the demo"}).waitFor();
+    await verifyThemes(page, theme);
     await shot("landing");
     await open("docs.html");
+    await assertTheme(page, theme);
+    await assertFirstPaint(page, theme);
     await page.getByRole("heading", {name: "Architecture", exact: true}).waitFor();
     assert.equal(await page.getByRole("link", {name: "Download source ZIP"}).getAttribute("href"), repo + "/releases/download/v0.1.0/sovereign-v0.1.0-source.zip");
     assert.match(await page.locator("#installation pre").innerText(), /^\.\\scripts\\setup\.ps1\n\.\\scripts\\sovereign\.ps1 init/m);
@@ -45,6 +51,8 @@ async function verify() {
       ["workshop", "Harbour Office", "Records-room dehumidifier D-02", "19 March 2031"],
     ]) {
       await open("demo.html?case=" + id);
+      await assertTheme(page, theme);
+      await assertFirstPaint(page, theme);
       await page.getByRole("heading", {name: asset, exact: true}).waitFor();
       assert.equal(await page.getByLabel("Organisation").inputValue(), id);
       await page.getByRole("searchbox", {name: "Find a record"}).fill(asset);
@@ -61,6 +69,7 @@ async function verify() {
       await button("Stage proposal").press("Enter");
       await button("Open approval centre").press("Enter");
       assert(await button("Approve simulated proposal").isDisabled(), "Requester approval must be unavailable in demo");
+      assert.equal(await button("Approve simulated proposal").evaluate(control => getComputedStyle(control, "::after").animationName), "none");
       await page.getByLabel("Simulated identity").selectOption("approver");
       await button("Approve simulated proposal").press("Enter");
       await button("Inspect audit trail").press("Enter");
@@ -81,7 +90,7 @@ async function verify() {
     await open("");
     await shot("mobile-landing");
     assert.deepEqual(errors, []);
-    console.log("Pages landing, documentation, both simulations, links, and mobile layout passed in Edge " + browser.version());
+    console.log("Pages " + theme + " theme, both simulations, links, and mobile layout passed in Edge " + browser.version());
   } finally {
     await browser.close();
   }

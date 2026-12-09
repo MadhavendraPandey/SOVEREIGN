@@ -22,7 +22,7 @@
         <label>Chat model <select name="model">
           {% for model in models %}<option value="{{ model.id }}"{% if model.id == default %} selected{% endif %}>{{ model.id }}</option>{% endfor %}
         </select></label>
-        <button type="submit">Ask about this object {{ icon('arrow') }}</button>
+        <button class="button-premium" type="submit">Ask about this object {{ icon('arrow') }}</button>
       </div>
     </form>
     <section class="analysis-results" aria-labelledby="analysis-result-title">

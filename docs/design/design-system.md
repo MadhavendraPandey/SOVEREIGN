@@ -2,21 +2,20 @@
 
 The shared stylesheet defines the surface, text, spacing, focus and interaction tokens. Use Cormorant Garamond for page titles and the brand lockup, Inter for body text and controls, and IBM Plex Mono for IDs, classified metadata and event sequences. All three fonts are bundled locally with their OFL notices.
 
-| Role | Tokens |
-|---|---|
-| Background and navigation | Canvas `#090907`, rail `#100F0D` |
-| Reading and elevation | Surface `#16130F`, elevated surface `#201A14` |
-| Lines and selection | Bronze `#30271E`, earth brown `#6C5535`, selection `#33271D` |
-| Text and action | Primary `#E7DFD0`, secondary `#999184`, amber `#B39073`, link and hover `#D4B798` |
-| Semantic states | Success `#A4B99B`, warning `#D9B474`, danger `#E7A09B`, information `#A3BCC1` |
-| Focus | Two-pixel ring `#E1C79D` with a three-pixel offset |
+| Role | Light | Dark |
+|---|---|---|
+| Background and sidebar | `#F5F1E8` / `#EAE4D9` | `#090907` / `#100F0D` |
+| Surface and elevated surface | `#FFFCF6` / `#EDE6DA` | `#16130F` / `#201A14` |
+| Primary and secondary text | `#252019` / `#6D6559` | `#E7DFD0` / `#999184` |
+| Accent and illumination | `#6C5535` / `#D6BB91` | `#B39073` / `#B39073` |
+| Border and focus | `#D4C9B8` / `#775021` | `#30271E` / `#E1C79D` |
 
-Base spacing uses a 4, 8, 12, 16, 24 and 32 px scale at the standard browser font size. Controls use the shared small-radius treatment and quiet borders. Default interaction transitions take 160 ms. Reduced-motion preferences disable the travel animation and cap transition duration.
+Base spacing uses a 4, 8, 12, 16, 24 and 32 px scale at the standard browser font size. Forms have quiet borders and small corner radii. The theme switch has a two-pixel focus ring and a 250 ms sliding thumb. Light is the first-visit default. A same-origin script reads the browser preference before the first paint. The public site and local workspace each have their own storage origin. [Shared palette and controls](../../sovereign/static/theme.css) · [Theme preference](../../sovereign/static/theme.js)
 
 | Pattern | Use |
 |---|---|
 | Page lead and command board | Editorial title, concise scope, actions with direct record destinations, then prioritized structured data. |
-| Buttons and links | Amber primary buttons for the page action. Secondary controls and visibly underlined links take the user to contextual details. |
+| Buttons and links | Prominent actions use a fine double rim and a five-second lower-edge illumination cycle. Secondary, compact and destructive controls use a quiet capsule surface. Reduced-motion preferences stop the travelling light and remove hover lift and press compression. |
 | Forms and states | Visible labels, native required and length constraints, generic server errors and targeted status feedback. Disabled controls retain their label. |
 | Data tables and timelines | Tabular counts, accessible column headers and a labelled horizontal scroll region. Audit uses ordered sequences and selected-run state. |
 | Dialogs and compact navigation | Native dialogs and disclosures with keyboard focus. The command dialog supports arrow movement and restores focus on close. |

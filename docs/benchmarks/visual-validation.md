@@ -78,3 +78,11 @@ $env:SOVEREIGN_OLLAMA_ENDPOINT = '127.0.0.1:11436'
 ## Workspace entry follow-up
 
 Edge 158.0.4370.61 on Windows verified the direct dashboard for single-organisation browsing roles, direct Security Assurance and Imports for specialist roles, organisation switching for a dual-membership fixture, and the selected role and sign-out in Profile. Global header search returned permitted records from another authorised organisation while retaining the current workspace navigation. The live two-domain and integrated journeys, five viewport checks and keyboard review flows also passed. The Python suite passed 79 tests. It verified denied dashboard access and that an unauthorised workspace hint could not expose results. The Phase 10A images above document the earlier interface.
+
+## Dual-theme follow-up
+
+On 10 December 2026, Edge 158.0.4370.61 and project-local CPython 3.13.14 verified the light and dark themes. The Pages browser check exercised both synthetic scenarios and requester/approver decisions in each theme. The native `--visual --demo` matrix covered login, operations, intelligence, graph, explorer, workflows, approvals, reports, security and audit at five viewport sizes. The native `--product` journey and all 79 application tests passed. The browser harness supplied canned model responses for the native browser runs.
+
+The theme checks observed light on first paint with a dark OS setting, saved dark on the first paint after refresh and navigation, keyboard focus for the switch, and at least 4.5:1 contrast across the checked text and surface pairs. The first contrast check exposed low-contrast muted text on the selected light surface. The surface was adjusted and both palettes passed. The premium-light transform changed during normal motion and stopped under reduced motion, while the disabled approval action had no travelling light. [Browser theme checks](../../tests/browser_theme.cjs) · [Pages browser checks](../../tests/browser_pages.cjs) · [Native route matrix](../../tests/browser_visual.cjs)
+
+Set `SOVEREIGN_TEST_THEME` to `light` and `dark` in separate runs. Run the native visual command above without `--live` to use synthetic responses. Use a separate ignored screenshot directory for each run. [Pages preview build and test](../architecture/public-site.md#build-and-test-locally)
