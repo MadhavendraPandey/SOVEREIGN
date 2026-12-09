@@ -1,7 +1,8 @@
 {% from "_brand.html" import lockup, icon %}
-{% macro navlink(endpoint, label, symbol, scoped=true, kind='') -%}
+{% set workspace = shell_workspace | default(none) %}
+{% macro navlink(endpoint, label, symbol, kind='') -%}
 {% set current = request.endpoint == endpoint and (endpoint != 'data_explorer' or request.args.get('type', '') == kind) %}
-<a href="{{ url_for(endpoint, domain=domain, type=kind) if endpoint == 'data_explorer' and kind else url_for(endpoint, domain=domain) if scoped else url_for(endpoint) }}"{% if current %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
+<a href="{{ url_for(endpoint, domain=workspace.domain, type=kind) if kind else url_for(endpoint, domain=workspace.domain) }}"{% if current %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
 {%- endmacro %}
 <!doctype html>
 <html lang="en">
@@ -13,35 +14,35 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
 <body>
-  {% set palette = (permissions | default([])) or (shell_account and not domain) %}
+  {% set palette = permissions | default([]) %}
   {% set locations = {'global_search':'Search', 'data_explorer':'Data explorer', 'asset_list':'Equipment', 'object_detail':'Knowledge graph', 'ontology_studio':'Ontology Studio', 'source_detail':'Document revision', 'lineage':'Data lineage', 'assistant_page':'Intelligence', 'reports':'Operational reports', 'workflow_console':'Workflows', 'agents':'Agent catalogue', 'approval_centre':'Approvals', 'proposal_record':'Approval record', 'audit_centre':'Execution audit', 'security_centre':'Security assurance', 'model_workspace':'Local models', 'access_workspace':'Workspace access', 'notification_centre':'Notifications', 'system_centre':'System health', 'import_centre':'Import fixture'} %}
   <a class="skip" href="#main">Skip to content</a>
   {% if shell_account %}
   <div class="shell">
     <aside class="rail">
-      <a class="brand" href="{{ url_for('home') }}" aria-label="SOVEREIGN overview">{{ lockup() }}</a>
+      <a class="brand" href="{{ url_for(workspace.endpoint, domain=workspace.domain) if workspace else url_for('home') }}" aria-label="SOVEREIGN workspace">{{ lockup() }}</a>
       <details open id="workspace-navigation">
         <summary>{{ icon('navigation') }}<span>Workspace navigation</span></summary>
         <nav aria-label="Primary">
+          {% if 'browse' in permissions | default([]) %}
           <div class="nav-group"><span class="eyebrow">Operations</span>
-          {{ navlink('home', 'Overview', 'overview', false) }}
-          {% if palette %}{{ navlink('global_search', 'Search all organisations', 'search', false) }}{% endif %}
-          {% if domain and 'workflow_run' in permissions | default([]) %}
+          {{ navlink('dashboard', 'Dashboard', 'overview') }}
+          {% if 'workflow_run' in permissions %}
           {{ navlink('workflow_console', 'Workflows', 'workflow') }}
           {{ navlink('agents', 'Agent catalogue', 'agents') }}
           {% endif %}
-          {% if domain and 'workflow_decide' in permissions | default([]) %}
+          {% if 'workflow_decide' in permissions %}
           {{ navlink('approval_centre', 'Approvals', 'approval') }}
           {% endif %}</div>
-          {% if domain and 'browse' in permissions | default([]) %}
           <div class="nav-group"><span class="eyebrow">Data &amp; intelligence</span>
           {{ navlink('data_explorer', 'Data explorer', 'data') }}
-          {{ navlink('data_explorer', 'Documents', 'evidence', true, 'document') }}
+          {{ navlink('data_explorer', 'Equipment', 'overview', 'equipment') }}
+          {{ navlink('data_explorer', 'Documents', 'evidence', 'document') }}
           {{ navlink('reports', 'Operations report', 'report') }}
           {{ navlink('model_workspace', 'Local models', 'models') }}
           </div>
           {% endif %}
-          {% if domain and permissions | default([]) %}
+          {% if permissions | default([]) %}
           <div class="nav-group"><span class="eyebrow">Governance</span>
           {% if 'workflow_run' in permissions %}{{ navlink('audit_centre', 'Execution audit', 'audit') }}{% endif %}
           {% if 'security_report' in permissions %}{{ navlink('security_centre', 'Security assurance', 'audit') }}{% endif %}
@@ -58,28 +59,26 @@
     <div class="workspace">
       <header class="top">
         <nav aria-label="Breadcrumb">
-          {% if shell_workspaces %}
-          <details class="workspace-switcher"><summary aria-label="Switch workspace">{{ icon('data') }}</summary>
+          {% if shell_workspaces | length > 1 %}
+          <details class="workspace-switcher"><summary aria-label="Switch organisation">{{ icon('data') }} {{ workspace.domain | capitalize }}</summary>
             <ul class="entries">
-            {% for workspace_name, endpoint in shell_workspaces %}
-              <li><a href="{{ url_for(endpoint, domain=workspace_name) }}">{{ workspace_name | capitalize }} workspace</a></li>
+            {% for option in shell_workspaces %}
+              <li><a href="{{ url_for(option.endpoint, domain=option.domain) }}"{% if option.domain == workspace.domain %} aria-current="true"{% endif %}>{{ option.domain | capitalize }}</a></li>
             {% endfor %}
             </ul>
           </details>
+          {% elif workspace %}
+          <a href="{{ url_for(workspace.endpoint, domain=workspace.domain) }}">{{ workspace.domain | capitalize }}</a>
           {% endif %}
-          <a href="{{ url_for('home') }}">Workspaces</a>
-          {% if domain %}<span class="crumb-divider" aria-hidden="true">/</span>
-          {% if 'browse' in permissions | default([]) %}<a href="{{ url_for('data_explorer', domain=domain) }}">{{ domain | capitalize }}</a>
-          {% else %}<span>{{ domain | capitalize }}</span>{% endif %}
-          {% endif %}
+          {% if request.endpoint == 'dashboard' %}<span class="crumb-divider" aria-hidden="true">/</span><span aria-current="page">Dashboard</span>{% endif %}
           {% if request.endpoint in locations %}<span class="crumb-divider" aria-hidden="true">/</span>
-          <span class="crumb-current" aria-current="page">{{ 'Documents' if request.endpoint == 'data_explorer' and request.args.get('type') == 'document' else locations[request.endpoint] }}</span>
+          <span class="crumb-current" aria-current="page">{{ {'document':'Documents','equipment':'Equipment'}.get(request.args.get('type'), 'Data explorer') if request.endpoint == 'data_explorer' else locations[request.endpoint] }}</span>
           {% endif %}
         </nav>
-        {% if (domain and 'browse' in permissions | default([])) or not domain %}
-        {% set search_label = 'Search this workspace' if domain else 'Search all organisations' %}
-        <form class="shell-search" action="{{ url_for('global_search', domain=domain) if domain else url_for('global_search') }}" role="search" aria-label="Header search">
-          <label>{{ icon('search') }}<input name="q" type="search" maxlength="80" aria-label="{{ search_label }}" placeholder="{{ search_label }}" required></label>
+        {% if shell_workspaces | selectattr('endpoint', 'equalto', 'dashboard') | list %}
+        <form class="shell-search" action="{{ url_for('global_search') }}" role="search" aria-label="Global search">
+          <input type="hidden" name="workspace" value="{{ workspace.domain }}">
+          <label>{{ icon('search') }}<input name="q" type="search" maxlength="80" aria-label="Search all organisations" placeholder="Search all organisations" value="{{ query if request.endpoint == 'global_search' else '' }}" required></label>
           <button type="submit" class="secondary">Search</button>
         </form>
         {% endif %}
@@ -87,11 +86,17 @@
           {% if palette %}<button type="button" class="secondary key-button" id="quick-open" hidden
             aria-label="Quick navigation" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><span>Jump to</span> <kbd>Ctrl K</kbd></button>{% endif %}
           <span class="boundary">Synthetic data</span>
-          <form class="identity-strip" method="post" action="{{ url_for('logout') }}">
-            <input type="hidden" name="csrf" value="{{ shell_csrf }}">
-            <span>{{ icon('access') }}<b>{{ shell_account }}</b></span>
-            <button type="submit" class="icon-button" aria-label="Sign out" title="Sign out">{{ icon('signout') }}</button>
-          </form>
+          <details class="profile-menu">
+            <summary>{{ icon('access') }} Profile</summary>
+            <div class="profile-panel">
+              <strong>{{ shell_account }}</strong>
+              {% if workspace %}<p class="meta">{{ workspace.role | capitalize }}</p>{% endif %}
+              <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf" value="{{ shell_csrf }}">
+                <button type="submit" class="secondary">{{ icon('signout') }} Sign out</button>
+              </form>
+            </div>
+          </details>
         </div>
       </header>
   {% endif %}

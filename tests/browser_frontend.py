@@ -127,6 +127,9 @@ def main():
                 for persona in fixture["principals"]:
                     update_account(db, persona["id"], domain, persona["role"], persona["compartments"], password_hash)
                 update_account(db, domain + "-importer", domain, "importer", ("general", "restricted"), password_hash)
+            if options.visual:
+                update_account(db, "MULTI-viewer", "industrial", "viewer", ("general",), password_hash)
+                update_account(db, "MULTI-viewer", "workshop", "approver", ("general",), password_hash)
         live = BrowserLiveModel(settings.ollama_endpoint) if options.live else None
         registry = Registry.load(settings.model_registry) if live else Registry([CHAT], CHAT.id)
         if live:

@@ -76,13 +76,13 @@ async function keyboardJourney(browser, domain, prefix, equipment, question, dat
     await enter(page.getByLabel("Account"), name);
     await enter(page.getByLabel("Password"), process.env.SOVEREIGN_FIXTURE_PASSWORD);
     await press(button("Sign in"));
-    await page.waitForURL(base + "/");
+    await page.waitForURL(base + "/domains/" + domain + "/dashboard");
     await fit();
   };
   try {
     await page.goto(base + "/login");
     await signIn(prefix + "-requester");
-    await press(link("Open explorer"));
+    await press(primary.getByRole("link", {name: "Data explorer", exact: true}));
     await fit();
     if (demo) await press(page.getByRole("link", {name: /^Equipment /}));
     await press(link(equipment));
@@ -108,10 +108,9 @@ async function keyboardJourney(browser, domain, prefix, equipment, question, dat
     await press(page.locator("[data-run]").first());
     await page.getByText("Audit chain verified.").waitFor();
     await fit();
-    await press(primary.getByRole("link", {name: "Overview"}));
+    await press(page.locator(".profile-menu > summary"));
     await press(button("Sign out"));
     await signIn(prefix + "-approver");
-    await press(link("Open explorer"));
     await press(primary.getByRole("link", {name: "Approvals"}));
     await press(page.locator("#workflow-queue summary").first());
     await press(button("Approve exact proposal"));
@@ -121,10 +120,9 @@ async function keyboardJourney(browser, domain, prefix, equipment, question, dat
     await page.getByText(new RegExp("Reviewed by " + prefix + "-approver · approve")).waitFor();
     if (live) await receipt.locator("..").getByText(/^Local model draft · requested by/).waitFor();
     await fit();
-    await press(primary.getByRole("link", {name: "Overview"}));
+    await press(page.locator(".profile-menu > summary"));
     await press(button("Sign out"));
     await signIn(prefix + "-requester");
-    await press(link("Open explorer"));
     await press(primary.getByRole("link", {name: "Execution audit"}));
     await press(page.locator("[data-run]").first());
     await page.getByText(new RegExp("proposal executed · " + prefix + "-approver")).waitFor();
@@ -174,7 +172,7 @@ async function run() {
       await page.getByLabel("Account").fill(name);
       await page.getByLabel("Password").fill(process.env.SOVEREIGN_FIXTURE_PASSWORD);
       await keyboard(button("Sign in"));
-      await page.waitForURL(base + "/");
+      await page.waitForURL(url => url.pathname.startsWith("/domains/"));
     }
 
     await open("/login");
@@ -218,8 +216,8 @@ async function run() {
       await page.getByText("No matching destinations.").waitFor();
       await keyboard(button("Close"));
       await page.getByRole("dialog", {name: "Quick navigation"}).waitFor({state: "hidden"});
-      await page.getByRole("searchbox", {name: "Search this workspace"}).fill("no-such-object");
-      await page.getByRole("searchbox", {name: "Search this workspace"}).press("Enter");
+      await page.getByRole("searchbox", {name: "Search all organisations"}).fill("no-such-object");
+      await page.getByRole("searchbox", {name: "Search all organisations"}).press("Enter");
       await page.getByText("No visible objects match these filters.").waitFor();
 
       await open(root + "/objects/" + asset);

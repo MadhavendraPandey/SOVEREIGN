@@ -2,10 +2,6 @@
 {% block title %}Search · SOVEREIGN{% endblock %}
 {% block content %}
 <p class="eyebrow">Workspace index</p><h1>Search</h1>
-<form class="toolbar search-page" action="{{ url_for('global_search') }}" role="search" aria-label="Search results workspace">
-  <label>Search across my organisations <input name="q" type="search" maxlength="80" value="{{ query }}" required></label>
-  <button>Search all</button>
-</form>
 {% if query %}
   <p class="meta">Results for “{{ query }}”{% if domain %} in {{ domain | capitalize }}{% endif %}</p>
   <div class="columns">

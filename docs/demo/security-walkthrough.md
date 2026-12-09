@@ -1,6 +1,6 @@
 # Demo C · AI security and governance
 
-**Setup.** Use a disposable `standard` snapshot containing both domains. Use the existing local listener if demonstrating live inference. Use `IND-requester`, `IND-specialist`, `IND-approver`, `IND-auditor` and `WK-requester`. Sign out from Overview between identities. [Quick start](../../QUICKSTART.md) · [Role reference](demo-identities.md)
+**Setup.** Use a disposable `standard` snapshot containing both domains. Use the existing local listener if demonstrating live inference. Use `IND-requester`, `IND-specialist`, `IND-approver`, `IND-auditor` and `WK-requester`. Use **Profile → Sign out** between identities. [Quick start](../../QUICKSTART.md) · [Role reference](demo-identities.md)
 
 1. As `IND-requester`, use global search for `IND-E1`, open the equipment and ask “When is the registration check due?” Inspect the allowed quotation from `IND-S1` revision 1. Observe that the restricted register is absent.
 2. Compare the same URL `/domains/industrial/sources/IND-S7-01-5/1` under the general requester and `IND-specialist`. The requester receives a generic missing response. The specialist can read the restricted revision. As `WK-requester`, search for `IND-E1` and observe the absent industrial record.

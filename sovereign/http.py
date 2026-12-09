@@ -204,7 +204,8 @@ def create_app(settings=None, *, registry=None, model_client=None):
                         body.get("csrf") if html else request.headers.get("X-CSRF-Token"), 600)
             password_hash = authenticate(db, username, password)
             session = open_session(db, username, password_hash, token(), g.request_id)
-        response = redirect(url_for("home"), 303) if html else jsonify(account=username)
+            destination = workspace_destination(db, username) if html else None
+        response = redirect(destination, 303) if html else jsonify(account=username)
         response.set_cookie(COOKIE, session, httponly=True, samesite="Strict")
         response.delete_cookie("sovereign_login")
         return response
@@ -247,19 +248,16 @@ def create_app(settings=None, *, registry=None, model_client=None):
             account = session_account(db, token())
             if not account:
                 return redirect(url_for("login_challenge"))
-            with transaction(db):
-                account = identity(db, touch=False)
-                domains = list_domains(db, account)
-                check_schema(db)
-                summaries = [(name, product.operations_overview(db, workflows, scope(db, account, name, "browse")))
-                             for name in domains]
-                roles = {row["domain"]: row["role"] for row in db.execute(
-                    "SELECT domain,role FROM memberships WHERE account=? ORDER BY domain", (account,))}
-                audit_domains = [name for name, role in roles.items() if role == "auditor"
-                                 and "general" in scope(db, account, name, "security_report").compartments]
-                import_domains = [name for name, role in roles.items() if role == "importer"]
-            return render_template("home.html", summaries=summaries, audit_domains=audit_domains,
-                                   import_domains=import_domains, roles=roles, account=account)
+            destination = workspace_destination(db, account)
+        if destination == url_for("home"):
+            return render_template("error.html", message="No workspaces are available for this account.", status=403), 403
+        return redirect(destination)
+
+    @app.get("/domains/<domain>/dashboard")
+    def dashboard(domain):
+        with read(domain) as (db, access):
+            summary = product.operations_dashboard(db, workflows, access)
+        return render_template("dashboard.html", domain=domain, summary=summary)
 
     @app.get("/api/v1/domains/<domain>/assets")
     @app.get("/domains/<domain>/assets")
@@ -346,9 +344,32 @@ def create_app(settings=None, *, registry=None, model_client=None):
             check_schema(db)
         return render_template("system.html", domain=domain, models=registry.models.values())
 
+    def workspace_entries(db, account):
+        entries = []
+        for member in db.execute("SELECT domain,role FROM memberships WHERE account=? ORDER BY domain", (account,)):
+            domain, role = member["domain"], member["role"]
+            assigned = ROLES[role]
+            if "browse" in assigned:
+                endpoint = "dashboard"
+            elif "import" in assigned:
+                endpoint = "import_centre"
+            elif "security_report" in assigned and "general" in scope(db, account, domain, "security_report").compartments:
+                endpoint = "security_centre"
+            else:
+                continue
+            entries.append(dict(domain=domain, role=role, endpoint=endpoint))
+        entries.sort(key=lambda entry: entry["endpoint"] != "dashboard")
+        return entries
+
+    def workspace_destination(db, account):
+        entries = workspace_entries(db, account)
+        return url_for(entries[0]["endpoint"], domain=entries[0]["domain"]) if entries else url_for("home")
+
     @app.context_processor
     def workspace_permissions():
         domain = (request.view_args or {}).get("domain")
+        if not domain and request.endpoint == "global_search":
+            domain = request.args.get("workspace")
         if not token() or request.endpoint in {"login", "login_challenge"}:
             return {}
         try:
@@ -356,33 +377,10 @@ def create_app(settings=None, *, registry=None, model_client=None):
                 account = session_account(db, token(), touch=False)
                 if not account:
                     return {}
-                memberships = db.execute("SELECT domain,role FROM memberships WHERE account=? ORDER BY domain",
-                                         (account,)).fetchall()
-                entry_points = []
-                for member in memberships:
-                    assigned = ROLES[member["role"]]
-                    if "browse" in assigned:
-                        endpoint = "data_explorer"
-                    elif "import" in assigned:
-                        endpoint = "import_centre"
-                    elif "security_report" in assigned and "general" in scope(
-                            db, account, member["domain"], "security_report").compartments:
-                        endpoint = "security_centre"
-                    else:
-                        continue
-                    entry_points.append((member["domain"], endpoint))
-                shell = {"shell_account": account, "shell_csrf": form_token(db), "shell_workspaces": entry_points}
-                if not domain:
-                    return shell
-                permissions = set()
-                for capability in ("browse", "workflow_run", "workflow_decide", "security_report", "import"):
-                    try:
-                        access = scope(db, account, domain, capability)
-                        if capability != "security_report" or "general" in access.compartments:
-                            permissions.add(capability)
-                    except Problem:
-                        continue
-                return {**shell, "permissions": permissions}
+                entries = workspace_entries(db, account)
+                active = next((entry for entry in entries if entry["domain"] == domain), entries[0] if entries else None)
+                return {"shell_account": account, "shell_csrf": form_token(db), "shell_workspaces": entries,
+                        "shell_workspace": active, "permissions": ROLES[active["role"]] if active else ()}
         except sqlite3.Error:
             return {}
 

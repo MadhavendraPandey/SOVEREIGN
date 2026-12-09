@@ -6,4 +6,12 @@ __pycache__/
 .env
 .env.*
 *.sqlite3*
+*.sqlite
+*.db
+*.pem
+*.key
+*.pfx
+*.gguf
+*.safetensors
+*.log
 /backups/

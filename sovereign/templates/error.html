@@ -2,5 +2,5 @@
 {% block title %}Request unavailable · SOVEREIGN{% endblock %}
 {% block content %}
 <section class="panel narrow"><h1>{{ message }}</h1><p class="meta">Status {{ status }}</p>
-<a href="{{ url_for('home') }}">Return to workspaces</a></section>
+{% if request.endpoint != 'home' %}<a href="{{ url_for('home') }}">Return to workspace</a>{% endif %}</section>
 {% endblock %}

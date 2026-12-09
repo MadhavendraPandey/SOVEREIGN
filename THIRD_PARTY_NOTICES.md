@@ -21,3 +21,5 @@ The repository bundles the following frontend fonts under the SIL Open Font Lice
 | Qwen2.5 3B and EmbeddingGemma | Separate model terms. The verified Qwen artifact is under Qwen Research Licence terms. Review rights for external publication of model-backed assets. [Qwen](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE) · [Gemma](https://ai.google.dev/gemma/terms) |
 
 The [Windows wheel lock](docs/architecture/windows-cp313.lock) and [Linux wheel lock](docs/architecture/linux-cp313.lock) identify dependencies. Any future wheel distribution should preserve the upstream notices. Models, model binaries and wheel archives are outside the tracked delivery. The cited commercial and public-program materials are references. [Provenance and release boundary](LICENSING.md)
+
+The preview's marks, icons and dashboard artwork were created for SOVEREIGN. The four preview screenshots contain synthetic app state and original interface artwork. Third-party model responses and recordings stay outside the source preview. [Preview gallery](docs/portfolio/showcase-gallery.md#publication-preview)

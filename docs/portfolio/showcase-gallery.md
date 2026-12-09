@@ -1,5 +1,11 @@
 # Showcase gallery
 
+## Publication preview
+
+These four actual browser captures display synthetic application data and original interface artwork. The sessions were captured before prompting the model. [Operations dashboard](../screenshots/preview/operations.png) · [Sign-in](../screenshots/preview/sign-in.png) · [Knowledge graph](../screenshots/preview/knowledge-graph.png) · [Operational report](../screenshots/preview/reports.png)
+
+## Historical local evidence
+
 Actual Edge captures from the local SOVEREIGN application, rendered at a 1440 × 900 viewport. Longer pages use the browser's native full-page capture. Every visible account, asset and operational record belongs to a synthetic fixture.
 
 ![Operations Command Centre](../screenshots/phase9/operations-overview.png)

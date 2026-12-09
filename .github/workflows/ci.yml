@@ -24,6 +24,9 @@ jobs:
       - run: python -m pip install --require-hashes --only-binary=:all: -r docs/architecture/${{ matrix.lock }}
       - run: python -m pip check
       - run: python -m unittest discover -v
+      - name: Validate publication preview package and relative links
+        if: runner.os == 'Linux'
+        run: python scripts/package-preview.py .runtime/sovereign-preview.zip
       - name: Evaluate synthetic AI security cases
         if: runner.os == 'Windows'
         shell: pwsh

@@ -22,3 +22,9 @@ Onyx and Langfuse both have per-directory enterprise restrictions. PyRIT include
 The frontend bundles Cormorant Garamond, Inter and IBM Plex Mono from the Google Fonts OFL directories. Original OFL notices accompany each font in [static fonts](sovereign/static/fonts). The Phase 6 font SHA-256 inventory records the exact files reviewed.
 
 Phase 9 records the current rights status in [LICENSE](LICENSE) and consolidates component references in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Phase 9 screenshots are local portfolio evidence. Model-backed screenshots and the local WebM files require a rights review before external distribution. The videos stay in the ignored runtime directory.
+
+## v0.1.0 proposal
+
+Apache 2.0 is proposed for eligible original project code, documentation, fixture data and artwork, subject to explicit owner approval and rights confirmation. The current [LICENSE](LICENSE) remains a status notice. Stock dependencies are installed separately and keep their upstream terms. The bundled font files retain their original OFL notices. The source preview includes only four hand-reviewed captures showing original UI and synthetic records before model prompts. Qwen and Gemma terms remain separate. Historical images and model-backed recordings are excluded from the preview.
+
+[Apache 2.0 text](https://www.apache.org/licenses/LICENSE-2.0) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Release notes](docs/portfolio/release-v0.1.0.md)

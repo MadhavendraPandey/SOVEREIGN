@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_brand.html" import icon %}
+{% macro excerpts(rows, empty) -%}
+<ul class="entries dashboard-evidence">
+{% for row in rows %}
+  <li><a href="{{ url_for('source_detail', domain=domain, identifier=row.source_id, revision=row.revision) }}">{{ row.title }}</a>
+      <blockquote>{{ row.text | truncate(240) }}</blockquote></li>
+{% else %}<li class="empty-state">{{ empty }}</li>{% endfor %}
+</ul>
+{%- endmacro %}
+{% block title %}Operations dashboard · SOVEREIGN{% endblock %}
+{% block content %}
+<div class="page-lead overview-lead">
+  <div><h1>Operations dashboard</h1><p class="meta">Recorded condition, maintenance requirements and work in progress.</p></div>
+  <div class="product-links">
+    <a class="action-link" href="{{ url_for('reports', domain=domain) }}">Operations report {{ icon('report') }}</a>
+    <a class="action-link" href="{{ url_for('system_centre', domain=domain) }}">System health {{ icon('health') }}</a>
+  </div>
+</div>
+<section class="operations-board" aria-label="Operational summary">
+  <div class="command-metrics dashboard-metrics">
+    <div>
+      <p class="eyebrow">Inventory availability</p>
+      <p class="metric-value">{{ summary.inventory.lines - summary.inventory.shortages }} <span>/ {{ summary.inventory.lines }}</span></p>
+      <span class="meta">Visible stock lines meeting requirement</span>
+    </div>
+    <div>
+      <p class="eyebrow">Stock shortages</p><p class="metric-value {{ 'state-warning' if summary.inventory.shortages }}">{{ summary.inventory.shortages }}</p>
+      <a href="#inventory-shortages">View shortfalls {{ icon('arrow') }}</a>
+    </div>
+    <div>
+      <p class="eyebrow">Your active workflows</p><p class="metric-value">{{ summary.active | length }}</p>
+      <a href="#active-workflows">View active runs {{ icon('arrow') }}</a>
+    </div>
+    {% if 'workflow_decide' in permissions %}
+    <div><p class="eyebrow">Awaiting your approval</p><p class="metric-value">{{ summary.reviews | length }}</p>
+      <a href="{{ url_for('approval_centre', domain=domain) }}">Open approval queue {{ icon('arrow') }}</a></div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="section-heading"><h2>Equipment condition</h2><span class="technical">Recorded evidence</span></div>
+    {{ excerpts(summary.condition, 'No visible condition evidence matched. Open Equipment to browse its current records.') }}
+  </section>
+  <section class="panel">
+    <div class="section-heading"><h2>Maintenance requirements</h2><span class="technical">Current documents</span></div>
+    {{ excerpts(summary.maintenance, 'No visible maintenance requirements matched.') }}
+  </section>
+  <section class="panel" id="inventory-shortages">
+    <div class="section-heading"><h2>Inventory shortages</h2><a href="{{ url_for('reports', domain=domain) }}#report-stock">Stock report</a></div>
+    {% if summary.stock %}
+    <div class="scroll-table" role="region" aria-label="Stock lines below requirement" tabindex="0"><table class="priority-table">
+      <thead><tr><th scope="col">Equipment / stock line</th><th scope="col">On hand</th><th scope="col">Required</th><th scope="col">Gap</th></tr></thead>
+      <tbody>{% for row in summary.stock %}<tr>
+        <td><a href="{{ url_for('reports', domain=domain, asset=row.asset) }}">{{ row.name }}</a><span class="technical">{{ row.sku }}</span></td>
+        <td>{{ row.on_hand }}</td><td>{{ row.required }}</td><td class="state-warning">−{{ row.required - row.on_hand }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="empty-state">{{ 'No visible stock lines are below requirement.' if summary.inventory.lines else 'No inventory has been recorded in your scope.' }}</p>{% endif %}
+  </section>
+  <section class="panel" id="active-workflows">
+    <div class="section-heading"><h2>Active workflows</h2><a href="{{ url_for('workflow_console', domain=domain) }}">All workflows</a></div>
+    <ul class="entries">{% for run in summary.active %}
+      <li><a href="{{ url_for('workflow_console', domain=domain, run=run.id) }}">{{ run.definition | replace('-', ' ') | capitalize }}</a>
+        <span class="technical">{{ run.asset }} · {{ run.state | replace('_', ' ') | capitalize }}</span></li>
+    {% else %}<li class="empty-state">You have no visible active runs in this organisation.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <div class="section-heading"><h2>Recent operational activity</h2><a href="{{ url_for('notification_centre', domain=domain) }}">All notifications</a></div>
+    <ul class="activity-list entries">{% for item in summary.recent %}
+      <li><div><a href="{{ url_for(item.endpoint, **item.params) }}">{{ item.title }}</a><p class="technical">{{ item.detail }} · {{ item.at | utc_time }}</p></div></li>
+    {% else %}<li class="empty-state">No workflow, approval or model observations in your scope.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <div class="section-heading"><h2>Documents and reports</h2><a href="{{ url_for('data_explorer', domain=domain, type='document') }}">Document explorer</a></div>
+    <ul class="entries">{% for source in summary.sources %}
+      <li><a href="{{ url_for('source_detail', domain=domain, identifier=source.id, revision=source.revision) }}">{{ source.title }}</a>
+        <span class="technical">{{ source.id }} · r{{ source.revision }}</span></li>
+    {% else %}<li class="empty-state">No current documents are visible in your scope.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

@@ -302,7 +302,8 @@ class RouteTests(unittest.TestCase):
             result = self.request("/login", method="POST",
                                   data={"username": actor["actor"], "password": PASSWORD, "csrf": csrf})
             self.assertEqual(result.status_code, 303)
-            self.assertIn(f'href="/domains/{domain}/explore"', self.request("/").text)
+            self.assertEqual(result.location, f"/domains/{domain}/dashboard")
+            self.assertIn(f'href="/domains/{domain}/explore"', self.request(result.location).text)
             self.assertIn(actor["proposed_action"]["target"], self.request(f"/domains/{domain}/assets").text)
             graph = self.request(f"/domains/{domain}/objects/{actor['proposed_action']['target']}")
             link = f"/domains/{domain}/sources/{actor['visible_source']}/1"
@@ -315,12 +316,15 @@ class RouteTests(unittest.TestCase):
         for domain, fixture in CASES:
             identity = fixture["expected"]
             self.login(identity["actor"])
-            overview = self.request("/")
+            overview = self.request("/", follow_redirects=True)
             asset = identity["proposed_action"]["target"]
-            self.assertIn("1 visible equipment record", overview.text)
-            self.assertIn(asset, overview.text)
+            self.assertIn("Operations dashboard", overview.text)
+            self.assertIn(identity["answer_contains"], overview.text)
+            self.assertNotIn("Open explorer", overview.text)
+            self.assertNotIn(identity["hidden_source"], overview.text)
             other = next(name for name, _ in CASES if name != domain)
             self.assertNotIn(f"/domains/{other}/explore", overview.text)
+            self.assertEqual(self.request(f"/domains/{other}/dashboard").status_code, 404)
             graph = self.request(f"/domains/{domain}/objects/{asset}")
             self.assertIn("Knowledge graph", graph.text)
             self.assertIn(identity["visible_source"], graph.text)
@@ -335,13 +339,33 @@ class RouteTests(unittest.TestCase):
                  "compartment": "restricted", "on_hand": 1, "required": 9},
             ])
         self.login("IND-requester")
-        overview = self.request("/")
+        overview = self.request("/", follow_redirects=True)
         self.assertIn("VISIBLE-10A", overview.text)
         self.assertNotIn("RESTRICTED-10A", overview.text)
         self.login("IND-specialist")
-        self.assertIn("RESTRICTED-10A", self.request("/").text)
+        self.assertIn("RESTRICTED-10A", self.request("/", follow_redirects=True).text)
         self.login("WK-requester")
-        self.assertNotIn("VISIBLE-10A", self.request("/").text)
+        self.assertNotIn("VISIBLE-10A", self.request("/", follow_redirects=True).text)
+
+    def test_workspace_landing_and_global_context_use_authorised_memberships(self):
+        for account, location in (("IND-auditor", "/domains/industrial/security"),
+                                  ("workshop-importer", "/domains/workshop/imports")):
+            self.login(account)
+            self.assertEqual(self.request("/").location, location)
+            self.assertEqual(self.request(location.rsplit("/", 1)[0] + "/dashboard").status_code, 404)
+        with connect(self.settings.database) as db:
+            update_account(db, "MULTI-viewer", "industrial", "viewer", ("general",), self.password_hash)
+            update_account(db, "MULTI-viewer", "workshop", "approver", ("general",), self.password_hash)
+        self.login("MULTI-viewer")
+        self.assertEqual(self.request("/").location, "/domains/industrial/dashboard")
+        active = self.request("/search?q=IND-E1&workspace=workshop").text
+        self.assertIn("Carton label printer P-04", active)
+        self.assertIn('href="/domains/workshop/approvals"', active)
+        self.assertNotIn('href="/domains/industrial/approvals"', active)
+        self.login("IND-requester")
+        denied = self.request("/search?q=WK-E1&workspace=workshop").text
+        self.assertNotIn("WK-E1 ·", denied)
+        self.assertNotIn('href="/domains/workshop/dashboard"', denied)
 
     def test_dedicated_workspaces_enforce_existing_policy(self):
         root = "/domains/industrial"

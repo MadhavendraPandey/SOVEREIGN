@@ -74,3 +74,7 @@ $env:SOVEREIGN_OLLAMA_ENDPOINT = '127.0.0.1:11436'
 .venv/Scripts/python -m tests.browser_frontend --product --live --driver $driver --browser $edge --screenshots .runtime/phase10a/product-browser --port 18800
 .venv/Scripts/python -m unittest discover -q
 ```
+
+## Workspace entry follow-up
+
+Edge 158.0.4370.61 on Windows verified the direct dashboard for single-organisation browsing roles, direct Security Assurance and Imports for specialist roles, organisation switching for a dual-membership fixture, and the selected role and sign-out in Profile. Global header search returned permitted records from another authorised organisation while retaining the current workspace navigation. The live two-domain and integrated journeys, five viewport checks and keyboard review flows also passed. The Python suite passed 79 tests. It verified denied dashboard access and that an unauthorised workspace hint could not expose results. The Phase 10A images above document the earlier interface.

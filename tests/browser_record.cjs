@@ -35,14 +35,14 @@ async function record() {
       await page.getByLabel("Account").fill(account);
       await page.getByLabel("Password").fill(process.env.SOVEREIGN_FIXTURE_PASSWORD);
       await button("Sign in").click();
-      await page.waitForURL(base + "/");
+      await page.waitForURL(base + domain + "/dashboard");
     };
 
     await open("/login");
     await hold(2, 7);
     await signIn("IND-requester");
     await hold(4, 15);
-    await link("Open explorer").click();
+    await page.getByRole("navigation", {name: "Primary"}).getByRole("link", {name: "Data explorer", exact: true}).click();
     await link("Carton label printer P-04").waitFor();
     await hold(3, 13);
     await link("Carton label printer P-04").click();
@@ -78,6 +78,7 @@ async function record() {
     await hold(3, 11);
 
     await open("/");
+    await page.locator(".profile-menu > summary").click();
     await button("Sign out").click();
     await page.waitForURL(base + "/login");
     await signIn("IND-approver");
@@ -102,6 +103,7 @@ async function record() {
     await hold(3, 11);
 
     await open("/");
+    await page.locator(".profile-menu > summary").click();
     await button("Sign out").click();
     await page.waitForURL(base + "/login");
     await signIn("IND-requester");

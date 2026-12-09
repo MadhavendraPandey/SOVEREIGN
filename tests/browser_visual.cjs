@@ -17,13 +17,13 @@ async function capture() {
   };
   const shot = async name => page.screenshot({path: path.join(screenshots, name + ".png"), animations: "disabled"});
   const byButton = name => page.getByRole("button", {name, exact: true});
-  const login = async account => {
+  const login = async (account, destination) => {
     await page.context().clearCookies();
     await open("/login");
     await page.getByLabel("Account").fill(account);
     await page.getByLabel("Password").fill(process.env.SOVEREIGN_FIXTURE_PASSWORD);
     await byButton("Sign in").press("Enter");
-    await page.waitForURL(base + "/");
+    await page.waitForURL(base + destination);
   };
   async function matrix(root, routes) {
     for (const [name, route] of routes) {
@@ -45,8 +45,18 @@ async function capture() {
     await byButton("Sign in").press("Enter");
     await page.getByRole("alert").waitFor();
     assert.equal(await page.getByRole("alert").innerText(), "Sign-in failed.");
-    await login("IND-requester");
+    await login("IND-requester", industrial + "/dashboard");
+    await page.getByRole("heading", {name: "Operations dashboard"}).waitFor();
+    const primary = page.getByRole("navigation", {name: "Primary"});
+    await primary.getByRole("link", {name: "Equipment", exact: true}).waitFor();
+    assert.equal(await primary.getByRole("link", {name: "Approvals", exact: true}).count(), 0);
+    assert.equal(await page.locator(".workspace-switcher").count(), 0);
     await shot("operations");
+    const profile = page.locator(".profile-menu > summary");
+    await profile.press("Enter");
+    await page.locator(".profile-panel").getByText("IND-requester").waitFor();
+    await page.locator(".profile-panel").getByText("Requester", {exact: true}).waitFor();
+    await profile.press("Enter");
     await matrix(industrial, [
       ["data-explorer", "/explore"], ["document-explorer", "/explore?type=document"],
       ["document", "/sources/IND-S1/1"], ["knowledge-graph", "/objects/IND-E1"],
@@ -77,20 +87,22 @@ async function capture() {
     await page.locator("[data-run]").first().press("Enter");
     await page.getByText("Audit chain verified.").waitFor();
     await shot("audit");
-    await login("IND-approver");
+    await login("IND-approver", industrial + "/dashboard");
+    await page.getByText("Awaiting your approval").waitFor();
+    assert.equal(await page.locator(".dashboard-metrics > div").last().locator(".metric-value").innerText(), "1");
     await matrix(industrial, [["notifications", "/notifications"]]);
     await open(industrial + "/approvals");
     await page.locator("#workflow-queue summary").first().press("Enter");
     await shot("approvals");
     await open(receipt);
     await shot("proposal-receipt");
-    await login("IND-auditor");
+    await login("IND-auditor", industrial + "/security");
     await matrix(industrial, [["security", "/security"]]);
-    await login("industrial-importer");
+    await login("industrial-importer", industrial + "/imports");
     await matrix(industrial, [["imports", "/imports"]]);
-    await login("WK-requester");
-    await shot("workshop-operations");
     const workshop = "/domains/workshop";
+    await login("WK-requester", workshop + "/dashboard");
+    await shot("workshop-operations");
     await matrix(workshop, [["workshop-graph", "/objects/WK-E1"], ["workshop-report", "/reports?asset=WK-E1"]]);
     await open(workshop + "/assistant/WK-E1");
     await page.getByLabel("Question").fill("When is the filter inspection due?");
@@ -138,6 +150,20 @@ async function capture() {
     await byButton("Zoom out").press("Enter");
     await page.locator(".graph-inspect:visible").first().press("Enter");
     await shot("dense-graph");
+    await login("MULTI-viewer", industrial + "/dashboard");
+    await page.locator(".workspace-switcher > summary").press("Enter");
+    await page.locator(".workspace-switcher").getByRole("link", {name: "Workshop", exact: true}).press("Enter");
+    await page.waitForURL(base + workshop + "/dashboard");
+    await primary.getByRole("link", {name: "Approvals", exact: true}).waitFor();
+    const search = page.getByRole("searchbox", {name: "Search all organisations"});
+    await search.fill("IND-E1");
+    await search.press("Enter");
+    await page.getByRole("link", {name: "Carton label printer P-04", exact: true}).waitFor();
+    await primary.getByRole("link", {name: "Approvals", exact: true}).waitFor();
+    await profile.press("Enter");
+    await page.locator(".profile-panel").getByText("Approver", {exact: true}).waitFor();
+    await byButton("Sign out").press("Enter");
+    await page.waitForURL(base + "/login");
     await page.context().clearCookies();
     await page.setViewportSize({width: 390, height: 844});
     await open("/login");

@@ -38,10 +38,17 @@ def stock_rows(db, access, asset):
 
 def priority_stock(db, access, limit):
     return db.execute(
-        VISIBLE_STOCK.format(projection="i.asset,i.sku,a.name,i.on_hand,i.required,count(*) OVER () AS total")
+        VISIBLE_STOCK.format(projection="i.asset,i.sku,a.name,i.on_hand,i.required")
         + " AND i.required>i.on_hand ORDER BY i.required-i.on_hand DESC,i.asset,i.sku LIMIT ?",
         (*stock_params(access), limit),
     ).fetchall()
+
+
+def inventory_availability(db, access):
+    return db.execute(
+        VISIBLE_STOCK.format(projection="count(*) AS lines,count(CASE WHEN i.on_hand<i.required THEN 1 END) AS shortages"),
+        stock_params(access),
+    ).fetchone()
 
 
 def verify_dependencies(db, access, asset, references, *, fresh=True, allow_superseded=False):

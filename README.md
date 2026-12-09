@@ -1,12 +1,14 @@
-# SOVEREIGN
+# <img src="sovereign/static/sovereign.svg" width="38" height="38" alt=""> SOVEREIGN
 
-**Secure AI Operations Platform for local maintenance decisions**
+**Sovereign Operational Intelligence Platform**
 
-SOVEREIGN connects equipment, service records and stock to an AI-assisted maintenance proposal. Operators can inspect the source behind a recommendation, request work and follow a separate review through to an audited work order. It runs on a single laptop with synthetic data and an existing local Ollama service.
+**Operational Intelligence. Governed by Design.**
 
-![SOVEREIGN operations overview with equipment and workspace navigation](docs/screenshots/phase10a/after/operations.png)
+SOVEREIGN is a self-hosted operational intelligence platform integrating local AI, organisational ontology, permission-aware RAG, governed workflows and auditable decision-making. It connects equipment, service records and stock so operators can trace a maintenance recommendation to its source, obtain independent approval and inspect the resulting work order.
 
-[Quick start](QUICKSTART.md) · [Current interface and visual validation](docs/benchmarks/visual-validation.md) · [Architecture](docs/architecture/system-overview.md) · [Portfolio gallery](docs/portfolio/showcase-gallery.md)
+![SOVEREIGN operations dashboard with condition evidence, inventory and workflow status](docs/screenshots/preview/operations.png)
+
+[Quick start](QUICKSTART.md) · [Architecture](docs/architecture/system-overview.md) · [Portfolio gallery](docs/portfolio/showcase-gallery.md#publication-preview) · [v0.1.0 release notes](docs/portfolio/release-v0.1.0.md)
 
 ## From service record to approved work
 
@@ -20,7 +22,7 @@ SOVEREIGN connects equipment, service records and stock to an AI-assisted mainte
 
 Waitress serves a Flask application with Jinja and same-origin JavaScript. SQLite stores versioned records, typed relationships, FTS5 search, workflow state and evidence. The application sends bounded, permission-filtered context to a pinned Ollama model over loopback. A server-side policy applies session identity, role, organisation, compartment and document grants before evidence enters a prompt or a view. Human approval and the operational effect share a SQLite transaction with the audit append. [Eleven system diagrams](docs/architecture/system-diagrams.md) · [Security controls](SECURITY.md) · [Threat model](THREAT_MODEL.md)
 
-The project draws on public Foundry and AIP architecture ideas for connecting records and operational decisions. The facilities and users are fictional. It is an independent portfolio prototype. [Technical overview and source provenance](docs/portfolio/technical-overview.md)
+The original application implements policy, ontology, retrieval, workflow orchestration and audit in Python. Flask, Waitress, SQLite and Ollama provide the web, storage and inference layer. Jinja and browser JavaScript render the interface. Python regression tests, Playwright and Pydantic Evals support verification. The project draws on public Foundry and AIP concepts and uses fictional facilities and accounts. It is an independent, AI-assisted portfolio prototype. [Technical overview and source provenance](docs/portfolio/technical-overview.md)
 
 ## Try a demonstration
 
@@ -44,7 +46,7 @@ Sign in as `IND-requester` or `WK-requester` with the synthetic password set dur
 
 ## Verified results and limits
 
-- All **78 Python tests passed**. Both fictional domains and the integrated browser journey passed in Edge using local Qwen2.5 3B. Windows installation from eight hash-locked wheels passed during Phase 9. [Visual and functional validation](docs/benchmarks/visual-validation.md) · [Delivery evidence](docs/benchmarks/delivery-validation.md)
+- All **79 Python tests passed**. Both fictional domains and the integrated browser journey passed in Edge using local Qwen2.5 3B. Windows installation from eight hash-locked wheels passed during Phase 9. [Visual and functional validation](docs/benchmarks/visual-validation.md) · [Delivery evidence](docs/benchmarks/delivery-validation.md)
 - All 42 fixed synthetic defensive assurance cases matched the recorded expectations at the Phase 5 checkpoint. [Case evidence](docs/security/phase-5.md)
 - **AC-06 remains open.** The frozen live evaluation recorded 14/20 correct grounded answers and 9/10 correct abstentions. **AC-14 remains open.** Host-uplink-off validation and the full laptop resource protocol remain pending. [Acceptance](ACCEPTANCE.md) · [Known limitations](docs/portfolio/known-limitations.md)
 
@@ -61,4 +63,4 @@ Sign in as `IND-requester` or `WK-requester` with the synthetic password set dur
 
 [Project state](PROJECT_STATE.md) · [Roadmap](ROADMAP.md) · [Contributing locally](CONTRIBUTING.md)
 
-Original project materials have no public licence grant. Bundled fonts and separately installed dependencies retain their upstream terms. AI assistance contributed to the engineering and documentation. [Licence status](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Provenance](LICENSING.md)
+Original project materials have no public licence grant. Apache 2.0 is proposed pending owner approval. Bundled fonts and separately installed dependencies retain their upstream terms. [Licence status](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Provenance](LICENSING.md)

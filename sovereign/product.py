@@ -7,7 +7,8 @@ from .assistant import run_evidence_visible
 from .errors import Problem, missing
 from .identity import ROLES, scope
 from .workflow_audit import verified_events
-from .workflow_tools import Context, asset_info, compare_evidence, document_evidence, priority_stock, stock_rows
+from .workflow_tools import (Context, asset_info, compare_evidence, document_evidence,
+                             inventory_availability, priority_stock, stock_rows)
 
 
 def membership(db, account, domain):
@@ -20,10 +21,11 @@ def membership(db, account, domain):
     return {"account": account, "role": role, "permissions": permissions, "compartments": access.compartments}
 
 
-def runs(db, workflows, account, domain, asset=None):
+def runs(db, workflows, account, domain, asset=None, *, active=False):
     rows = db.execute(
         """SELECT id FROM workflow_runs WHERE owner=? AND domain=? AND (? IS NULL OR asset=?)
-           ORDER BY updated_at DESC,rowid DESC LIMIT 40""", (account, domain, asset, asset)).fetchall()
+             AND (NOT ? OR state IN ('ready','running','awaiting_approval'))
+           ORDER BY updated_at DESC,rowid DESC LIMIT 40""", (account, domain, asset, asset, active)).fetchall()
     visible = []
     for row in rows:
         try:
@@ -147,23 +149,31 @@ def operations_report(db, workflows, access, selected):
             "generated": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"), "author": account}
 
 
-def operations_overview(db, workflows, access):
-    equipment = catalog.assets(db, access, "", 0, 5)
-    for asset in equipment["items"]:
-        lines = stock_rows(db, access, asset["id"])
-        asset["source_count"] = len(catalog.sources(db, access, asset["id"]))
-        asset["stock_state"] = ("Shortfall" if any(line["on_hand"] < line["required"] for line in lines)
-                                else "Stock requirements met" if lines else "Stock not recorded")
-    covered = db.execute(
-        catalog.VISIBLE_SOURCES.format(projection="SELECT count(DISTINCT s.asset_id)"),
+def dashboard_excerpts(db, access, query, excluded=()):
+    seen = {}
+    for row in retrieval.search(db, access, None, query, limit=6):
+        seen.setdefault((row["source_id"], row["revision"]), row)
+    distinct = [row for key, row in seen.items() if key not in excluded]
+    return (distinct or list(seen.values()))[:2]
+
+
+def operations_dashboard(db, workflows, access):
+    account, domain = access.account, access.domain
+    active = runs(db, workflows, account, domain, active=True)
+    events = notifications(db, workflows, account, domain)
+    sources = db.execute(
+        catalog.VISIBLE_SOURCES.format(projection=catalog.SOURCE_METADATA) + " ORDER BY s.revision DESC,s.id LIMIT 4",
         catalog.source_params(access),
-    ).fetchone()[0]
-    stock = priority_stock(db, access, 5)
-    events = notifications(db, workflows, access.account, access.domain)
-    reviews = [event for event in events if event["title"] == "Approval requested"]
-    requests = [event for event in events if event["title"] == "Maintenance request pending"]
-    return {**equipment, "covered": covered, "stock": stock, "shortages": stock[0]["total"] if stock else 0,
-            "recent": events[:5], "reviews": reviews, "requests": requests}
+    ).fetchall()
+    maintenance = dashboard_excerpts(db, access, "inspection due requires maintenance")
+    condition = dashboard_excerpts(db, access, "condition airflow humidity wear fault",
+                                   {(row["source_id"], row["revision"]) for row in maintenance})
+    return {
+        "inventory": inventory_availability(db, access), "stock": priority_stock(db, access, 5),
+        "condition": condition, "maintenance": maintenance,
+        "sources": sources, "active": active, "recent": events[:5],
+        "reviews": [event for event in events if event["title"] == "Approval requested"],
+    }
 
 
 def notifications(db, workflows, account, domain):

@@ -36,7 +36,7 @@ async function main() {
       await page.getByLabel("Account").fill(user);
       await page.getByLabel("Password").fill(process.env.SOVEREIGN_FIXTURE_PASSWORD);
       await btn("Sign in").press("Enter");
-      await page.waitForURL(base + "/");
+      await page.waitForURL(url => url.pathname.startsWith("/domains/"));
     };
 
     await login("IND-requester");
