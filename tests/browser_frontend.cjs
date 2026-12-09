@@ -1,14 +1,26 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const [driver, executablePath, base, screenshots, fixtures] = process.argv.slice(2);
 const {chromium} = require(driver);
 const sizes = [[1920, 1080], [1440, 900], [1366, 768], [768, 1024], [390, 844]];
 const live = process.env.SOVEREIGN_BROWSER_LIVE === "1";
+const demo = process.env.SOVEREIGN_BROWSER_DEMO === "1";
 const outageOrigin = process.env.SOVEREIGN_BROWSER_OUTAGE_ORIGIN;
+const demoResults = [];
+
+async function localPage(browser, options) {
+  const page = await browser.newPage(options);
+  if (demo) await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    return url.hostname === "127.0.0.1" ? route.continue() : route.abort("internetdisconnected");
+  });
+  return page;
+}
 
 async function verifyOutage(browser, domain, prefix, question) {
   if (!outageOrigin) return;
-  const page = await browser.newPage();
+  const page = await localPage(browser);
   try {
     await page.goto(outageOrigin + "/login");
     await page.getByLabel("Account").fill(prefix + "-requester");
@@ -37,7 +49,7 @@ async function tabTo(page, target) {
 }
 
 async function keyboardJourney(browser, domain, prefix, equipment, question, date, viewport) {
-  const page = await browser.newPage({viewport});
+  const page = await localPage(browser, {viewport});
   page.setDefaultTimeout(10000);
   const button = name => page.getByRole("button", {name, exact: true});
   const link = name => page.getByRole("link", {name, exact: true});
@@ -67,6 +79,7 @@ async function keyboardJourney(browser, domain, prefix, equipment, question, dat
     await signIn(prefix + "-requester");
     await press(link("Open explorer"));
     await fit();
+    if (demo) await press(page.getByRole("link", {name: /^Equipment /}));
     await press(link(equipment));
     await press(link("Ask the local assistant"));
     await enter(page.getByLabel("Question"), question);
@@ -119,7 +132,7 @@ async function keyboardJourney(browser, domain, prefix, equipment, question, dat
 async function run() {
   const browser = await chromium.launch({executablePath, headless: true});
   try {
-    const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+    const page = await localPage(browser, {viewport: {width: 1440, height: 900}});
     page.setDefaultTimeout(10000);
     const errors = [];
     const denied = new Set();
@@ -141,7 +154,7 @@ async function run() {
       await page.evaluate(() => document.fonts.ready.then(() => true));
     };
     const shot = name => {
-      if (live) return;
+      if (live && !demo) return;
       return page.screenshot({path: path.join(screenshots, name + ".png"), fullPage: true});
     };
     const heading = name => page.getByRole("heading", {name, exact: true});
@@ -188,7 +201,7 @@ async function run() {
         await open("/");
         await shot("operations-overview");
       }
-      await open(root + "/explore?type=document&order=name");
+      await open(root + "/explore?type=document&order=name" + (demo ? "&q=" + prefix + "-D1" : ""));
       assert.equal(await page.getByText(prefix + "-D2", {exact: true}).count(), 0);
       await keyboard(link(prefix + "-S1 · r1"));
       await page.getByText(new RegExp(prefix + "-S1 · revision 1")).waitFor();
@@ -250,6 +263,58 @@ async function run() {
       await open(root + "/system");
       await page.getByText("Application and database schema ready.").waitFor();
 
+      if (demo) {
+        const station = prefix + "-E7-01";
+        const schedule = prefix + "-D7-01-1";
+        await open(root + "/objects/" + station);
+        await page.getByText(/manual and components/i).first().waitFor();
+        assert.equal(await page.getByText(prefix + "-S7-01-5", {exact: false}).count(), 0);
+        const graphDomMs = await page.evaluate(() => performance.getEntriesByType("navigation")[0].domContentLoadedEventEnd);
+        if (capture) await page.screenshot({path: path.join(screenshots, "corporate-ontology.png"), fullPage: true});
+        await open(root + "/assistant/" + schedule);
+        await page.getByLabel("Question").fill("On what date does station 01 require filter inspection?");
+        await keyboard(button("Ask about this object"));
+        await page.getByText("Verified source quotations").waitFor();
+        assert((await page.locator("#assistant-citations").innerText()).includes("2 April 2032"));
+        await page.screenshot({path: path.join(screenshots, domain + "-maintenance.png"), fullPage: true});
+        await open(root + "/assistant/" + station);
+        const combined = "On what date is the filter inspection due, and what spare part SKU does station 01 use?";
+        await page.getByLabel("Question").fill(combined);
+        await keyboard(button("Ask about this object"));
+        await page.getByText(/Verified source quotations|No supported answer was found/).waitFor();
+        const evidence = await page.locator("#assistant-citations").innerText();
+        demoResults.push({domain, graphDomMs, supplemental: {
+          expected: ["2 April 2032", prefix + "-FILTER-01"],
+          answersDate: evidence.includes("2 April 2032"),
+          answersPart: evidence.includes(prefix + "-FILTER-01"),
+          citedRevisions: await page.locator("#assistant-citations a").evaluateAll(links => links.map(link => link.pathname)),
+        }});
+        const workflowTimings = {};
+        for (const definition of ["inventory-availability", "maintenance-assessment"]) {
+          await open(root + "/workflows?asset=" + station);
+          await page.locator('select[name="definition"]').selectOption(definition);
+          const started = performance.now();
+          await keyboard(button("Start and advance"));
+          await page.locator("#workflow-current").getByText(station + " · completed", {exact: true}).waitFor();
+          workflowTimings[definition] = Math.round(performance.now() - started);
+          const inventory = definition === "inventory-availability";
+          const tool = inventory ? "analyze stock" : "assess";
+          const output = page.locator("#workflow-current details").filter({hasText: tool + " · completed"});
+          const result = JSON.parse(await output.locator("pre").textContent());
+          if (inventory) {
+            assert.equal(result.status, "shortage");
+            assert.equal(result.shortages[0].sku, prefix + "-FILTER-01");
+            assert.equal(result.shortages[0].shortage, 2);
+            await keyboard(output.locator("summary"));
+            await page.screenshot({path: path.join(screenshots, domain + "-inventory.png"), fullPage: true});
+          } else {
+            assert.equal(result.status, "assessment_ready");
+            assert.equal(result.inventory_status, "shortage");
+            assert(result.source_refs.every(source => source.revision === 1));
+          }
+        }
+        demoResults.at(-1).workflowMs = workflowTimings;
+      }
       await open(root + "/workflows?asset=" + asset);
       await page.locator('select[name="definition"]').selectOption("maintenance-request");
       if (live) await page.locator('select[name="draft"]').selectOption("local_ai");
@@ -286,6 +351,11 @@ async function run() {
       await page.getByLabel("Fixture JSON").setInputFiles(path.join(fixtures, domain + ".json"));
       await keyboard(button("Validate and import"));
       await page.getByText(/Existing import receipt/).waitFor();
+      if (demo) {
+        await login(prefix + "-specialist");
+        await open(root + "/sources/" + prefix + "-S7-01-5/1");
+        await page.getByText(/revision 1 · Restricted/).waitFor();
+      }
       if (live) await verifyOutage(browser, domain, prefix, question);
       console.log(domain, "workflow, rejection, audit, catalogue, import and", live ? "live Ollama" : "AI adapter", "verified");
     }
@@ -294,6 +364,7 @@ async function run() {
     await keyboardJourney(browser, "workshop", "WK", "Records-room dehumidifier D-02",
       "When is the filter inspection due?", "19 March 2031", {width: 390, height: 844});
     assert.deepEqual(errors, []);
+    if (demo) fs.writeFileSync(path.join(fixtures, "browser-evidence.json"), JSON.stringify(demoResults));
     console.log("Edge", browser.version(), "passed at", sizes.map(size => size.join("×")).join(", "));
   } finally {
     await browser.close();

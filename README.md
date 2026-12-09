@@ -1,6 +1,6 @@
 # SOVEREIGN
 
-**Secure AI Operations Platform · Phase 6 complete · 9 December 2026**
+**Secure AI Operations Platform · Phase 7 integrated demonstrations · 9 December 2026**
 
 A maintenance coordinator needs to know which inspection is due, where that requirement came from, and who can authorize a work order. SOVEREIGN connects those steps in a local Windows application. An operator can trace a recommendation back to a permitted source revision. A separate approver reviews the exact proposal before an administrative work order can be created.
 
@@ -21,3 +21,5 @@ Run the application natively on Windows or under Docker Compose. Start at Overvi
 **Try the trusted data slice.** Seed both synthetic workspaces, then sign in to browse an asset and its current source revision. Each account sees only its authorized domain and compartments. [Phase 1 verification](docs/benchmarks/phase-1.md)
 
 Both synthetic domains passed live browser validation with the existing Qwen 2.5 3B model. The native application used a separately launched loopback-only Ollama listener. [Live evidence](docs/benchmarks/frontend-validation.md#phase-6c-live-ollama) · [Listener setup](docs/architecture/rag.md#verified-project-local-listener)
+
+[Launch the two demonstrations](docs/demo/demonstration-guide.md) · [Portfolio walkthrough](docs/portfolio/project-showcase.md) · [Phase 7 verification](docs/benchmarks/demonstration-validation.md)

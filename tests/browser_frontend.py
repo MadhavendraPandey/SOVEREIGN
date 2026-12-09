@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import secrets
 import subprocess
+import sys
 import tempfile
 import time
 from threading import Thread
@@ -16,12 +17,18 @@ from werkzeug.security import generate_password_hash
 from sovereign.__main__ import load_data, load_fixture, update_account
 from sovereign.config import Settings
 from sovereign.db import connect, migrate
+from sovereign.demo import populate
 from sovereign.errors import Problem
 from sovereign.http import create_app
 from sovereign.ingest import KEYS
 from sovereign.ollama import Ollama, Registry
 from tests.live_rag import Meter
 from tests.test_rag import CHAT
+
+
+def permit_loopback(event, args):
+    if event == "socket.connect" and isinstance(args[1], tuple) and args[1][0] not in {"127.0.0.1", "::1"}:
+        raise RuntimeError("Demonstration validation only permits loopback.")
 
 
 class BrowserFixtureModel:
@@ -83,9 +90,12 @@ def main():
     parser.add_argument("--screenshots", required=True, type=Path)
     parser.add_argument("--port", type=int, default=18768)
     parser.add_argument("--live", action="store_true", help="Use the configured Ollama listener.")
+    parser.add_argument("--demo", action="store_true", help="Populate the integrated Phase 7 demonstration pack.")
     parser.add_argument("--unavailable-endpoint", help="Unused loopback endpoint for the live outage test.")
     parser.add_argument("--metrics", type=Path)
     options = parser.parse_args()
+    if options.demo:
+        sys.addaudithook(permit_loopback)
     scratch_root = Path(".runtime/phase6")
     scratch_root.mkdir(parents=True, exist_ok=True)
     options.screenshots.mkdir(parents=True, exist_ok=True)
@@ -100,7 +110,13 @@ def main():
         with connect(settings.database) as db:
             for domain in ("industrial", "workshop"):
                 fixture = load_fixture(domain)
-                load_data(db, domain, fixture)
+                if options.demo:
+                    populate(db, domain, "standard", password_hash)
+                    fixture["objects"][0]["name"] = db.execute(
+                        "SELECT name FROM objects WHERE domain=? AND id=?", (domain, fixture["objects"][0]["id"])
+                    ).fetchone()[0]
+                else:
+                    load_data(db, domain, fixture)
                 (scratch / f"{domain}.json").write_text(
                     json.dumps({name: fixture[name] for name in KEYS}), encoding="utf-8")
                 for persona in fixture["principals"]:
@@ -116,6 +132,8 @@ def main():
         thread = Thread(target=server.run, daemon=True)
         thread.start()
         env = dict(os.environ, SOVEREIGN_FIXTURE_PASSWORD=password)
+        if options.demo:
+            env["SOVEREIGN_BROWSER_DEMO"] = "1"
         outage = None
         meter = None
         try:
@@ -142,13 +160,16 @@ def main():
                         """SELECT s.domain,r.state,r.outcome,r.first_token_ms,r.generation_ms,r.elapsed_ms,r.output_tokens
                            FROM ai_runs r JOIN ai_sessions s ON s.id=r.session_id ORDER BY r.rowid""")]
                     outage_domains = {row["domain"] for row in rows if row["outcome"] == "model_unavailable"}
-                    if len(live.responses) != 8 or (outage and outage_domains != set(orders)):
-                        raise RuntimeError("Expected eight Ollama completions and a real connection failure in each outage case.")
+                    expected = 12 if options.demo else 8
+                    if len(live.responses) != expected or (outage and outage_domains != set(orders)):
+                        raise RuntimeError(f"Expected {expected} live completions and both outage results.")
                     if options.metrics:
                         result = {"ollama_version": version, "model": registry.default,
                                   "completions": live.responses, "ai_runs": rows,
                                   "application_cpu_seconds": round(time.process_time() - cpu_started, 3),
                                   "application_memory": application_memory(), "resource_samples": meter.samples[:]}
+                        if options.demo:
+                            result["demo"] = json.loads((scratch / "browser-evidence.json").read_text(encoding="utf-8"))
                         options.metrics.parent.mkdir(parents=True, exist_ok=True)
                         options.metrics.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         finally:

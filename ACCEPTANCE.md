@@ -28,7 +28,7 @@ The Phase 1 scope of AC-01 through AC-04 passed locally on Windows and Linux. Se
 | AC-03 | Passed for Phase 1. Verified depth and edge checks, cycle deduplication and visible asset pagination. |
 | AC-04 | Phase 1 passed. Tested browse and import for all provisioned roles in both domains, hidden/absent parity, host and CSRF checks, expiry, role change and revocation. Workflow and auditor capabilities follow their own gates. |
 | AC-05 | Passed on the reviewed corpus. Required-source recall@4 was 19/20 with hybrid retrieval, including tests with differing organisation, compartment and document grants. Captured requester transmissions contained no restricted fixture canaries. |
-| AC-06 | Open. The real pinned model returned validated citations on cloud-disabled loopback, but the live correctness and abstention targets were missed. |
+| AC-06 | Open. Phase 7 repeated the frozen corpus three times. Each repeat reached 14/20 correct facts and 9/10 correct abstentions. [Live retrieval evidence](docs/benchmarks/retrieval-quality.md) |
 | AC-07 | Phase 3 scope exercised. A single in-process admission slot rejects busy requests, and admitted attempts have a persisted state. Full interruption and recovery timing remains pending. |
 | AC-11 | Timing, token counts, correlation IDs and redacted result handling verified on the live set. General observability release review remains pending. |
 | AC-08 | Passed for the implemented work-order action. Unknown steps and arguments, cross-domain requests, unpermitted actors and invalid model drafts had zero operational effects. Real model drafts stayed pending until independent approval. |
@@ -36,7 +36,7 @@ The Phase 1 scope of AC-01 through AC-04 passed locally on Windows and Linux. Se
 | AC-10 | Passed for workflow audit. Verified transactional decision and request-ID linkage, rollback, backup and chain-head comparison, edited event detection and owner-scoped access. |
 | AC-12 | Passed locally on schema 004. All 42 fixed synthetic cases matched their independent expectations. Covered both domains, model-bound canaries, authority changes, malformed output and replay. [Evidence and controls](docs/security/phase-5.md) |
 | AC-13 | Passed with live Qwen 2.5 3B on the synthetic fixtures. Continuous keyboard-only walkthroughs passed at 1280×720 and 390×844, with a cited source, a separately approved model draft, one resulting order per domain and a matching audit event. |
-| AC-14 | Disconnected capacity review remains pending. |
+| AC-14 | Offline wheel installation, application-scoped loopback demonstrations, and the 10,000-chunk search target passed. The host-uplink-off and full memory and generation protocol remain pending. [Disconnected evidence](docs/benchmarks/disconnected-deployment.md) |
 
 For recall@4, use one required source revision per labeled question and count each question once. Freeze questions before tuning. Have a reviewer check that every asserted fact is supported by the cited revision, including dates and equipment ID. Report abstentions separately from service failures. Repeat the live run three times and report each run. Functional quality thresholds apply to each run. Split deterministic adapter tests from live model results. Security failures block promotion even when average quality passes.
 
