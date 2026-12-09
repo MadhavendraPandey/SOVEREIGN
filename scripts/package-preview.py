@@ -18,7 +18,7 @@ PRIVATE_SUFFIXES = {".db", ".sqlite", ".sqlite3", ".log", ".pem", ".key", ".pfx"
 PRIVATE_DIRS = {".git", ".runtime", ".venv", "wheelhouse", "backups", "__pycache__"}
 MARKDOWN_LINK = re.compile(r"!?\[([^\]\n]*)\]\(([^)\n]+)\)")
 REQUIRED = {
-    "README.md", "INSTALLATION.md", "QUICKSTART.md", "LICENSE", "CHANGELOG.md",
+    "README.md", "INSTALLATION.md", "QUICKSTART.md", "LICENSE", "NOTICE", "CHANGELOG.md",
     "THIRD_PARTY_NOTICES.md", "SECURITY.md", "CONTRIBUTING.md", ".gitignore",
     ".github/workflows/ci.yml", "sovereign/__init__.py", "tests/test_routes.py",
     *(PREVIEW + file + ".png" for file in ("operations", "sign-in", "knowledge-graph", "reports")),

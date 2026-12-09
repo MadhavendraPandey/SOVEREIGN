@@ -1,6 +1,6 @@
 # Project state · 9 December 2026
 
-**Current milestone.** Phase 10A design refinement is complete. The local product has a dedicated sign-in, original brand, scoped operations dashboard, revised intelligence workspace, directional graph and consistent governance views. Phase 10B can begin on request. External release requires owner approval, a project licensing decision and a rights review for model-backed media. AC-06 and AC-14 remain open. [Visual validation](docs/benchmarks/visual-validation.md) · [Roadmap](ROADMAP.md)
+**Current milestone.** Phase 10A design refinement is complete. The local product has a dedicated sign-in, original brand, scoped operations dashboard, revised intelligence workspace, directional graph and consistent governance views. The owner approved Apache 2.0 for eligible originals and identified the GitHub publication repository. AC-06 and AC-14 remain open. [Visual validation](docs/benchmarks/visual-validation.md) · [Public site](docs/architecture/public-site.md)
 
 | Topic | Observed state |
 |---|---|
@@ -24,4 +24,4 @@
 
 **Workspace entry refinement.** Sign-in now opens an authorised operations dashboard, Security Assurance or Fixture Imports directly. Organisation switching, global search and the Profile menu are in the workspace header. The dashboard reads current source evidence and scoped operational data. The detailed equipment records stay in the explorer. [Workspace navigation validation](docs/benchmarks/visual-validation.md#workspace-entry-follow-up)
 
-**Portfolio release preparation.** The v0.1.0 candidate includes an updated README, release notes, reviewed screenshots and a history-free source packaging check. External release still requires licensing approval, a clean publication history and verified GitHub authentication. [Release notes](docs/portfolio/release-v0.1.0.md) · [Licensing](LICENSING.md)
+**Portfolio release preparation.** The v0.1.0 candidate includes an updated README, release notes, reviewed screenshots and a history-free source packaging check. The Pages artifact contains the browser simulation, public fixture fields and approved screenshots. The original local history is retained separately from the release source snapshot. [Release notes](docs/portfolio/release-v0.1.0.md) · [Licensing](LICENSING.md)

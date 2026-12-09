@@ -1,6 +1,6 @@
 # SOVEREIGN — Initial Portfolio Preview
 
-**v0.1.0 · local release candidate**
+**v0.1.0 · Portfolio preview**
 
 SOVEREIGN is a self-hosted operational intelligence prototype. It combines an organisational ontology, local AI and permission-aware retrieval with independently approved maintenance workflows. The workflow ends at an auditable local work order.
 
@@ -24,4 +24,4 @@ Local verification passed 79 Python tests. Edge passed the two-domain keyboard a
 
 This is a functional portfolio prototype. AC-06 remains open at 14/20 grounded answers and 9/10 abstentions. AC-14 still requires host-uplink-off and the full resource protocol. Independent engineering and security audits remain deferred. Future work includes retrieval evaluation, disconnected verification and review before any higher-assurance deployment. [Acceptance](../../ACCEPTANCE.md) · [Roadmap](../../ROADMAP.md)
 
-The candidate includes curated screenshots of synthetic fixture data and original interface artwork. Model-output recordings and historical captures remain local. Apache 2.0 remains proposed for eligible original materials pending owner approval. [Preview screenshots](showcase-gallery.md#publication-preview) · [Licence status](../../LICENSE) · [Third-party notices](../../THIRD_PARTY_NOTICES.md)
+The preview includes curated screenshots of synthetic fixture data and original interface artwork. The website demo uses general fixture data, a scripted answer and browser-only workflow state. Model-output recordings and historical captures remain local. Eligible original material is available under Apache 2.0. [Preview screenshots](showcase-gallery.md#publication-preview) · [Licence](../../LICENSE) · [Third-party notices](../../THIRD_PARTY_NOTICES.md)

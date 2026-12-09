@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive browser-only SOVEREIGN demonstration with synthetic maintenance records.">
+  <title>Browser demo · SOVEREIGN</title>
+  <link rel="icon" href="assets/sovereign.svg">
+  <link rel="stylesheet" href="site.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="masthead"><div class="frame masthead-content">
+    <a class="brand" href="./"><img src="assets/sovereign-mark.svg" alt="" width="32" height="32">SOVEREIGN</a>
+    <nav aria-label="Site"><a href="./">Platform</a><a href="demo.html" aria-current="page">Demo</a><a href="docs.html">Documentation</a><a href="https://github.com/MadhavendraPandey/SOVEREIGN">GitHub ↗</a></nav>
+  </div></header>
+  <main id="main" class="frame demo-page">
+    <div class="demo-lead"><p class="overline">Interactive preview</p><h1>Operations workspace</h1><p class="notice">Browser simulation with synthetic records and a scripted AI response. Roles, approvals and audit events are simulated in this tab. Live Ollama inference and server security require the installed application.</p></div>
+    <p id="load-status" role="status">Loading demonstration records…</p>
+    <noscript><p>Enable JavaScript for the interactive simulation, or <a href="docs.html">read the technical documentation</a>.</p></noscript>
+    <div class="demo-shell" id="demo" hidden>
+      <aside class="demo-rail">
+        <label for="scenario">Organisation</label>
+        <select id="scenario"></select>
+        <nav aria-label="Demo workspace">
+          <button type="button" data-view="overview" aria-current="page">Dashboard</button>
+          <button type="button" data-view="equipment">Equipment</button>
+          <button type="button" data-view="intelligence">Intelligence</button>
+          <button type="button" data-view="workflow">Workflows</button>
+          <button type="button" data-view="approval">Approvals</button>
+          <button type="button" data-view="audit">Execution audit</button>
+        </nav>
+        <button class="button reset" id="reset" type="button">Reset scenario</button>
+      </aside>
+      <div class="demo-workspace">
+        <div class="demo-toolbar">
+          <form id="find" role="search"><label class="sr-only" for="query">Find a record</label><input id="query" type="search" maxlength="80" placeholder="Find a synthetic record"><button class="button" type="submit">Search</button></form>
+          <label class="role-control">Simulated identity <select id="role"><option value="requester">Requester</option><option value="approver">Approver</option></select></label>
+        </div>
+        <section class="demo-panel" aria-labelledby="view-title">
+          <p class="overline" id="view-context"></p>
+          <h2 id="view-title" tabindex="-1"></h2>
+          <div id="view-body"></div>
+          <p id="activity" role="status" class="technical"></p>
+        </section>
+      </div>
+    </div>
+    <p class="demo-after">For live inference and permission enforcement, <a href="docs.html#installation">install the application locally</a>.</p>
+  </main>
+  <footer class="frame footer"><span>SOVEREIGN · Portfolio prototype</span><nav aria-label="Project resources"><a href="https://github.com/MadhavendraPandey/SOVEREIGN">Repository</a><a href="https://github.com/MadhavendraPandey/SOVEREIGN/releases">Releases</a></nav></footer>
+</body>
+</html>

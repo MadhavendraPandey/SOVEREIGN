@@ -2,7 +2,7 @@
 
 Phase 5 adds a Windows-only developer profile for Pydantic Evals 2.80.0. The 23 evaluation wheels have a separate SHA-256 lock. The application and container use the existing eight runtime wheels. The evaluation uses original synthetic cases and the framework's exact-match evaluator. Package-level terms and file-level notice paths accompany the evidence. [Developer lock](docs/architecture/assurance-windows-cp313.lock) · [Notice inventory](docs/security/evaluation-notices.md)
 
-**Distribution boundary.** This phase contains original planning text, invented JSON records and a hash manifest. It includes no upstream source, model weights, corporate logos or copied product UI. The owner has not selected a public licence for original SOVEREIGN material. Make that decision before distributing the project with reuse permissions.
+**Distribution boundary.** The repository contains original code, documentation, invented records and interface artwork. The owner approved Apache 2.0 for eligible original SOVEREIGN materials. Bundled fonts and separately installed dependencies retain their own terms.
 
 | Selected item | Finding | Handling |
 |---|---|---|
@@ -23,8 +23,8 @@ The frontend bundles Cormorant Garamond, Inter and IBM Plex Mono from the Google
 
 Phase 9 records the current rights status in [LICENSE](LICENSE) and consolidates component references in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Phase 9 screenshots are local portfolio evidence. Model-backed screenshots and the local WebM files require a rights review before external distribution. The videos stay in the ignored runtime directory.
 
-## v0.1.0 proposal
+## v0.1.0 licensing
 
-Apache 2.0 is proposed for eligible original project code, documentation, fixture data and artwork, subject to explicit owner approval and rights confirmation. The current [LICENSE](LICENSE) remains a status notice. Stock dependencies are installed separately and keep their upstream terms. The bundled font files retain their original OFL notices. The source preview includes only four hand-reviewed captures showing original UI and synthetic records before model prompts. Qwen and Gemma terms remain separate. Historical images and model-backed recordings are excluded from the preview.
+Apache 2.0 applies to eligible original project code, documentation, fixture data and artwork. Stock dependencies are installed separately and keep their upstream terms. The bundled font files retain their original OFL notices. The source preview includes only four hand-reviewed captures showing original UI and synthetic records before model prompts. The browser demo's scripted answer is assembled from approved general fixture evidence. Qwen and Gemma terms remain separate. Historical images and model-backed recordings are excluded from the public package and site.
 
 [Apache 2.0 text](https://www.apache.org/licenses/LICENSE-2.0) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Release notes](docs/portfolio/release-v0.1.0.md)

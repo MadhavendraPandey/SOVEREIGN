@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SOVEREIGN architecture, installation, security boundaries, and known limitations.">
+  <title>Documentation · SOVEREIGN</title>
+  <link rel="icon" href="assets/sovereign.svg">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="masthead"><div class="frame masthead-content">
+    <a class="brand" href="./"><img src="assets/sovereign-mark.svg" alt="" width="32" height="32">SOVEREIGN</a>
+    <nav aria-label="Site"><a href="./">Platform</a><a href="demo.html">Demo</a><a href="docs.html" aria-current="page">Documentation</a><a href="https://github.com/MadhavendraPandey/SOVEREIGN">GitHub ↗</a></nav>
+  </div></header>
+  <main id="main" class="frame docs-page">
+    <div class="demo-lead"><p class="overline">Technical reference</p><h1>Run and inspect SOVEREIGN</h1><p class="intro">The installed application runs Flask, SQLite and the browser interface on a trusted local host. It can use an existing Ollama listener over loopback.</p></div>
+    <nav class="in-page" aria-label="On this page"><a href="#architecture">Architecture</a><a href="#installation">Installation and downloads</a><a href="#limits">Known limitations</a></nav>
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <figure class="diagram">
+        <figcaption>Native application boundaries</figcaption>
+        <ol class="diagram-flow">
+          <li><strong>Local browser</strong><span>Jinja views and same-origin JavaScript</span></li>
+          <li><strong>Flask / Waitress</strong><span>Identity, policy, retrieval and workflows</span></li>
+          <li><strong>SQLite</strong><span>Ontology, revisions, approvals and audit</span></li>
+        </ol>
+        <p class="diagram-note">The application also sends bounded context to an existing loopback Ollama listener. Model responses return to the application for validation.</p>
+      </figure>
+      <figure class="diagram">
+        <figcaption>Decision lifecycle</figcaption>
+        <ol class="diagram-flow decision">
+          <li><strong>Authorised evidence</strong><span>Current visible source revision</span></li>
+          <li><strong>Exact proposal</strong><span>Typed action and evidence references</span></li>
+          <li><strong>Independent review</strong><span>Separate human authorisation</span></li>
+          <li><strong>Local effect</strong><span>Work order with a matched audit event</span></li>
+        </ol>
+      </figure>
+      <p>The static Pages site is separate from the native application. Its sample records and workflow state are browser-side data.</p>
+      <div class="actions"><a class="button" href="https://github.com/MadhavendraPandey/SOVEREIGN/blob/main/docs/architecture/system-diagrams.md">All system diagrams ↗</a><a class="button" href="https://github.com/MadhavendraPandey/SOVEREIGN/blob/main/SECURITY.md">Security architecture ↗</a></div>
+    </section>
+    <section id="installation">
+      <h2>Installation and downloads</h2>
+      <p>On Windows, run PowerShell from the extracted or cloned repository with CPython 3.13.14 x64. Setup installs the hash-locked wheels. Initialisation prompts for a synthetic demo password.</p>
+      <pre><code>.scriptssetup.ps1
+.scriptssovereign.ps1 init -Name showcase -Environment both
+.scriptssovereign.ps1 start -Name showcase -OpenBrowser</code></pre>
+      <p>Use <code>IND-requester</code> or <code>WK-requester</code> with your chosen fixture password. Live AI additionally needs the reviewed registry and an existing eligible local model. The source download contains no model weights.</p>
+      <div class="actions"><a class="button primary" href="https://github.com/MadhavendraPandey/SOVEREIGN/archive/refs/heads/main.zip">Download source ZIP ↓</a><a class="button" href="https://github.com/MadhavendraPandey/SOVEREIGN/releases">Versioned releases ↗</a><a class="button" href="https://github.com/MadhavendraPandey/SOVEREIGN/blob/main/QUICKSTART.md">Full quick start ↗</a></div>
+    </section>
+    <section id="limits">
+      <h2>Known limitations</h2>
+      <ul class="limit-list"><li><strong>AC-06 remains open.</strong> The frozen evaluation reached 14/20 correct grounded answers and 9/10 correct abstentions.</li><li><strong>AC-14 remains open.</strong> Host-uplink-off validation and the full resource protocol are pending.</li><li>Independent engineering and security audits remain deferred. The native application is a single-host portfolio prototype.</li></ul>
+      <a href="https://github.com/MadhavendraPandey/SOVEREIGN/blob/main/ACCEPTANCE.md">Read acceptance evidence ↗</a>
+    </section>
+  </main>
+  <footer class="frame footer"><span>SOVEREIGN · Portfolio prototype</span><nav aria-label="Project resources"><a href="https://github.com/MadhavendraPandey/SOVEREIGN">Repository</a><a href="https://github.com/MadhavendraPandey/SOVEREIGN/releases">Releases</a><a href="demo.html">Demo</a></nav></footer>
+</body>
+</html>

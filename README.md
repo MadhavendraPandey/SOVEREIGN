@@ -8,7 +8,7 @@ SOVEREIGN is a self-hosted operational intelligence platform integrating local A
 
 ![SOVEREIGN operations dashboard with condition evidence, inventory and workflow status](docs/screenshots/preview/operations.png)
 
-[Quick start](QUICKSTART.md) · [Architecture](docs/architecture/system-overview.md) · [Portfolio gallery](docs/portfolio/showcase-gallery.md#publication-preview) · [v0.1.0 release notes](docs/portfolio/release-v0.1.0.md)
+[Project website](https://madhavendrapandey.github.io/SOVEREIGN/) · [Browser demo](https://madhavendrapandey.github.io/SOVEREIGN/demo.html) · [Quick start](QUICKSTART.md) · [Architecture](docs/architecture/system-overview.md) · [v0.1.0 release notes](docs/portfolio/release-v0.1.0.md)
 
 ## From service record to approved work
 
@@ -63,4 +63,4 @@ Sign in as `IND-requester` or `WK-requester` with the synthetic password set dur
 
 [Project state](PROJECT_STATE.md) · [Roadmap](ROADMAP.md) · [Contributing locally](CONTRIBUTING.md)
 
-Original project materials have no public licence grant. Apache 2.0 is proposed pending owner approval. Bundled fonts and separately installed dependencies retain their upstream terms. [Licence status](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Provenance](LICENSING.md)
+Eligible original materials are licensed under Apache 2.0. Bundled fonts and separately installed dependencies retain their upstream terms. [Licence](LICENSE) · [Notice](NOTICE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Provenance](LICENSING.md)
