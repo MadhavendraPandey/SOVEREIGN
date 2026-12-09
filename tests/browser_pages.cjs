@@ -36,7 +36,8 @@ async function verify() {
     await shot("landing");
     await open("docs.html");
     await page.getByRole("heading", {name: "Architecture", exact: true}).waitFor();
-    assert.equal(await page.getByRole("link", {name: "Download source ZIP"}).getAttribute("href"), repo + "/archive/refs/heads/main.zip");
+    assert.equal(await page.getByRole("link", {name: "Download source ZIP"}).getAttribute("href"), repo + "/releases/download/v0.1.0/sovereign-v0.1.0-source.zip");
+    assert.match(await page.locator("#installation pre").innerText(), /^\.\\scripts\\setup\.ps1\n\.\\scripts\\sovereign\.ps1 init/m);
     assert.equal(await page.getByRole("link", {name: "Versioned releases"}).getAttribute("href"), repo + "/releases");
     await shot("documentation");
     for (const [id, label, asset, date] of [

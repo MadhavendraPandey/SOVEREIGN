@@ -15,3 +15,12 @@ __pycache__/
 *.safetensors
 *.log
 /backups/
+/docs/benchmarks/industrial-desktop.png
+/docs/benchmarks/workshop-mobile.png
+/docs/screenshots/**
+!/docs/screenshots/preview/
+/docs/screenshots/preview/*
+!/docs/screenshots/preview/knowledge-graph.png
+!/docs/screenshots/preview/operations.png
+!/docs/screenshots/preview/reports.png
+!/docs/screenshots/preview/sign-in.png

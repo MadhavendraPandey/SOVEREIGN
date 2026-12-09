@@ -8,7 +8,7 @@ SOVEREIGN is a self-hosted operational intelligence platform integrating local A
 
 ![SOVEREIGN operations dashboard with condition evidence, inventory and workflow status](docs/screenshots/preview/operations.png)
 
-[Project website](https://madhavendrapandey.github.io/SOVEREIGN/) · [Browser demo](https://madhavendrapandey.github.io/SOVEREIGN/demo.html) · [Quick start](QUICKSTART.md) · [Architecture](docs/architecture/system-overview.md) · [v0.1.0 release notes](docs/portfolio/release-v0.1.0.md)
+[Project website](https://madhavendrapandey.github.io/SOVEREIGN/) · [Browser demo](https://madhavendrapandey.github.io/SOVEREIGN/demo.html) · [Quick start](QUICKSTART.md) · [Architecture](docs/architecture/system-overview.md) · [v0.1.0 release](https://github.com/MadhavendraPandey/SOVEREIGN/releases/tag/v0.1.0)
 
 ## From service record to approved work
 
@@ -25,6 +25,8 @@ Waitress serves a Flask application with Jinja and same-origin JavaScript. SQLit
 The original application implements policy, ontology, retrieval, workflow orchestration and audit in Python. Flask, Waitress, SQLite and Ollama provide the web, storage and inference layer. Jinja and browser JavaScript render the interface. Python regression tests, Playwright and Pydantic Evals support verification. The project draws on public Foundry and AIP concepts and uses fictional facilities and accounts. It is an independent, AI-assisted portfolio prototype. [Technical overview and source provenance](docs/portfolio/technical-overview.md)
 
 ## Try a demonstration
+
+The public demo uses synthetic equipment records, scripted answers and simulated approvals. Live Ollama inference and server-side policy enforcement are available in the installed application.
 
 | Walkthrough | What to show |
 |---|---|

@@ -112,8 +112,8 @@ def active(path):
     if (config.get("synthetic") is not True or Path(filename).name != filename
             or not filename.startswith("fixture-") or not filename.endswith(".sqlite3")):
         raise ValueError("This is not a generated demo environment.")
-    database = path / filename
-    if database.resolve(strict=True) != database:
+    database = path.resolve(strict=True) / filename
+    if database.is_symlink() or database.resolve(strict=True) != database:
         raise ValueError("Demo database cannot be a file link.")
     return config, database
 

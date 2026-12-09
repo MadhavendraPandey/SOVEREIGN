@@ -37,7 +37,7 @@ Phase 6C used the installed Ollama 0.34.1 executable and the previously verified
 
 Edge 158.0.4370.61 ran the normal production inference client with diagnostic instrumentation. The browser performed two grounded queries per domain. It retrieved the correct dates from `IND-S1` revision 1 and `WK-S1` revision 1, reopened persisted sessions and followed the cited document links. The requesters could not view the restricted records, and their model-bound payloads contained neither restricted fixture marker. The run obtained eight terminal responses from Ollama. Four supplied assistant answers and four supplied workflow drafts. In each domain a reviewer rejected one draft and separately approved one, yielding exactly one durable work order and its corresponding execution audit event. Both continuous keyboard walkthroughs passed as in Phase 6B. A second production adapter pointed to a closed test port, `127.0.0.1:11437`. Both domains returned the unavailable state with zero citations and retained ontology navigation. The primary listener remained live throughout.
 
-[Industrial live screenshot](../screenshots/live-ai-industrial.png) · [Workshop live screenshot](../screenshots/live-ai-workshop.png)
+Industrial live screenshot (local capture omitted) · Workshop live screenshot (local capture omitted)
 
 ### Measured workload
 

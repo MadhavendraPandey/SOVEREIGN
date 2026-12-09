@@ -18,3 +18,9 @@ node tests/browser_pages.cjs .runtime/phase6/browser/node_modules/playwright-cor
 ```
 
 [Pages build and deployment workflow](../../.github/workflows/pages.yml) · [Publication source package](../../scripts/package-preview.py) · [Native application architecture](system-overview.md)
+
+## Publication checks
+
+The Pages workflow expects the repository's Pages source to be GitHub Actions. On the first hosted run (`48335140434`), `configure-pages` returned 404 because Pages was disabled. In the paired CI run (`48335140276`), Linux and the container checks passed. Windows raised `Demo database cannot be a file link` in two demo tests because the parent directory was compared before normalization. The fix resolves the parent first and still rejects a linked database file. The reprovision test exercises a noncanonical parent path. [CI workflow](../../.github/workflows/ci.yml) · [Demo regression tests](../../tests/test_demo.py)
+
+The local publication check ran all 79 unit tests and `pip check` with CPython 3.13.14. Gitleaks 8.30.1 reported no findings across all 13 pre-publication commits or the staged publication patch. The artifact-name check found no private database, key, runtime, wheel, model binary or video paths in those commits. All six font and OFL notice SHA-256 digests and all eight Windows runtime wheel SHA-256 digests matched their manifests. The 108 retired screenshot paths were removed from the current tree with a forward commit. [Licensing](../../LICENSING.md) · [Fonts and notices](../../THIRD_PARTY_NOTICES.md)

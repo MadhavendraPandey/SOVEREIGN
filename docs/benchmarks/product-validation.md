@@ -27,8 +27,8 @@ $env:SOVEREIGN_OLLAMA_ENDPOINT = '127.0.0.1:11436'
 
 ## Screenshot evidence
 
-- Search and reporting. [Global search](../screenshots/phase8/global-search.png) · [Operations report](../screenshots/phase8/operations-report.png)
-- Provenance and governance. [Object lineage](../screenshots/phase8/object-lineage.png) · [Approval record](../screenshots/phase8/approval-record.png) · [Audit deep link](../screenshots/phase8/audit-deep-link.png)
-- Workspace management. [Agent catalogue](../screenshots/phase8/agent-catalogue.png) · [Local models](../screenshots/phase8/model-workspace.png) · [Workspace access](../screenshots/phase8/workspace-access.png) · [Notification centre](../screenshots/phase8/notification-centre.png)
+- Search and reporting. Global search (local capture omitted) · Operations report (local capture omitted)
+- Provenance and governance. Object lineage (local capture omitted) · Approval record (local capture omitted) · Audit deep link (local capture omitted)
+- Workspace management. Agent catalogue (local capture omitted) · Local models (local capture omitted) · Workspace access (local capture omitted) · Notification centre (local capture omitted)
 
 AC-06 and AC-14 remain open. The Phase 7 evidence still governs the frozen retrieval corpus and disconnected laptop protocol. [Acceptance](../../ACCEPTANCE.md)

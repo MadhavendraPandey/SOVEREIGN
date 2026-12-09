@@ -32,33 +32,33 @@ The comparison set uses the same 1440 × 900 viewport. The final set has 31 capt
 
 | Workspace | Baseline | Phase 10A |
 |---|---|---|
-| Sign-in | [Before](../screenshots/phase10a/before/sign-in.png) | [After](../screenshots/phase10a/after/sign-in.png) |
-| Operations Command Centre | [Before](../screenshots/phase10a/before/operations.png) | [After](../screenshots/phase10a/after/operations.png) |
-| Data Explorer | [Before](../screenshots/phase10a/before/data-explorer.png) | [After](../screenshots/phase10a/after/data-explorer.png) |
-| Document Explorer | [Before](../screenshots/phase10a/before/document-explorer.png) | [After](../screenshots/phase10a/after/document-explorer.png) |
-| Source document | [Before](../screenshots/phase10a/before/document.png) | [After](../screenshots/phase10a/after/document.png) |
-| Knowledge Graph | [Before](../screenshots/phase10a/before/knowledge-graph.png) | [After](../screenshots/phase10a/after/knowledge-graph.png) |
-| Ontology Studio | [Before](../screenshots/phase10a/before/ontology-studio.png) | [After](../screenshots/phase10a/after/ontology-studio.png) |
-| Data lineage | [Before](../screenshots/phase10a/before/lineage.png) | [After](../screenshots/phase10a/after/lineage.png) |
-| Intelligence | [Before](../screenshots/phase10a/before/intelligence.png) | [After](../screenshots/phase10a/after/intelligence.png) |
-| Global and scoped search | [Before](../screenshots/phase10a/before/search.png) | [After](../screenshots/phase10a/after/search.png) |
-| Agent catalogue | [Before](../screenshots/phase10a/before/agents.png) | [After](../screenshots/phase10a/after/agents.png) |
-| Workflow Centre | [Before](../screenshots/phase10a/before/workflows.png) | [After](../screenshots/phase10a/after/workflows.png) |
-| Approval Centre | [Before](../screenshots/phase10a/before/approvals.png) | [After](../screenshots/phase10a/after/approvals.png) |
-| Approval receipt | [Before](../screenshots/phase10a/before/proposal-receipt.png) | [After](../screenshots/phase10a/after/proposal-receipt.png) |
-| Operational reports | [Before](../screenshots/phase10a/before/reports.png) | [After](../screenshots/phase10a/after/reports.png) |
-| Security Assurance | [Before](../screenshots/phase10a/before/security.png) | [After](../screenshots/phase10a/after/security.png) |
-| Audit Centre | [Before](../screenshots/phase10a/before/audit.png) | [After](../screenshots/phase10a/after/audit.png) |
-| Local models | [Before](../screenshots/phase10a/before/models.png) | [After](../screenshots/phase10a/after/models.png) |
-| Workspace access | [Before](../screenshots/phase10a/before/access.png) | [After](../screenshots/phase10a/after/access.png) |
-| Notifications | [Before](../screenshots/phase10a/before/notifications.png) | [After](../screenshots/phase10a/after/notifications.png) |
-| System health | [Before](../screenshots/phase10a/before/system-health.png) | [After](../screenshots/phase10a/after/system-health.png) |
-| Synthetic imports | [Before](../screenshots/phase10a/before/imports.png) | [After](../screenshots/phase10a/after/imports.png) |
-| Workshop operations | [Before](../screenshots/phase10a/before/workshop-operations.png) | [After](../screenshots/phase10a/after/workshop-operations.png) |
-| Workshop relationship graph | [Before](../screenshots/phase10a/before/workshop-graph.png) | [After](../screenshots/phase10a/after/workshop-graph.png) |
-| Workshop report | [Before](../screenshots/phase10a/before/workshop-report.png) | [After](../screenshots/phase10a/after/workshop-report.png) |
+| Sign-in | Before (local capture omitted) | After (local capture omitted) |
+| Operations Command Centre | Before (local capture omitted) | After (local capture omitted) |
+| Data Explorer | Before (local capture omitted) | After (local capture omitted) |
+| Document Explorer | Before (local capture omitted) | After (local capture omitted) |
+| Source document | Before (local capture omitted) | After (local capture omitted) |
+| Knowledge Graph | Before (local capture omitted) | After (local capture omitted) |
+| Ontology Studio | Before (local capture omitted) | After (local capture omitted) |
+| Data lineage | Before (local capture omitted) | After (local capture omitted) |
+| Intelligence | Before (local capture omitted) | After (local capture omitted) |
+| Global and scoped search | Before (local capture omitted) | After (local capture omitted) |
+| Agent catalogue | Before (local capture omitted) | After (local capture omitted) |
+| Workflow Centre | Before (local capture omitted) | After (local capture omitted) |
+| Approval Centre | Before (local capture omitted) | After (local capture omitted) |
+| Approval receipt | Before (local capture omitted) | After (local capture omitted) |
+| Operational reports | Before (local capture omitted) | After (local capture omitted) |
+| Security Assurance | Before (local capture omitted) | After (local capture omitted) |
+| Audit Centre | Before (local capture omitted) | After (local capture omitted) |
+| Local models | Before (local capture omitted) | After (local capture omitted) |
+| Workspace access | Before (local capture omitted) | After (local capture omitted) |
+| Notifications | Before (local capture omitted) | After (local capture omitted) |
+| System health | Before (local capture omitted) | After (local capture omitted) |
+| Synthetic imports | Before (local capture omitted) | After (local capture omitted) |
+| Workshop operations | Before (local capture omitted) | After (local capture omitted) |
+| Workshop relationship graph | Before (local capture omitted) | After (local capture omitted) |
+| Workshop report | Before (local capture omitted) | After (local capture omitted) |
 
-Additional evidence. [Dense graph and selected record](../screenshots/phase10a/after/dense-graph.png) · [Operational activity](../screenshots/phase10a/after/operations-activity.png) · [Workshop live intelligence](../screenshots/phase10a/after/workshop-intelligence.png) · [Mobile sign-in](../screenshots/phase10a/after/mobile-sign-in.png) · [Mobile graph](../screenshots/phase10a/after/mobile-graph.png) · [Mobile command dialog](../screenshots/phase10a/after/mobile-command.png)
+Additional evidence. Dense graph and selected record (local capture omitted) · Operational activity (local capture omitted) · Workshop live intelligence (local capture omitted) · Mobile sign-in (local capture omitted) · Mobile graph (local capture omitted) · Mobile command dialog (local capture omitted)
 
 ## Reproduce
 

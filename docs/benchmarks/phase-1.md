@@ -13,7 +13,7 @@ The test application used the two reviewed synthetic fixtures and fresh, isolate
 
 ## Browser verification
 
-Edge rendered the real Compose deployment at 1280×720 and 390×844. Both requester personas signed in, opened an asset and activated its source link. The tab sequence exposed the skip link and sign-in controls. Both captured views fit the viewport. [Industrial desktop](industrial-desktop.png) · [Workshop mobile](workshop-mobile.png)
+Edge rendered the real Compose deployment at 1280×720 and 390×844. Both requester personas signed in, opened an asset and activated its source link. The tab sequence exposed the skip link and sign-in controls. Both captured views fit the viewport. Industrial desktop (local capture omitted) · Workshop mobile (local capture omitted)
 
 The browser run caught a same-origin login 403 caused by the original referrer policy. The app now sends `Referrer-Policy: same-origin`, which lets browser forms send the validated origin while suppressing referrers to other origins. The Edge check passed after the change.
 

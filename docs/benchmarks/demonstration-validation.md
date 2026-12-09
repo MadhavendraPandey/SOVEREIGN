@@ -30,4 +30,4 @@ $env:SOVEREIGN_OLLAMA_ENDPOINT = '127.0.0.1:11436'
 .runtime/phase7-offline/venv/Scripts/python -m tests.browser_frontend --demo --live --driver .runtime/phase6/browser/node_modules/playwright-core --browser $edge --screenshots docs/screenshots/phase7 --unavailable-endpoint 127.0.0.1:11437 --metrics .runtime/phase7-offline/demo-final.json
 ```
 
-[Industrial live answer](../screenshots/phase7/industrial-maintenance.png) · [Workshop live answer](../screenshots/phase7/workshop-maintenance.png) · [Corporate ontology](../screenshots/phase7/corporate-ontology.png) · [Approval](../screenshots/phase7/approval-centre.png) · [All 17 captures](../screenshots/phase7)
+Industrial live answer (local capture omitted) · Workshop live answer (local capture omitted) · Corporate ontology (local capture omitted) · Approval (local capture omitted) · All 17 captures (local capture omitted)

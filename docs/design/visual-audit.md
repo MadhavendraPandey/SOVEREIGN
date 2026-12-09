@@ -2,7 +2,7 @@
 
 Baseline `68c67e5` · Edge 158.0.4370.61 · 1440 × 900 · synthetic Industrial and Workshop fixtures
 
-The baseline was captured from the unchanged application before editing the interface. The review used a 25-view baseline contact sheet and native-size inspection of representative workspaces through the design passes. Product controls and data were exercised through actual browser routes. [Before captures](../screenshots/phase10a/before) · [Comparison index](../benchmarks/visual-validation.md)
+The baseline was captured from the unchanged application before editing the interface. The review used a 25-view baseline contact sheet and native-size inspection of representative workspaces through the design passes. Product controls and data were exercised through actual browser routes. Before captures (local capture omitted) · [Comparison index](../benchmarks/visual-validation.md)
 
 | Priority | Observed baseline defect | Refinement |
 |---|---|---|

@@ -51,7 +51,7 @@ class DemoTests(unittest.TestCase):
             unrelated = root / "unrelated.sqlite3"
             unrelated.write_bytes(b"independent")
             first = provision(demo, "quick", ("industrial",), "fixture-password-hash")
-            _, snapshot = active(demo)
+            _, snapshot = active(demo / ".." / demo.name)
             second = provision(demo, "quick", ("industrial",), "fixture-password-hash")
             _, current = active(demo)
             self.assertNotEqual(snapshot, current)

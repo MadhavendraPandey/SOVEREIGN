@@ -8,19 +8,19 @@ These four actual browser captures display synthetic application data and origin
 
 Actual Edge captures from the local SOVEREIGN application, rendered at a 1440 × 900 viewport. Longer pages use the browser's native full-page capture. Every visible account, asset and operational record belongs to a synthetic fixture.
 
-![Operations Command Centre](../screenshots/phase9/operations-overview.png)
+Operations Command Centre (local capture omitted)
 
 | View | Capture and what to inspect |
 |---|---|
-| Login | [Sign-in screen](../screenshots/login.png), byte-identical to the Phase 9 capture |
-| Intelligence | [Cedar Glass](../screenshots/phase9/live-ai-industrial.png) and [Harbour Office](../screenshots/phase9/live-ai-workshop.png) · Live verified source quotations |
-| Knowledge graph and Ontology Studio | [Relationship graph](../screenshots/phase9/knowledge-graph.png) and [typed ontology](../screenshots/phase9/ontology-studio.png) |
-| Data lineage | [Revision and source provenance](../screenshots/phase9/object-lineage.png) |
-| Governed workflow | [Pending maintenance proposal](../screenshots/phase9/workflow-centre.png) |
-| Approval Centre | [Independent review of the exact proposal](../screenshots/phase9/approval-centre.png) |
-| Security Assurance | [Domain security signals and recorded evidence](../screenshots/phase9/security-centre.png) |
-| Operational Reports | [Equipment and stock report](../screenshots/phase9/operations-report.png) |
-| Audit Centre | [Integrity-checked execution audit](../screenshots/phase9/audit-centre.png) |
-| Model Management | [Configured local models, health and retained measurements](../screenshots/phase9/model-workspace.png) |
+| Login | Sign-in screen (local capture omitted), byte-identical to the Phase 9 capture |
+| Intelligence | Cedar Glass (local capture omitted) and Harbour Office (local capture omitted) · Live verified source quotations |
+| Knowledge graph and Ontology Studio | Relationship graph (local capture omitted) and typed ontology (local capture omitted) |
+| Data lineage | Revision and source provenance (local capture omitted) |
+| Governed workflow | Pending maintenance proposal (local capture omitted) |
+| Approval Centre | Independent review of the exact proposal (local capture omitted) |
+| Security Assurance | Domain security signals and recorded evidence (local capture omitted) |
+| Operational Reports | Equipment and stock report (local capture omitted) |
+| Audit Centre | Integrity-checked execution audit (local capture omitted) |
+| Model Management | Configured local models, health and retained measurements (local capture omitted) |
 
 Historical captures remain with [Phase 7 browser evidence](../benchmarks/demonstration-validation.md) and [Phase 8 product evidence](../benchmarks/product-validation.md). Local recording paths, reproduction commands and media-rights status are documented in the [recording storyboard](../demo/recording-storyboard.md).
