@@ -1,14 +1,36 @@
+import socket
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from sovereign.catalog import graph
+from sovereign.config import Settings
 from sovereign.db import connect
-from sovereign.demo import active, batches, provision
+from sovereign.demo import active, batches, demo_server, provision
 from sovereign.identity import scope
 
 
 class DemoTests(unittest.TestCase):
+    @unittest.skipUnless(hasattr(socket, "SO_EXCLUSIVEADDRUSE"), "Windows exclusive binding")
+    def test_demo_listener_rejects_shared_windows_port(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            provision(path, "quick", ("industrial",), "fixture-password-hash")
+            with socket.socket() as candidate:
+                candidate.bind(("127.0.0.1", 0))
+                port = candidate.getsockname()[1]
+            with patch("sovereign.demo.location", return_value=path):
+                server = demo_server(Settings(port=port), "fixture")
+                try:
+                    with socket.socket() as contender:
+                        contender.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                        with self.assertRaises(OSError):
+                            contender.bind(("127.0.0.1", port))
+                finally:
+                    server.task_dispatcher.shutdown()
+                    server.close()
+
     def test_generated_packs_have_stable_relationships(self):
         for domain, prefix in [("industrial", "IND"), ("workshop", "WK")]:
             records = list(batches(domain, "quick", 2))

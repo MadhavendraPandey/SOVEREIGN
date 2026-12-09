@@ -1,6 +1,6 @@
 # Project state · 9 December 2026
 
-**Current milestone.** Phase 8 integrates the portfolio product. Phase 7 integrates the two local demonstration environments and has evaluated the open release gates. Phase 6 is complete. Phase 6C verified the native frontend with the pinned local Ollama model in both synthetic domains. Phase 5 cybersecurity, governance and AI security assurance is implemented. The local application passed the fixed policy evaluation and regression suite. [Phase 5 evidence](docs/security/phase-5.md) · [Roadmap](ROADMAP.md)
+**Current milestone.** Phase 9 local portfolio delivery is complete. The Windows setup and launcher, demonstration walkthroughs, system diagrams, gallery, recordings and recruitment materials are ready for local review. External release requires the owner's approval, a project licensing decision and a rights review for model-backed media. AC-06 and AC-14 remain open. [Delivery evidence](docs/benchmarks/delivery-validation.md) · [Roadmap](ROADMAP.md)
 
 | Topic | Observed state |
 |---|---|
@@ -17,3 +17,5 @@
 **Phase 7 demonstration.** Both fictional environments run from the same native Flask and SQLite stack. Quick, standard and capacity snapshots are reproducible and reset preserves previous databases. The Phase 7 browser evidence includes the model-backed workflows and independently approved work orders. [Demo guide](docs/demo/demonstration-guide.md) · [Phase 7 evidence](docs/benchmarks/demonstration-validation.md)
 
 **Phase 8 product integration is complete.** Scoped search and quick navigation, HTML reports, object and work-order lineage, agent and model inspection, workspace access and notifications are integrated in the native browser application. All 76 Python regression tests passed. The live product journey and the existing two-domain browser and keyboard journeys passed in Edge. AC-06 and AC-14 remain open. Extensive reliability and retrieval-quality optimization and independent engineering audits are deferred. [Product architecture](docs/architecture/product-integration.md) · [Browser evidence](docs/benchmarks/product-validation.md)
+
+**Phase 9 delivery.** A clean Windows venv installed all eight pinned wheels from an offline wheelhouse. Demo launch, readiness, loopback model probing, port exclusion, stop, reset and restart passed. All 77 Python tests passed, and the live Edge validation exercised both synthetic domains and the integrated product. Thirteen screenshots and two verified local WebM walkthroughs document the portfolio. [Windows quick start](QUICKSTART.md) · [Gallery](docs/portfolio/showcase-gallery.md) · [Portfolio limitations](docs/portfolio/known-limitations.md)

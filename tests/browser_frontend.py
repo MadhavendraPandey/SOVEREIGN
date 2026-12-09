@@ -92,9 +92,12 @@ def main():
     parser.add_argument("--live", action="store_true", help="Use the configured Ollama listener.")
     parser.add_argument("--demo", action="store_true", help="Populate the integrated Phase 7 demonstration pack.")
     parser.add_argument("--product", action="store_true", help="Exercise the Phase 8 integrated workspace journey.")
+    parser.add_argument("--record", choices=("showcase", "technical"), help="Record a live portfolio walkthrough.")
     parser.add_argument("--unavailable-endpoint", help="Unused loopback endpoint for the live outage test.")
     parser.add_argument("--metrics", type=Path)
     options = parser.parse_args()
+    if options.record and (not options.live or options.product or options.demo):
+        parser.error("--record requires --live and its own disposable browser journey")
     if options.demo:
         sys.addaudithook(permit_loopback)
     scratch_root = Path(".runtime/phase6")
@@ -136,6 +139,9 @@ def main():
         if options.demo:
             env["SOVEREIGN_BROWSER_DEMO"] = "1"
         script = Path(__file__).with_name("browser_product.cjs") if options.product else Path(__file__).with_suffix(".cjs")
+        if options.record:
+            script = Path(__file__).with_name("browser_record.cjs")
+            env["SOVEREIGN_RECORDING"] = options.record
         outage = None
         meter = None
         try:
@@ -155,7 +161,7 @@ def main():
                             str(scratch)], env=env, check=True)
             with connect(settings.database) as db:
                 orders = dict(db.execute("SELECT domain,count(*) FROM maintenance_orders GROUP BY domain"))
-                expected_orders = {"industrial": 1} if options.product else {"industrial": 1, "workshop": 1}
+                expected_orders = {"industrial": 1} if options.product or options.record else {"industrial": 1, "workshop": 1}
                 if orders != expected_orders:
                     raise RuntimeError(f"Unexpected approved work orders: {orders}.")
                 if live:
@@ -163,7 +169,7 @@ def main():
                         """SELECT s.domain,r.state,r.outcome,r.first_token_ms,r.generation_ms,r.elapsed_ms,r.output_tokens
                            FROM ai_runs r JOIN ai_sessions s ON s.id=r.session_id ORDER BY r.rowid""")]
                     outage_domains = {row["domain"] for row in rows if row["outcome"] == "model_unavailable"}
-                    expected = 2 if options.product else 12 if options.demo else 8
+                    expected = 2 if options.product or options.record else 12 if options.demo else 8
                     if len(live.responses) != expected or (outage and outage_domains != set(orders)):
                         raise RuntimeError(f"Expected {expected} live completions and both outage results.")
                     if options.metrics:

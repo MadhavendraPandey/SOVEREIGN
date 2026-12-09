@@ -37,3 +37,7 @@ Schema 004 records session creation and logout with the credential change, and c
 Daily signal counts cover 90 UTC dates, with expired buckets removed on the next signal. The administrative ledger retains its history for verification. Segment rotation and independent checkpoint custody are operator responsibilities. AI sessions and usage records retain their existing expiry rules. [Response and recovery](docs/security/operations.md)
 
 The browser security workspace uses the existing domain auditor policy. The execution audit retrieves only owned runs through the existing workflow API. Bundled typefaces load through a same-origin CSP font directive. [Frontend architecture](docs/architecture/frontend.md)
+
+## Reporting
+
+Use an existing private channel to contact the project owner. Include the commit, affected component, expected and observed behavior, and minimal synthetic evidence. Remove credentials, cookies, real data and full private logs. Coordinate disclosure with the owner before sharing a finding.

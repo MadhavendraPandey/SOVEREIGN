@@ -12,3 +12,6 @@
 | ADR-08 · Local security evidence | Schema 004 seals administrative events in the effect transaction. Separately retained heads identify truncation. Domain auditors receive daily general-classification counts. | Independent hosts, shared reporting, external anchoring or automated evidence retention become requirements. |
 
 These decisions describe the planned baseline. The [hardware record](../benchmarks/laptop.md) and [acceptance matrix](../../ACCEPTANCE.md) define the evidence needed to validate them.
+## Phase 9 delivery decisions
+
+The Windows demo launcher uses a project-owned control directory, a lifetime file lock and cooperative shutdown. It does not use an arbitrary PID or the listener port as authority to stop a process. Native Windows demo servers use exclusive socket binding after a disposable launch check found that the default Waitress address reuse could allow two servers on the same port. Validation and licensing boundaries are recorded in the [delivery evidence](../benchmarks/delivery-validation.md) and [licensing record](../../LICENSING.md).

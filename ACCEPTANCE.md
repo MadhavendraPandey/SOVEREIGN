@@ -36,7 +36,7 @@ The Phase 1 scope of AC-01 through AC-04 passed locally on Windows and Linux. Se
 | AC-10 | Passed for workflow audit. Verified transactional decision and request-ID linkage, rollback, backup and chain-head comparison, edited event detection and owner-scoped access. |
 | AC-12 | Passed locally on schema 004. All 42 fixed synthetic cases matched their independent expectations. Covered both domains, model-bound canaries, authority changes, malformed output and replay. [Evidence and controls](docs/security/phase-5.md) |
 | AC-13 | Passed with live Qwen 2.5 3B on the synthetic fixtures. Continuous keyboard-only walkthroughs passed at 1280×720 and 390×844, with a cited source, a separately approved model draft, one resulting order per domain and a matching audit event. |
-| AC-14 | Offline wheel installation, application-scoped loopback demonstrations, and the 10,000-chunk search target passed. The host-uplink-off and full memory and generation protocol remain pending. [Disconnected evidence](docs/benchmarks/disconnected-deployment.md) |
+| AC-14 | Open. Offline wheel installation, application-scoped loopback demonstrations, and the 10,000-chunk search target passed. The host-uplink-off and full memory and generation protocol remain pending. [Disconnected evidence](docs/benchmarks/disconnected-deployment.md) |
 
 For recall@4, use one required source revision per labeled question and count each question once. Freeze questions before tuning. Have a reviewer check that every asserted fact is supported by the cited revision, including dates and equipment ID. Report abstentions separately from service failures. Repeat the live run three times and report each run. Functional quality thresholds apply to each run. Split deterministic adapter tests from live model results. Security failures block promotion even when average quality passes.
 
@@ -47,3 +47,7 @@ The Phase 6B browser harness and screenshot evidence are recorded in [browser va
 ## Phase 8 product validation
 
 R-15–R-17 were exercised through the integrated routes and browser journey, including an authorized download, denied cross-domain access, work-order linkage and a scoped model health observation. AC-06 and AC-14 remain open under the Phase 8 deferral. The phase did not re-run the frozen quality or disconnected-capacity protocols. [Phase 8 evidence](docs/benchmarks/product-validation.md)
+
+## Phase 9 delivery validation
+
+Clean hash-locked Windows installation, managed loopback launch, occupied-port exclusion, model probing, fixture reset and restart passed. All 77 Python tests passed, and Edge passed the live two-domain and integrated journeys. AC-06 remains open at 14/20 grounded cases and 9/10 abstentions. AC-14 remains open with host-uplink-off operation and the complete laptop resource protocol pending. The new verification covers local portfolio use. [Phase 9 evidence](docs/benchmarks/delivery-validation.md)

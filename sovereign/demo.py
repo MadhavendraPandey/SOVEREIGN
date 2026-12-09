@@ -4,11 +4,12 @@ import argparse
 import json
 import os
 import secrets
+import socket
 import sqlite3
 import time
 from pathlib import Path
 
-from waitress import serve
+from waitress import create_server
 
 from .__main__ import load_data, load_fixture, password_prompt, update_account
 from .chunks import MAX_CHUNKS
@@ -129,6 +130,25 @@ def provision(path, profile, domains, password_hash):
     return config
 
 
+def demo_server(settings, name):
+    _, database = active(location(name))
+    app = create_app(Settings(database, settings.port, settings.model_registry, settings.ollama_endpoint))
+    options = dict(threads=4, max_request_body_size=MAX_BODY, max_request_header_size=16384,
+                   connection_limit=50, channel_timeout=30, clear_untrusted_proxy_headers=True,
+                   expose_tracebacks=False, ident="SOVEREIGN")
+    if not hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+        return create_server(app, host="127.0.0.1", port=settings.port, **options)
+    listener = socket.socket()
+    try:
+        # Waitress normally enables address reuse. Windows can then bind two servers to one port.
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        listener.bind(("127.0.0.1", settings.port))
+        return create_server(app, sockets=[listener], **options)
+    except BaseException:
+        listener.close()
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("init", "reset", "status", "serve", "check-model"))
@@ -155,13 +175,10 @@ def main():
             path.mkdir(parents=True, exist_ok=False)
             config = provision(path, args.size, domains, password_hash)
         else:
-            config, database = active(path)
             if args.action == "serve":
-                app = create_app(Settings(database, settings.port, settings.model_registry, settings.ollama_endpoint))
-                serve(app, host="127.0.0.1", port=settings.port, threads=4,
-                      max_request_body_size=MAX_BODY, max_request_header_size=16384, connection_limit=50,
-                      channel_timeout=30, clear_untrusted_proxy_headers=True, expose_tracebacks=False, ident="SOVEREIGN")
+                demo_server(settings, args.name).run()
                 return
+            config, _ = active(path)
             if args.action == "reset":
                 password_hash = password_prompt("Synthetic demo accounts", from_stdin=args.password_stdin)
                 config = provision(path, config["profile"], config["domains"], password_hash)
