@@ -17,6 +17,22 @@ The registry defines reviewed aliases, exact tags and SHA-256 manifest digests. 
 
 Use native Windows to connect to the Windows loopback listener. In Docker, literal loopback is inside the container. The native Phase 3 inference adapter deliberately has no external or cross-container endpoint option. Compose can still perform keyword retrieval and run the Phase 1 features with the registry disabled.
 
+### Verified project-local listener
+
+Phase 6C used the installed Ollama 0.34.1 executable, the verified local Qwen 2.5 3B artifact and a separately launched project listener on `127.0.0.1:11436`. This is an explicit operator launch. SOVEREIGN startup still performs no service management. Use the reviewed project-local model store from the Phase 3 verification, or provision an equivalent store and run the model integrity check documented there before launch. [Phase 3 evidence](../benchmarks/rag.md)
+
+In a dedicated PowerShell terminal, start the listener using the already provisioned workspace-local model store:
+
+```powershell
+$env:OLLAMA_HOST = '127.0.0.1:11436'
+$env:OLLAMA_MODELS = (Resolve-Path .runtime/phase3-ollama/models).Path
+$env:OLLAMA_NO_CLOUD = '1'
+$env:OLLAMA_NUM_PARALLEL = '1'
+& "$env:LOCALAPPDATA/Programs/Ollama/ollama.exe" serve
+```
+
+In the application terminal, use the same registry and native launch described above, with `SOVEREIGN_OLLAMA_ENDPOINT='127.0.0.1:11436'`. The separate endpoint keeps port 11434 available for the owner's PersonalAI service. [Phase 6C verification](../benchmarks/frontend-validation.md#phase-6c-live-ollama)
+
 ## Import, index and ask
 
 Imports carry reviewed plain text or Markdown text in the existing synthetic JSON source envelope. The parser preserves paragraph boundaries and splits long paragraphs at sentence, whitespace or character boundaries. Each chunk has the source ID, immutable revision, ordinal, Unicode character range and revision hash. Phase 1 databases get a backfill on migration. Source replacement, FTS entries and deletion of old vectors commit together.

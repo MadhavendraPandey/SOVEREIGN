@@ -3,6 +3,29 @@ const path = require("node:path");
 const [driver, executablePath, base, screenshots, fixtures] = process.argv.slice(2);
 const {chromium} = require(driver);
 const sizes = [[1920, 1080], [1440, 900], [1366, 768], [768, 1024], [390, 844]];
+const live = process.env.SOVEREIGN_BROWSER_LIVE === "1";
+const outageOrigin = process.env.SOVEREIGN_BROWSER_OUTAGE_ORIGIN;
+
+async function verifyOutage(browser, domain, prefix, question) {
+  if (!outageOrigin) return;
+  const page = await browser.newPage();
+  try {
+    await page.goto(outageOrigin + "/login");
+    await page.getByLabel("Account").fill(prefix + "-requester");
+    await page.getByLabel("Password").fill(process.env.SOVEREIGN_FIXTURE_PASSWORD);
+    await page.getByRole("button", {name: "Sign in"}).click();
+    await page.waitForURL(outageOrigin + "/");
+    await page.goto(outageOrigin + "/domains/" + domain + "/assistant/" + prefix + "-E1");
+    await page.getByLabel("Question").fill(question);
+    await page.getByRole("button", {name: "Ask about this object"}).click();
+    await page.getByRole("status").filter({hasText: "The selected local model is unavailable."}).waitFor();
+    assert.equal(await page.locator("#assistant-citations li").count(), 0);
+    await page.getByRole("link", {name: "Inspect " + prefix + "-E1"}).click();
+    await page.getByRole("heading", {name: "Knowledge graph"}).waitFor();
+  } finally {
+    await page.close();
+  }
+}
 
 async function tabTo(page, target) {
   await target.waitFor();
@@ -60,6 +83,7 @@ async function keyboardJourney(browser, domain, prefix, equipment, question, dat
     await press(definition, "End");
     await page.keyboard.press("ArrowUp");
     assert.equal(await definition.inputValue(), "maintenance-request");
+    if (live) await press(page.locator("select[name='draft']"), "End");
     await press(button("Start and advance"));
     await page.getByText(/Proposal pending/).waitFor();
     await press(primary.getByRole("link", {name: "Execution audit"}));
@@ -77,6 +101,7 @@ async function keyboardJourney(browser, domain, prefix, equipment, question, dat
     const receipt = page.locator("#decision-history > li > details > summary").filter({hasText: "executed"});
     await press(receipt);
     await page.getByText(new RegExp("Reviewed by " + prefix + "-approver · approve")).waitFor();
+    if (live) await receipt.locator("..").getByText(/^Local model draft · requested by/).waitFor();
     await fit();
     await press(primary.getByRole("link", {name: "Overview"}));
     await press(button("Sign out"));
@@ -115,7 +140,10 @@ async function run() {
       assert.equal((await page.goto(base + route)).status(), status, route);
       await page.evaluate(() => document.fonts.ready.then(() => true));
     };
-    const shot = name => page.screenshot({path: path.join(screenshots, name + ".png"), fullPage: true});
+    const shot = name => {
+      if (live) return;
+      return page.screenshot({path: path.join(screenshots, name + ".png"), fullPage: true});
+    };
     const heading = name => page.getByRole("heading", {name, exact: true});
     const button = name => page.getByRole("button", {name, exact: true});
     const link = name => page.getByRole("link", {name, exact: true});
@@ -204,13 +232,19 @@ async function run() {
       await page.locator("#assistant-citations a").waitFor();
       assert((await page.locator("#assistant-citations q").innerText()).includes(date));
       if (capture) await shot("intelligence-workspace");
+      if (live) {
+        assert.equal(await page.locator("#assistant select[name=model]").inputValue(), "qwen25-3b");
+        await page.screenshot({path: path.join(screenshots, "live-ai-" + domain + ".png"), fullPage: true});
+      }
       await open(root + "/assistant/" + asset);
       await page.locator("#assistant-sessions option").nth(1).waitFor({state: "attached"});
       await page.locator("#assistant-sessions").selectOption({index: 1});
       await page.locator("#assistant-citations a").waitFor();
-      await page.getByLabel("Question").fill(question + " fixture offline");
-      await keyboard(button("Ask about this object"));
-      await page.getByText("Local runtime unavailable.", {exact: true}).waitFor();
+      if (!live) {
+        await page.getByLabel("Question").fill(question + " fixture offline");
+        await keyboard(button("Ask about this object"));
+        await page.getByText("Local runtime unavailable.", {exact: true}).waitFor();
+      }
       await keyboard(page.locator("#assistant-close:not(:disabled)"));
       await page.getByText("Session closed.", {exact: true}).waitFor();
       await open(root + "/system");
@@ -218,6 +252,7 @@ async function run() {
 
       await open(root + "/workflows?asset=" + asset);
       await page.locator('select[name="definition"]').selectOption("maintenance-request");
+      if (live) await page.locator('select[name="draft"]').selectOption("local_ai");
       await keyboard(button("Start and advance"));
       await page.getByText(/Proposal pending/).waitFor();
       if (capture) await shot("workflow-centre");
@@ -233,6 +268,7 @@ async function run() {
       await open(root + "/approvals");
       await keyboard(page.locator("#workflow-queue summary").first());
       if (capture) await shot("approval-centre");
+      if (live) await page.getByText(/^Local model draft · requested by/).waitFor();
       await keyboard(button("Reject"));
       await page.getByText("Proposal rejected.", {exact: true}).waitFor();
       await page.locator("#decision-history summary").first().waitFor();
@@ -250,7 +286,8 @@ async function run() {
       await page.getByLabel("Fixture JSON").setInputFiles(path.join(fixtures, domain + ".json"));
       await keyboard(button("Validate and import"));
       await page.getByText(/Existing import receipt/).waitFor();
-      console.log(domain, "workflow, rejection, audit, catalogue, import and AI adapter verified");
+      if (live) await verifyOutage(browser, domain, prefix, question);
+      console.log(domain, "workflow, rejection, audit, catalogue, import and", live ? "live Ollama" : "AI adapter", "verified");
     }
     await keyboardJourney(browser, "industrial", "IND", "Carton label printer P-04",
       "When is the registration check due?", "12 February 2031", {width: 1280, height: 720});
