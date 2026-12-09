@@ -15,7 +15,7 @@ Base spacing uses a 4, 8, 12, 16, 24 and 32 px scale at the standard browser fon
 | Pattern | Use |
 |---|---|
 | Page lead and command board | Editorial title, concise scope, actions with direct record destinations, then prioritized structured data. |
-| Buttons and links | Prominent actions use a fine double rim and a five-second lower-edge illumination cycle. Secondary, compact and destructive controls use a quiet capsule surface. Reduced-motion preferences stop the travelling light and remove hover lift and press compression. |
+| Buttons and links | Prominent capsules have a transparent surface and a thin double rim. Bronze in light mode and burnt amber in dark mode stay within the lowest 18% of the button. The light sweeps for five seconds and brightens on hover. Reduced motion holds it at the bottom centre and disables press compression. |
 | Forms and states | Visible labels, native required and length constraints, generic server errors and targeted status feedback. Disabled controls retain their label. |
 | Data tables and timelines | Tabular counts, accessible column headers and a labelled horizontal scroll region. Audit uses ordered sequences and selected-run state. |
 | Dialogs and compact navigation | Native dialogs and disclosures with keyboard focus. The command dialog supports arrow movement and restores focus on close. |

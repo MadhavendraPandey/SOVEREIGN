@@ -63,8 +63,7 @@ async function verifyThemes(page, theme) {
   }
 
   const pairs = foregrounds.flatMap(fg => backgrounds.map(bg => [fg, bg]));
-  pairs.push(["--button-text", "--button-top"], ["--button-text", "--button-bottom"],
-    ["--switch-active", "--switch-mark"], ["--focus", "--sidebar"]);
+  pairs.push(["--switch-active", "--switch-mark"], ["--focus", "--sidebar"]);
   const values = await page.evaluate(names => {
     const css = getComputedStyle(document.documentElement);
     return Object.fromEntries(names.map(name => [name, css.getPropertyValue(name).trim()]));
@@ -75,22 +74,39 @@ async function verifyThemes(page, theme) {
 
   const illumination = () => action.evaluate(button => {
     const css = getComputedStyle(button, "::after");
-    return [css.animationName, css.animationDuration, css.transform];
+    return {
+      animation: css.animationName,
+      duration: css.animationDuration,
+      transform: css.transform,
+      height: parseFloat(css.height) / button.offsetHeight,
+      bottom: css.bottom
+    };
   });
-  const [animation, duration, initial] = await illumination();
+  const surface = () => action.evaluate(button => {
+    const css = getComputedStyle(button);
+    const rim = getComputedStyle(button, "::before");
+    return [css.backgroundColor, css.backgroundImage, css.boxShadow, css.borderColor,
+      css.borderRadius, rim.borderTopWidth, css.overflow, css.color];
+  });
+  const {animation, duration, transform, height, bottom} = await illumination();
   assert.deepEqual([animation, duration], ["button-light", "5s"]);
-  await page.waitForFunction(previous => getComputedStyle(document.querySelector(".button-premium"), "::after").transform !== previous, initial);
+  assert(height >= .1 && height <= .2, "Illumination is confined to the bottom 10–20%");
+  assert.equal(bottom, "1px");
+  const resting = await surface();
+  assert.deepEqual(resting.slice(0, 3), ["rgba(0, 0, 0, 0)", "none", "none"]);
+  assert.deepEqual(resting.slice(4, 7), ["999px", "1px", "hidden"]);
+  await page.waitForFunction(previous => getComputedStyle(document.querySelector(".button-premium"), "::after").transform !== previous, transform);
   await action.hover();
-  await page.waitForFunction(() => getComputedStyle(document.querySelector(".button-premium")).translate === "0px -1px");
+  await page.waitForFunction(() => getComputedStyle(document.querySelector(".button-premium"), "::after").opacity === "0.94");
+  assert.deepEqual(await surface(), resting, "Hover changes only the lower illumination");
   await page.mouse.down();
   await page.waitForFunction(() => getComputedStyle(document.querySelector(".button-premium")).scale === "0.985");
   await page.mouse.move(1, 1);
   await page.mouse.up();
   await page.emulateMedia({reducedMotion: "reduce"});
-  assert.equal((await illumination())[0], "none");
+  assert.equal((await illumination()).animation, "none");
   assert(await toggle.evaluate(button => parseFloat(getComputedStyle(button, "::before").transitionDuration) <= .001));
-  await action.hover();
-  assert.equal(await action.evaluate(button => getComputedStyle(button).translate), "none");
+  assert.equal(await action.evaluate(button => getComputedStyle(button).scale), "none");
   await page.mouse.move(1, 1);
   await page.emulateMedia({reducedMotion: "no-preference"});
 }

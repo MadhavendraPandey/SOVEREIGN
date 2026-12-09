@@ -29,3 +29,5 @@
 **Public distribution.** The current source tree, release package and Pages site use the reviewed screenshot set. The owner cleared the earlier captures already in public history. The hosted Windows demo path check now normalizes the parent before validating the database file. [Publication checks](docs/architecture/public-site.md#publication-checks) · [Licensing](LICENSING.md)
 
 **Dual-theme refinement.** Shared theme assets and capsule actions cover the public site and native workspace. Light is the default, and the saved theme is applied before initial paint on each origin. Both synthetic browser matrices and the integration journey passed in Edge. [Design system](docs/design/design-system.md) · [Theme verification](docs/benchmarks/visual-validation.md#dual-theme-follow-up)
+
+**Capsule edge refinement.** Prominent actions use transparent surfaces with a double rim and a travelling lower-edge light. Both themes passed browser checks for hover, reduced motion and existing demo interactions. [Design system](docs/design/design-system.md) · [Capsule verification](docs/benchmarks/visual-validation.md#capsule-edge-follow-up)
