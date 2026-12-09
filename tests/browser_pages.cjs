@@ -72,16 +72,6 @@ async function verify() {
     await verifyThemes(page, theme);
     assert.equal(await page.locator(".home-hero img").getAttribute("src"), "assets/operations.png");
     await shot("landing");
-    const motion = page.locator("[data-motion]");
-    for (let scene = 2; scene <= 7; scene++) {
-      await motion.getByRole("button", {name: "Next scene"}).press("Enter");
-      assert.equal(await motion.locator("[data-shot-count]").innerText(), scene + " / 7");
-      if (scene === 4) await motion.getByRole("img").waitFor();
-    }
-    await shot("motion-audit");
-    await motion.getByRole("button", {name: "Play sequence"}).press("Enter");
-    assert.equal(await motion.locator("[data-shot-count]").innerText(), "1 / 7");
-    await motion.getByRole("button", {name: "Pause sequence"}).press("Enter");
     await page.locator(".transcript").scrollIntoViewIfNeeded();
     await shot("answer");
     await page.locator("#governed-ai").scrollIntoViewIfNeeded();

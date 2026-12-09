@@ -178,16 +178,7 @@ def operational_story(case):
         panels.append(f"""<article class="product-panel" id="product-view-{i}">
           <h3>{escape(title)}</h3><p>{escape(explanation)}</p>{metadata}
           <a href="{href}">View this step in the demo →</a></article>""")
-    film = """<figure class="motion-story" data-motion hidden>
-      <div class="motion-stage"></div>
-      <figcaption><span data-shot-title></span><span data-shot-count></span></figcaption>
-      <div class="motion-transport" aria-label="Sequence controls">
-        <button class="button" type="button" data-back aria-label="Previous scene">←</button>
-        <button class="button" type="button" data-play>Play sequence</button>
-        <button class="button" type="button" data-next aria-label="Next scene">→</button>
-      </div>
-    </figure>"""
-    return f'<div class="product-viewer grid-12" data-viewer>{film}<div class="product-controls">{tabs}</div><div class="product-stages">{"".join(panels)}</div></div>'
+    return f'<div class="product-viewer grid-12" data-viewer><div class="product-controls">{tabs}</div><div class="product-stages">{"".join(panels)}</div></div>'
 
 
 def data_rows(rows):
