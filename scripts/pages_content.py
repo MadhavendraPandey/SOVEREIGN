@@ -148,13 +148,13 @@ PLATFORM_PATH = (
 
 def transcript(case):
     source = case["source"]
-    return f"""<figure class="transcript row-evidence">
-      <figcaption>Scripted AI response · Cedar Glass</figcaption>
+    return f"""<div class="transcript row-evidence">
       <p class="transcript-question">{escape(case['question'])}</p>
       <blockquote>The inspection card records the next registration check on <strong>{escape(case['fact'])}</strong>.</blockquote>
-      <details><summary>{escape(source['id'])} · revision {source['revision']}</summary>
+      <p class="technical">This demo answer is scripted.</p>
+      <details><summary>Read {escape(source['id'])}, revision {source['revision']}</summary>
         <p>{escape(source['text'])}</p></details>
-    </figure>"""
+    </div>"""
 
 
 def operational_story(case):
@@ -163,7 +163,7 @@ def operational_story(case):
     phases = (
         ("Equipment record", asset["name"], asset["id"], f"Located at {case['facility']['name']}.", "equipment"),
         ("Supporting document", source["title"], f"{source['id']} · revision {source['revision']}", source["text"], "equipment"),
-        ("AI assessment", case["question"], "Scripted AI response", f"The inspection card records {case['fact']}. The response cites {source['id']} revision {source['revision']}.", "intelligence"),
+        ("AI assessment", case["question"], "", f"The scripted answer gives {case['fact']} and cites {source['id']}, revision {source['revision']}.", "intelligence"),
         ("Maintenance proposal", case["proposal"], "Simulated request", f"The requester stages a proposal for {asset['id']} and attaches {source['id']} revision {source['revision']}.", "workflow"),
         ("Independent approval", "Review the exact proposal", "Simulated approver", "A separate reviewer checks the task, equipment and cited revision before approving the request.", "guided"),
         ("Work order", "Order created after approval", "IND-SIM-WO-01 · illustrative outcome", "The browser records the simulated work order and links it to the proposal, decision and source revision.", "guided"),
@@ -174,9 +174,10 @@ def operational_story(case):
     panels = []
     for i, (label, title, record, explanation, view) in enumerate(phases):
         href = 'demo.html?case=industrial&amp;' + ('guided=1' if view == 'guided' else f'view={view}')
+        metadata = f'<p class="technical">{escape(record)}</p>' if record else ""
         panels.append(f"""<article class="product-panel" id="product-view-{i}">
-          <p class="technical">{escape(record)}</p><h3>{escape(title)}</h3>
-          <p>{escape(explanation)}</p><a href="{href}">View this step in the demo →</a></article>""")
+          <h3>{escape(title)}</h3><p>{escape(explanation)}</p>{metadata}
+          <a href="{href}">View this step in the demo →</a></article>""")
     return f'<div class="product-viewer grid-12" data-viewer><div class="product-controls">{tabs}</div><div class="product-stages">{"".join(panels)}</div></div>'
 
 
@@ -198,12 +199,10 @@ def homepage(template, case):
             ("Evidence", case["source"]["id"] + " · revision " + str(case["source"]["revision"])),
             ("Effect", "Create a maintenance work order after independent approval."),
         )),
-        "governance example": data_rows((
-            ("Information permissions", "Organisation, role, compartment and document grants scope retrieval."),
-            ("Agent permissions", "An agent definition limits the tools it can call."),
-            ("Human approval", "A separate reviewer confirms the exact maintenance request."),
-            ("Audit and provenance", "The order records the linked decision, actor and source revision."),
-        )),
+        "governance example": """<div class="row-evidence governance-explanation">
+          <p>The application checks which records the signed-in user can access before retrieving them. Each agent can call only its assigned tools.</p>
+          <p>A separate reviewer confirms the exact maintenance request. The audit trail links the resulting order to the reviewer’s decision and the source revision.</p>
+        </div>""",
         "infrastructure example": diagram("Local deployment components", PLATFORM[-1][5]),
     }
     for name, markup in replacements.items():

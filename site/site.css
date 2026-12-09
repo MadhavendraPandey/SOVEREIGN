@@ -60,9 +60,8 @@ summary { cursor: pointer; color: var(--accent-hover); }
 .section-intro > :first-child { grid-column: 1 / span 5; }
 .section-intro > :nth-child(2) { grid-column: 7 / -1; }
 .intro, .section-intro p { max-width: var(--reading-width); color: var(--text-secondary); }
-.technical, figcaption, code, pre { font: var(--text-meta)/1.5 var(--mono); }
-.technical, figcaption { color: var(--text-secondary); }
-.overline { color: var(--text-secondary); font: var(--text-meta)/1.4 var(--mono); margin-bottom: var(--space-2); }
+code, pre { font: var(--text-meta)/1.5 var(--mono); }
+.technical, figcaption { color: var(--text-secondary); font: var(--text-small)/1.5 var(--interface); }
 .actions { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: .42rem .74rem; min-height: 2.5rem; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface); color: var(--text-primary); font: 570 var(--text-small)/1.35 var(--interface); cursor: pointer; text-decoration: none; }
 .button:hover { background: var(--selection); border-color: var(--accent); }
@@ -87,7 +86,7 @@ summary { cursor: pointer; color: var(--accent-hover); }
 .header-demo { flex: none; }
 .footer { min-height: 5.5rem; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); gap: var(--space-3); padding-block: var(--space-4); flex-wrap: wrap; font-size: var(--text-small); color: var(--text-secondary); }
 .footer nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.breadcrumbs { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); color: var(--text-secondary); font: var(--text-meta)/1.5 var(--mono); }
+.breadcrumbs { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); color: var(--text-secondary); font-size: var(--text-small); }
 .breadcrumbs > :not(:first-child)::before { content: "/"; padding-inline-end: var(--space-2); }
 
 @media (max-width: 1000px) {

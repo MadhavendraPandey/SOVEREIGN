@@ -274,8 +274,8 @@ function render() {
     }, true));
     question.querySelector("button").dataset.guideAction = "replay";
     if (state.replayed) {
-      question.append(node("p", "Scripted AI response", "panel-heading"),
-        node("p", "The source records " + data.fact + ".", "quote"));
+      question.append(node("p", "The source records " + data.fact + ".", "quote"),
+        node("p", "This demo answer is scripted.", "technical"));
       const citation = action("Inspect citation", () => {
         state.citationSeen = true;
         const source = body.querySelector("details");

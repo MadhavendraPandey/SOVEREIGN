@@ -38,6 +38,9 @@ async function verify() {
         }
       });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Overflow on " + route);
+      assert(await page.locator(".technical, figcaption, .annotation-list dt, .graph-type, .breadcrumbs").evaluateAll(
+        labels => labels.every(label => getComputedStyle(label).fontFamily.startsWith("Inter"))
+      ), "Public labels should use Inter on " + route);
       const result = await page.evaluate(() => ({
         ids: [...document.querySelectorAll("[id]")].map(item => item.id),
         links: [...document.links].map(link => link.href),
@@ -63,9 +66,16 @@ async function verify() {
     }
     await open("");
     await page.getByRole("link", {name: "Explore the demo"}).waitFor();
+    assert.equal(await page.getByText("Scripted AI response · Cedar Glass", {exact: true}).count(), 0);
+    assert.equal(await page.locator(".governance-explanation dt").count(), 0);
+    await page.locator(".transcript").getByText("This demo answer is scripted.", {exact: true}).waitFor();
     await verifyThemes(page, theme);
     assert.equal(await page.locator(".home-hero img").getAttribute("src"), "assets/operations.png");
     await shot("landing");
+    await page.locator(".transcript").scrollIntoViewIfNeeded();
+    await shot("answer");
+    await page.locator("#governed-ai").scrollIntoViewIfNeeded();
+    await shot("governance-copy");
     const tab = page.getByRole("tab", {name: "Equipment record"});
     await tab.press("ArrowDown");
     assert.equal(await page.getByRole("tab", {name: "Supporting document"}).getAttribute("aria-selected"), "true");
@@ -85,6 +95,7 @@ async function verify() {
     await assertTheme(page, theme);
     await assertFirstPaint(page, theme);
     await page.getByRole("heading", {name: "Architecture", exact: true}).waitFor();
+    assert(await page.locator("#installation code").evaluate(command => getComputedStyle(command).fontFamily.includes("IBM Plex Mono")));
     assert.equal(await page.getByRole("link", {name: "Download source ZIP"}).getAttribute("href"), repo + "/releases/download/v0.1.0/sovereign-v0.1.0-source.zip");
     assert.match(await page.locator("#installation pre").innerText(), /^\.\\scripts\\setup\.ps1\n\.\\scripts\\sovereign\.ps1 init/m);
     assert.equal(await page.getByRole("link", {name: "Versioned releases"}).getAttribute("href"), repo + "/releases");
