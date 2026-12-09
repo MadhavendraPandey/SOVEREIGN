@@ -51,3 +51,7 @@ R-15–R-17 were exercised through the integrated routes and browser journey, in
 ## Phase 9 delivery validation
 
 Clean hash-locked Windows installation, managed loopback launch, occupied-port exclusion, model probing, fixture reset and restart passed. All 77 Python tests passed, and Edge passed the live two-domain and integrated journeys. AC-06 remains open at 14/20 grounded cases and 9/10 abstentions. AC-14 remains open with host-uplink-off operation and the complete laptop resource protocol pending. The new verification covers local portfolio use. [Phase 9 evidence](docs/benchmarks/delivery-validation.md)
+
+## Phase 10A visual regression
+
+The redesigned interface passed the live two-domain and integrated Edge journeys, continuous keyboard paths at 1280 × 720 and 390 × 844 and a broader five-viewport check. Sign-in, graph selection and reset, command dialog focus and scope-filtered operational summaries were exercised. All 78 Python tests passed. AC-06 and AC-14 remain open. [Before and after evidence](docs/benchmarks/visual-validation.md)

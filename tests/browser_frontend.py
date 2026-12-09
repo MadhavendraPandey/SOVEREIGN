@@ -92,11 +92,12 @@ def main():
     parser.add_argument("--live", action="store_true", help="Use the configured Ollama listener.")
     parser.add_argument("--demo", action="store_true", help="Populate the integrated Phase 7 demonstration pack.")
     parser.add_argument("--product", action="store_true", help="Exercise the Phase 8 integrated workspace journey.")
+    parser.add_argument("--visual", action="store_true", help="Capture the visual review route matrix.")
     parser.add_argument("--record", choices=("showcase", "technical"), help="Record a live portfolio walkthrough.")
     parser.add_argument("--unavailable-endpoint", help="Unused loopback endpoint for the live outage test.")
     parser.add_argument("--metrics", type=Path)
     options = parser.parse_args()
-    if options.record and (not options.live or options.product or options.demo):
+    if options.record and (not options.live or options.product or options.demo or options.visual):
         parser.error("--record requires --live and its own disposable browser journey")
     if options.demo:
         sys.addaudithook(permit_loopback)
@@ -139,6 +140,8 @@ def main():
         if options.demo:
             env["SOVEREIGN_BROWSER_DEMO"] = "1"
         script = Path(__file__).with_name("browser_product.cjs") if options.product else Path(__file__).with_suffix(".cjs")
+        if options.visual:
+            script = Path(__file__).with_name("browser_visual.cjs")
         if options.record:
             script = Path(__file__).with_name("browser_record.cjs")
             env["SOVEREIGN_RECORDING"] = options.record
@@ -159,6 +162,10 @@ def main():
             subprocess.run(["node", str(script), str(options.driver.resolve()),
                             str(options.browser.resolve()), settings.origin, str(options.screenshots.resolve()),
                             str(scratch)], env=env, check=True)
+            if options.visual:
+                if live and len(live.responses) != 2:
+                    raise RuntimeError("The visual route matrix must observe one live answer per domain.")
+                return
             with connect(settings.database) as db:
                 orders = dict(db.execute("SELECT domain,count(*) FROM maintenance_orders GROUP BY domain"))
                 expected_orders = {"industrial": 1} if options.product or options.record else {"industrial": 1, "workshop": 1}

@@ -1,9 +1,11 @@
 {% extends "base.html" %}
-{% block title %}{{ source.title }} · Sovereign{% endblock %}
+{% block title %}{{ source.title }} · SOVEREIGN{% endblock %}
 {% block content %}
 <p class="technical">{{ source.id }} · revision {{ source.revision }} · {{ source.compartment | capitalize }}</p><h1>{{ source.title }}</h1>
-<article class="panel"><p class="evidence">{{ source.text }}</p>
-<a href="{{ url_for('object_detail', domain=domain, object_id=source.asset_id) }}">View linked equipment</a>
- · <a href="{{ url_for('lineage', domain=domain, object_id=source.document_id) }}">Inspect document lineage</a>
+<article class="panel source-document"><h2>Source text</h2><p class="evidence">{{ source.text }}</p>
+<div class="product-links">
+<a class="action-link" href="{{ url_for('object_detail', domain=domain, object_id=source.asset_id) }}">View linked equipment</a>
+<a class="action-link" href="{{ url_for('lineage', domain=domain, object_id=source.document_id) }}">Inspect document lineage</a>
+</div>
 <details><summary>Source checksum</summary><code>{{ source.digest }}</code></details></article>
 {% endblock %}

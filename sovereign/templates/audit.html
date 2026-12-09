@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Audit · Sovereign{% endblock %}
+{% block title %}Audit · SOVEREIGN{% endblock %}
 {% block content %}
 <p class="eyebrow">Observability</p><h1>Execution audit</h1>
-<div class="columns" data-audit="{{ domain }}">
-  <section class="panel"><h2>Owned runs</h2><ul class="entries">
-    {% for run in runs %}<li><button class="secondary" type="button" data-run="{{ run.id }}">{{ run.asset }} · {{ run.definition }} · {{ run.state }}</button></li>
+<div class="workbench-grid" data-audit="{{ domain }}">
+  <section class="panel"><h2>Owned runs</h2><ul class="entries audit-runs">
+    {% for run in runs %}<li><button class="secondary" type="button" aria-pressed="false" data-run="{{ run.id }}"><strong>{{ run.definition | replace('-', ' ') | capitalize }}</strong><span class="technical">{{ run.asset }} · {{ run.state | replace('_', ' ') }}</span></button></li>
     {% else %}<li>No execution records are visible.</li>{% endfor %}
   </ul></section>
   <section class="panel"><h2>Audit trail</h2><label>Filter events <input id="audit-filter" type="search"></label>
-    <p id="audit-status" role="status">Select a run to inspect its events.</p><ol id="audit-events" class="entries"></ol>
+    <p id="audit-status" class="state-message state-information" role="status">Select a run to inspect its events.</p><ol id="audit-events" class="entries audit-timeline"></ol>
   </section>
 </div>
 <script src="{{ url_for('static', filename='audit.js') }}" defer></script>

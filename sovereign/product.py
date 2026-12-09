@@ -7,7 +7,7 @@ from .assistant import run_evidence_visible
 from .errors import Problem, missing
 from .identity import ROLES, scope
 from .workflow_audit import verified_events
-from .workflow_tools import Context, asset_info, compare_evidence, document_evidence, stock_rows
+from .workflow_tools import Context, asset_info, compare_evidence, document_evidence, priority_stock, stock_rows
 
 
 def membership(db, account, domain):
@@ -145,6 +145,25 @@ def operations_report(db, workflows, access, selected):
             "decisions": decisions,
             "completed": sum(item["state"] == "completed" for item in activity),
             "generated": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"), "author": account}
+
+
+def operations_overview(db, workflows, access):
+    equipment = catalog.assets(db, access, "", 0, 5)
+    for asset in equipment["items"]:
+        lines = stock_rows(db, access, asset["id"])
+        asset["source_count"] = len(catalog.sources(db, access, asset["id"]))
+        asset["stock_state"] = ("Shortfall" if any(line["on_hand"] < line["required"] for line in lines)
+                                else "Stock requirements met" if lines else "Stock not recorded")
+    covered = db.execute(
+        catalog.VISIBLE_SOURCES.format(projection="SELECT count(DISTINCT s.asset_id)"),
+        catalog.source_params(access),
+    ).fetchone()[0]
+    stock = priority_stock(db, access, 5)
+    events = notifications(db, workflows, access.account, access.domain)
+    reviews = [event for event in events if event["title"] == "Approval requested"]
+    requests = [event for event in events if event["title"] == "Maintenance request pending"]
+    return {**equipment, "covered": covered, "stock": stock, "shortages": stock[0]["total"] if stock else 0,
+            "recent": events[:5], "reviews": reviews, "requests": requests}
 
 
 def notifications(db, workflows, account, domain):

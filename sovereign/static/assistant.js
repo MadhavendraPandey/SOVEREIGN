@@ -1,6 +1,7 @@
 const form = document.querySelector("#assistant");
 const statusLine = document.querySelector("#assistant-status");
 const citations = document.querySelector("#assistant-citations");
+const empty = document.getElementById("assistant-empty");
 const domain = encodeURIComponent(form.dataset.domain);
 const sessions = document.getElementById("assistant-sessions");
 const closeButton = document.getElementById("assistant-close");
@@ -36,10 +37,12 @@ function renderEvent(kind, data) {
       + "/" + encodeURIComponent(data.revision);
     entry.append(excerpt, link);
     citations.append(entry);
+    empty.hidden = true;
   } else if (kind === "done") {
     statusLine.textContent = data.state === "answered" ? "Verified source quotations" : "No supported answer was found.";
   } else if (kind === "error") {
     citations.replaceChildren();
+    statusLine.classList.add("state-error");
     statusLine.textContent = data.message;
   }
 }
@@ -73,6 +76,8 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   setBusy(true);
   citations.replaceChildren();
+  empty.hidden = true;
+  statusLine.classList.remove("state-error");
   statusLine.textContent = "Connecting…";
   try {
     const csrf = await csrfToken();
@@ -90,6 +95,7 @@ form.addEventListener("submit", async (event) => {
   } catch (error) {
     if (error.status === 404) active = null;
     citations.replaceChildren();
+    statusLine.classList.add("state-error");
     statusLine.textContent = error.message;
   } finally {
     setBusy(false);
@@ -151,17 +157,23 @@ async function showHistory(id, showLastResult) {
 
 function showQuotations(result) {
   citations.replaceChildren();
+  empty.hidden = Boolean(result?.length);
   for (const quote of result || []) renderEvent("citation", quote);
 }
 
 function setBusy(busy) {
+  form.setAttribute("aria-busy", String(busy));
   askButton.disabled = sessions.disabled = busy;
   closeButton.disabled = busy || !active;
 }
 
 function clearHistory() {
   citations.replaceChildren();
-  document.getElementById("assistant-history").textContent = "Ask a question to begin a session.";
+  empty.hidden = false;
+  statusLine.classList.remove("state-error");
+  const prompt = document.createElement("li");
+  prompt.textContent = "Ask a question to begin a session.";
+  document.getElementById("assistant-history").replaceChildren(prompt);
 }
 
 sessions.addEventListener("change", async () => {

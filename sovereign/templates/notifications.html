@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Notifications · Sovereign{% endblock %}
+{% block title %}Notifications · SOVEREIGN{% endblock %}
 {% block content %}
-<p class="eyebrow">Workspace activity</p><h1>Notifications</h1>
-<p class="meta">{{ unread }} unread in {{ domain | capitalize }}</p>
+<div class="page-lead"><div><p class="eyebrow">Workspace activity</p><h1>Notifications</h1>
+<p class="meta">Review requests, workflow outcomes and model availability.</p></div>
+<p class="status-label">{{ unread }} unread in {{ domain | capitalize }}</p></div>
 <section class="panel"><ul class="entries">
 {% for item in items %}
-<li class="notification-row">
-<div><a href="{{ url_for(item.endpoint, **item.params) }}">{{ item.title }}</a>
+<li class="notification-row {{ 'notification-unread' if not item.read }}">
+<div><span class="signal-dot" aria-hidden="true"></span> <a href="{{ url_for(item.endpoint, **item.params) }}">{{ item.title }}</a>
 <p class="technical">{{ item.detail }} · {{ item.at | utc_time }} · {{ 'Read' if item.read else 'Unread' }}</p></div>
 <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
 <input type="hidden" name="key" value="{{ item.key }}">

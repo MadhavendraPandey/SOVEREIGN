@@ -10,12 +10,12 @@ from flask import Flask, g, jsonify, make_response, redirect, render_template, r
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from werkzeug.exceptions import HTTPException
 
-from . import catalog, product_http, rag_http, workflow_http
+from . import catalog, product, product_http, rag_http, workflow_http
 from .assistant import Assistant
 from .config import MAX_BODY, Settings
 from .db import check_schema, connect, transaction
 from .errors import Problem, missing
-from .identity import admit_operation, authenticate, digest, list_domains, open_session, revoke, scope, session_account
+from .identity import ROLES, admit_operation, authenticate, digest, list_domains, open_session, revoke, scope, session_account
 from .ingest import import_records, parse, shape
 from .ollama import Ollama, Registry
 from .security_audit import domain_report, record_event, report_signal
@@ -68,6 +68,10 @@ def create_app(settings=None, *, registry=None, model_client=None):
             signal(error.code)
         if request.path.startswith("/api/"):
             return jsonify(error={"code": error.code, "message": error.message}), error.status
+        if request.endpoint == "login" and error.code in {
+            "invalid_login", "invalid_credentials", "login_limited", "csrf_denied",
+        }:
+            return login_challenge(error.message, error.status)
         return render_template("error.html", message=error.message, status=error.status), error.status
 
     @app.errorhandler(HTTPException)
@@ -157,13 +161,13 @@ def create_app(settings=None, *, registry=None, model_client=None):
 
     @app.get("/api/v1/auth/csrf")
     @app.get("/login")
-    def login_challenge():
+    def login_challenge(error=None, status=200):
         with connect(settings.database) as db:
             signer = csrf(db)
             nonce = secrets.token_urlsafe(32)
             signed = signer.dumps("login:" + digest(nonce))
         if request.path == "/login":
-            response = make_response(render_template("login.html", csrf=signed))
+            response = make_response(render_template("login.html", csrf=signed, error=error), status)
         else:
             response = jsonify(csrf=signed)
         response.set_cookie("sovereign_login", nonce, max_age=600, httponly=True, samesite="Strict")
@@ -246,7 +250,8 @@ def create_app(settings=None, *, registry=None, model_client=None):
             with transaction(db):
                 account = identity(db, touch=False)
                 domains = list_domains(db, account)
-                summaries = [(name, catalog.assets(db, scope(db, account, name, "browse"), "", 0, 5))
+                check_schema(db)
+                summaries = [(name, product.operations_overview(db, workflows, scope(db, account, name, "browse")))
                              for name in domains]
                 roles = {row["domain"]: row["role"] for row in db.execute(
                     "SELECT domain,role FROM memberships WHERE account=? ORDER BY domain", (account,))}
@@ -254,8 +259,7 @@ def create_app(settings=None, *, registry=None, model_client=None):
                                  and "general" in scope(db, account, name, "security_report").compartments]
                 import_domains = [name for name, role in roles.items() if role == "importer"]
             return render_template("home.html", summaries=summaries, audit_domains=audit_domains,
-                                   import_domains=import_domains, roles=roles, account=account,
-                                   csrf=csrf(db).dumps("session:" + digest(token())))
+                                   import_domains=import_domains, roles=roles, account=account)
 
     @app.get("/api/v1/domains/<domain>/assets")
     @app.get("/domains/<domain>/assets")
@@ -345,11 +349,31 @@ def create_app(settings=None, *, registry=None, model_client=None):
     @app.context_processor
     def workspace_permissions():
         domain = (request.view_args or {}).get("domain")
-        if not domain or not token():
+        if not token() or request.endpoint in {"login", "login_challenge"}:
             return {}
         try:
             with connect(settings.database) as db, transaction(db):
                 account = session_account(db, token(), touch=False)
+                if not account:
+                    return {}
+                memberships = db.execute("SELECT domain,role FROM memberships WHERE account=? ORDER BY domain",
+                                         (account,)).fetchall()
+                entry_points = []
+                for member in memberships:
+                    assigned = ROLES[member["role"]]
+                    if "browse" in assigned:
+                        endpoint = "data_explorer"
+                    elif "import" in assigned:
+                        endpoint = "import_centre"
+                    elif "security_report" in assigned and "general" in scope(
+                            db, account, member["domain"], "security_report").compartments:
+                        endpoint = "security_centre"
+                    else:
+                        continue
+                    entry_points.append((member["domain"], endpoint))
+                shell = {"shell_account": account, "shell_csrf": form_token(db), "shell_workspaces": entry_points}
+                if not domain:
+                    return shell
                 permissions = set()
                 for capability in ("browse", "workflow_run", "workflow_decide", "security_report", "import"):
                     try:
@@ -358,7 +382,7 @@ def create_app(settings=None, *, registry=None, model_client=None):
                             permissions.add(capability)
                     except Problem:
                         continue
-                return {"permissions": permissions}
+                return {**shell, "permissions": permissions}
         except sqlite3.Error:
             return {}
 

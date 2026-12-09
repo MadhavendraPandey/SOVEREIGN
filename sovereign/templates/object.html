@@ -1,64 +1,106 @@
 {% extends "base.html" %}
-{% block title %}{{ graph.nodes[0].name }} · Sovereign{% endblock %}
+{% from "_brand.html" import icon %}
+{% block title %}{{ graph.nodes[0].name }} · SOVEREIGN{% endblock %}
 {% block content %}
 {% set root = graph.nodes[0] %}
-{% set nodes = graph.nodes | groupby('id', case_sensitive=true) %}
-{% set by_id = dict(nodes) %}
-<p class="meta">{{ root.type | capitalize }} · {{ root.id }} · v{{ root.version }}</p><h1>{{ root.name }}</h1>
+{% set by_id = dict(graph.nodes | groupby('id', case_sensitive=true)) %}
+{% macro graph_nodes(edges, direction) -%}
+<ul class="graph-nodes">
+{% for edge in edges %}
+{% set neighbor = by_id[edge.from if direction == 'incoming' else edge.to][0] %}
+<li class="graph-node node-{{ neighbor.type }}" data-relationship="{{ edge.type }}" data-direction="{{ direction }}">
+  <span class="graph-relationship">{{ edge.type | capitalize }} →</span>
+  <a href="{{ url_for('ontology_studio' if studio else 'object_detail', domain=domain, object_id=neighbor.id) }}">
+    {{ neighbor.name }} <span class="technical">{{ neighbor.id }} / {{ neighbor.type | replace('_',' ') | capitalize }}</span>
+  </a>
+  <button type="button" class="secondary graph-inspect" hidden data-id="{{ neighbor.id }}" data-name="{{ neighbor.name }}"
+    data-type="{{ neighbor.type }}" data-classification="{{ neighbor.compartment }}" data-version="{{ neighbor.version }}"
+    aria-label="Inspect {{ neighbor.name }}" aria-pressed="false">Inspect</button>
+</li>
+{% else %}<li class="technical">No visible relationships.</li>{% endfor %}
+</ul>
+{%- endmacro %}
+<div class="page-lead">
+  <div><p class="eyebrow">{{ 'Ontology Studio' if studio else 'Object explorer' }} / {{ root.type | replace('_',' ') | capitalize }}</p><h1>{{ root.name }}</h1>
+    <p class="technical">{{ root.id }} · {{ root.compartment | capitalize }} · v{{ root.version }}</p></div>
+  <div class="product-links object-actions">
+    {% if assistant_enabled and root.type in ['equipment','facility','document'] %}<a class="action-link action-primary" href="{{ url_for('assistant_page', domain=domain, anchor=root.id) }}">Ask the local assistant {{ icon('arrow') }}</a>{% endif %}
+    {% if not studio %}<a class="action-link" href="{{ url_for('ontology_studio', domain=domain, object_id=root.id) }}">Inspect in Ontology Studio</a>{% endif %}
+    <a class="action-link" data-command href="{{ url_for('lineage', domain=domain, object_id=root.id) }}">Inspect object lineage</a>
+    {% if root.type == "equipment" %}<a class="action-link" data-command href="{{ url_for('workflow_console', domain=domain, asset=root.id) }}">Run an operational workflow</a>
+    <a class="action-link" data-command href="{{ url_for('reports', domain=domain, asset=root.id) }}">Open equipment report</a>{% endif %}
+  </div>
+</div>
+<section class="panel graph-panel" aria-labelledby="graph-title" data-graph>
+  <div class="heading"><div><h2 id="graph-title">Knowledge graph</h2><span class="technical">Direct relationships to {{ root.id }}</span></div>
+    <span class="technical">{{ graph.nodes | length }} objects · {{ graph.edges | length }} relationships in scope</span></div>
+  <div class="toolbar graph-tools" id="graph-tools" hidden>
+    <label>Find a related object <input id="graph-search" type="search" placeholder="Name, type or identifier"></label>
+    <label>Relationship <select id="graph-relationship"><option value="">All types</option>
+    {% for edge in graph.edges | sort(attribute='type') if edge.from == root.id or edge.to == root.id %}{% if loop.changed(edge.type) %}<option>{{ edge.type }}</option>{% endif %}{% endfor %}</select></label>
+    <button type="button" class="secondary" id="graph-layout">Switch layout</button>
+    <button type="button" class="secondary" id="graph-zoom-out">Zoom out</button>
+    <button type="button" class="secondary" id="graph-zoom-in">Zoom in</button>
+    <button type="button" class="secondary" id="graph-reset">Reset view</button>
+    <button type="button" class="secondary" id="graph-fullscreen">Fullscreen</button>
+  </div>
+  <p role="status" id="graph-status"></p>
+  {% set incoming = graph.edges | selectattr('to','equalto',root.id) | list %}
+  {% set outgoing = graph.edges | selectattr('from','equalto',root.id) | list %}
+  <div class="graph-workspace">
+  <div id="graph-viewport" tabindex="0" role="region" aria-label="Relationship canvas. Scroll to pan.">
+    <div id="graph-scene" class="{{ 'graph-single' if not incoming and not outgoing else 'graph-pair' if not incoming or not outgoing }}">
+      <svg class="graph-edges" aria-hidden="true">
+        <defs><marker id="graph-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path class="graph-arrowhead" d="M1 0 L7 3.5 L1 7 Z"/>
+        </marker></defs><g></g>
+      </svg>
+      {% if incoming %}
+      <section class="graph-side" aria-label="Incoming relationships">
+        <h3>Incoming</h3>{{ graph_nodes(incoming, 'incoming') }}
+      </section>
+      {% endif %}
+      <div class="graph-root node-{{ root.type }}"><span class="technical">{{ root.id }} / Focus object</span><strong>{{ root.name }}</strong></div>
+      {% if outgoing %}
+      <section class="graph-side" aria-label="Outgoing relationships">
+        <h3>Outgoing</h3>{{ graph_nodes(outgoing, 'outgoing') }}
+      </section>
+      {% endif %}
+    </div>
+  </div>
+  <section class="graph-inspector" role="region" aria-label="Selected object">
+    <h3>Object inspector</h3>
+    <div id="graph-inspector" aria-live="polite">
+      <div id="graph-inspector-record"><p class="technical">Focus object</p><strong>{{ root.name }}</strong>
+        <p class="technical">{{ root.id }} · {{ root.type | replace('_',' ') }} · {{ root.compartment }} · v{{ root.version }}</p></div>
+    </div>
+    <p class="meta">Select Inspect on a connected record to view its details.</p>
+  </section>
+  </div>
+  <ul class="graph-legend" aria-label="Entity types">
+  {% for value, name in [('facility','Facility'),('equipment','Equipment'),('document','Document'),('work_order','Work order')] %}
+    <li class="node-{{ value }}"><span class="signal-dot"></span>{{ name }}</li>
+  {% endfor %}
+  </ul>
+</section>
+<script src="{{ url_for('static', filename='graph.js') }}" defer></script>
 {% if studio %}
-<section class="panel"><h2>Ontology studio</h2><ul class="entries">
+<section class="panel type-inspection"><h2>Ontology studio</h2><ul class="entries">
 {% for group in graph.nodes | groupby('type') %}<li><strong>{{ group.grouper | replace('_', ' ') | capitalize }}</strong> {{ group.list | length }} visible in this graph</li>{% endfor %}
 </ul><p class="technical">Classification {{ root.compartment }} · version {{ root.version }}</p>
 <p class="meta">Facilities contain equipment. Documents describe equipment. Work orders concern equipment.</p></section>
-{% else %}
-<p><a href="{{ url_for('ontology_studio', domain=domain, object_id=root.id) }}">Inspect in Ontology Studio</a></p>
 {% endif %}
-<p><a data-command href="{{ url_for('lineage', domain=domain, object_id=root.id) }}">Inspect object lineage</a></p>
-{% if assistant_enabled and root.type in ['equipment', 'facility', 'document'] %}<p><a href="{{ url_for('assistant_page', domain=domain, anchor=root.id) }}">Ask the local assistant</a></p>{% endif %}
-{% if root.type == "equipment" %}<p><a data-command href="{{ url_for('workflow_console', domain=domain, asset=root.id) }}">Run an operational workflow</a>
- · <a data-command href="{{ url_for('reports', domain=domain, asset=root.id) }}">Open equipment report</a></p>{% endif %}
-<section class="panel graph-panel" aria-labelledby="graph-title" data-graph>
-<div class="heading"><div><p class="eyebrow">Ontology</p><h2 id="graph-title">Knowledge graph</h2></div>
-<span class="technical">{{ graph.nodes | length }} objects · {{ graph.edges | length }} relationships</span></div>
-<div class="toolbar" id="graph-tools" hidden>
-<label>Find a related object <input id="graph-search" type="search"></label>
-<label>Relationship <select id="graph-relationship"><option value="">All types</option>
-{% for edge in graph.edges | sort(attribute='type') if edge.from == root.id or edge.to == root.id %}{% if loop.changed(edge.type) %}<option>{{ edge.type }}</option>{% endif %}{% endfor %}</select></label>
-<button type="button" class="secondary" id="graph-layout">Switch layout</button>
-<button type="button" class="secondary" id="graph-zoom-in">Zoom in</button>
-<button type="button" class="secondary" id="graph-zoom-out">Zoom out</button>
-<button type="button" class="secondary" id="graph-reset">Reset view</button>
-<button type="button" class="secondary" id="graph-fullscreen">Fullscreen</button>
-</div>
-<p role="status" id="graph-status"></p>
-<div id="graph-viewport" tabindex="0" role="region" aria-label="Relationship canvas. Scroll to pan.">
-<div id="graph-scene">
-<div class="graph-root"><span class="technical">{{ root.id }} · {{ root.compartment }}</span><br>{{ root.name }}</div>
-<ul class="graph-nodes">
-{% for edge in graph.edges if edge.from == root.id or edge.to == root.id %}
-{% set neighbor = by_id[edge.to if edge.from == root.id else edge.from][0] %}
-<li data-relationship="{{ edge.type }}"><span class="technical">{{ edge.type }} {% if edge.from == root.id %}→{% else %}←{% endif %}</span>
-<a href="{{ url_for('ontology_studio' if studio else 'object_detail', domain=domain, object_id=neighbor.id) }}"><span class="technical">{{ neighbor.id }} · {{ neighbor.type }}</span>{{ neighbor.name }}</a>
-<button type="button" class="secondary graph-inspect" hidden data-id="{{ neighbor.id }}" data-name="{{ neighbor.name }}"
-  data-type="{{ neighbor.type }}" data-classification="{{ neighbor.compartment }}" data-version="{{ neighbor.version }}"
-  aria-label="Inspect {{ neighbor.name }}" aria-pressed="false">Inspect</button></li>
-{% else %}<li>No visible direct relationships.</li>{% endfor %}
-</ul>
-</div></div>
-<section id="graph-inspector" class="panel" aria-label="Selected object" aria-live="polite" hidden></section>
-</section>
-<script src="{{ url_for('static', filename='graph.js') }}" defer></script>
-<div class="columns">
+<div class="columns product-grid">
 <section class="panel"><h2>Relationships</h2>
 <ul class="entries">{% for edge in graph.edges %}
 <li><a href="{{ url_for('object_detail', domain=domain, object_id=edge.from) }}">{{ by_id[edge.from][0].name }}</a>
 <span class="meta">{{ edge.type }}</span>
 <a href="{{ url_for('object_detail', domain=domain, object_id=edge.to) }}">{{ by_id[edge.to][0].name }}</a></li>
-{% else %}<li>No visible relationships.</li>{% endfor %}</ul></section>
+{% else %}<li class="empty-state">No visible relationships.</li>{% endfor %}</ul></section>
 <section class="panel"><h2>Current source revisions</h2>
 <ul class="entries">{% for source in graph.sources %}
 <li><a href="{{ url_for('source_detail', domain=domain, identifier=source.id, revision=source.revision) }}">{{ source.title }}</a>
 <span class="meta">{{ source.id }} · revision {{ source.revision }}</span></li>
-{% else %}<li>No visible sources.</li>{% endfor %}</ul></section>
+{% else %}<li class="empty-state">No visible sources.</li>{% endfor %}</ul></section>
 </div>
 {% endblock %}

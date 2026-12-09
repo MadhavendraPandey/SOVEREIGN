@@ -4,9 +4,9 @@
 
 SOVEREIGN connects equipment, service records and stock to an AI-assisted maintenance proposal. Operators can inspect the source behind a recommendation, request work and follow a separate review through to an audited work order. It runs on a single laptop with synthetic data and an existing local Ollama service.
 
-![SOVEREIGN operations overview with equipment and workspace navigation](docs/screenshots/phase9/operations-overview.png)
+![SOVEREIGN operations overview with equipment and workspace navigation](docs/screenshots/phase10a/after/operations.png)
 
-[Quick start](QUICKSTART.md) · [Showcase gallery](docs/portfolio/showcase-gallery.md) · [Architecture](docs/architecture/system-overview.md) · [Validation](docs/benchmarks/delivery-validation.md)
+[Quick start](QUICKSTART.md) · [Current interface and visual validation](docs/benchmarks/visual-validation.md) · [Architecture](docs/architecture/system-overview.md) · [Portfolio gallery](docs/portfolio/showcase-gallery.md)
 
 ## From service record to approved work
 
@@ -44,7 +44,7 @@ Sign in as `IND-requester` or `WK-requester` with the synthetic password set dur
 
 ## Verified results and limits
 
-- All **77 Python tests passed**. Windows installation passed from eight hash-locked wheels in a clean virtual environment. Both fictional domains and the integrated browser journey passed in Edge using local Qwen2.5 3B. [Delivery evidence](docs/benchmarks/delivery-validation.md)
+- All **78 Python tests passed**. Both fictional domains and the integrated browser journey passed in Edge using local Qwen2.5 3B. Windows installation from eight hash-locked wheels passed during Phase 9. [Visual and functional validation](docs/benchmarks/visual-validation.md) · [Delivery evidence](docs/benchmarks/delivery-validation.md)
 - All 42 fixed synthetic defensive assurance cases matched the recorded expectations at the Phase 5 checkpoint. [Case evidence](docs/security/phase-5.md)
 - **AC-06 remains open.** The frozen live evaluation recorded 14/20 correct grounded answers and 9/10 correct abstentions. **AC-14 remains open.** Host-uplink-off validation and the full laptop resource protocol remain pending. [Acceptance](ACCEPTANCE.md) · [Known limitations](docs/portfolio/known-limitations.md)
 

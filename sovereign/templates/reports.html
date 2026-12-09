@@ -1,5 +1,5 @@
 {% extends "report_document.html" if download else "base.html" %}
-{% block title %}Operations report · Sovereign{% endblock %}
+{% block title %}Operations report · SOVEREIGN{% endblock %}
 {% block content %}
 <p class="eyebrow">Intelligence reporting</p>
 <div class="heading"><div><h1>Operations report</h1>
@@ -27,7 +27,7 @@
 {% endif %}</li>
 {% else %}<li>No visible equipment.</li>{% endfor %}
 </ul></section>
-<section class="panel"><h2>Inventory shortages</h2>
+<section class="panel" id="report-stock"><h2>Inventory shortages</h2>
 {% if report.shortages %}
 <div class="scroll-table" tabindex="0" aria-label="Inventory shortages" role="region">
 <table><thead><tr><th scope="col">SKU</th><th scope="col">Equipment</th><th scope="col">On hand</th><th scope="col">Required</th><th scope="col">Shortfall</th></tr></thead>

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Security assurance · Sovereign{% endblock %}
+{% block title %}Security assurance · SOVEREIGN{% endblock %}
 {% block content %}
 <p class="eyebrow">Security &amp; governance</p><h1>Security assurance</h1>
 <p><a data-command href="{{ url_for('access_workspace', domain=domain) }}">Inspect effective workspace access</a></p>
-<div class="columns">
+<div class="columns assurance-grid">
 <section class="panel"><h2>{{ domain | capitalize }} security signals</h2>
 <ul class="entries">{% for item in report['items'] %}
 <li><time class="technical">{{ item.day }}</time>{{ item.category | replace('_', ' ') }} <strong>{{ item.total }}</strong></li>

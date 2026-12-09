@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Search · Sovereign{% endblock %}
+{% block title %}Search · SOVEREIGN{% endblock %}
 {% block content %}
 <p class="eyebrow">Workspace index</p><h1>Search</h1>
-<form class="toolbar" action="{{ url_for('global_search') }}" role="search">
+<form class="toolbar search-page" action="{{ url_for('global_search') }}" role="search" aria-label="Search results workspace">
   <label>Search across my organisations <input name="q" type="search" maxlength="80" value="{{ query }}" required></label>
   <button>Search all</button>
 </form>
@@ -17,8 +17,10 @@
     {% endfor %}
     </ul></section>
   {% else %}
-    <p>No visible objects match these filters.</p>
+    <p class="empty-state">No visible objects match these filters.</p>
   {% endfor %}
   </div>
+{% else %}
+  <p class="empty-state">Enter an identifier, record name or evidence keyword.</p>
 {% endif %}
 {% endblock %}

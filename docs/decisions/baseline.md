@@ -15,3 +15,7 @@ These decisions describe the planned baseline. The [hardware record](../benchmar
 ## Phase 9 delivery decisions
 
 The Windows demo launcher uses a project-owned control directory, a lifetime file lock and cooperative shutdown. It does not use an arbitrary PID or the listener port as authority to stop a process. Native Windows demo servers use exclusive socket binding after a disposable launch check found that the default Waitress address reuse could allow two servers on the same port. Validation and licensing boundaries are recorded in the [delivery evidence](../benchmarks/delivery-validation.md) and [licensing record](../../LICENSING.md).
+
+## Phase 10A interface refinement
+
+Keep the native Flask and Jinja shell. The operations overview projects existing scoped catalogue, stock, approval and workflow evidence. The graph draws only visible direct edges and keeps the full authorised relationship list. Sign-in recovery reissues the existing login challenge. Shared tokens and original SVG assets standardize the browser interface and the optional Windows shortcut. [Visual evidence](../benchmarks/visual-validation.md)

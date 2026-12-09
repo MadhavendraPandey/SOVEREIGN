@@ -1,6 +1,6 @@
 # Project state · 9 December 2026
 
-**Current milestone.** Phase 9 local portfolio delivery is complete. The Windows setup and launcher, demonstration walkthroughs, system diagrams, gallery, recordings and recruitment materials are ready for local review. External release requires the owner's approval, a project licensing decision and a rights review for model-backed media. AC-06 and AC-14 remain open. [Delivery evidence](docs/benchmarks/delivery-validation.md) · [Roadmap](ROADMAP.md)
+**Current milestone.** Phase 10A design refinement is complete. The local product has a dedicated sign-in, original brand, scoped operations dashboard, revised intelligence workspace, directional graph and consistent governance views. Phase 10B can begin on request. External release requires owner approval, a project licensing decision and a rights review for model-backed media. AC-06 and AC-14 remain open. [Visual validation](docs/benchmarks/visual-validation.md) · [Roadmap](ROADMAP.md)
 
 | Topic | Observed state |
 |---|---|
@@ -19,3 +19,5 @@
 **Phase 8 product integration is complete.** Scoped search and quick navigation, HTML reports, object and work-order lineage, agent and model inspection, workspace access and notifications are integrated in the native browser application. All 76 Python regression tests passed. The live product journey and the existing two-domain browser and keyboard journeys passed in Edge. AC-06 and AC-14 remain open. Extensive reliability and retrieval-quality optimization and independent engineering audits are deferred. [Product architecture](docs/architecture/product-integration.md) · [Browser evidence](docs/benchmarks/product-validation.md)
 
 **Phase 9 delivery.** A clean Windows venv installed all eight pinned wheels from an offline wheelhouse. Demo launch, readiness, loopback model probing, port exclusion, stop, reset and restart passed. All 77 Python tests passed, and the live Edge validation exercised both synthetic domains and the integrated product. Thirteen screenshots and two verified local WebM walkthroughs document the portfolio. [Windows quick start](QUICKSTART.md) · [Gallery](docs/portfolio/showcase-gallery.md) · [Portfolio limitations](docs/portfolio/known-limitations.md)
+
+**Phase 10A design.** Three screenshot-based review passes followed the 25-view baseline capture. The final 31 captures include mobile and dense graph states. All 78 Python tests and both live Edge journeys passed. The browser matrix checked five viewports, role-specific navigation and keyboard interactions. [Visual defects and fixes](docs/design/visual-audit.md) · [Brand guidelines](docs/design/brand-guidelines.md)

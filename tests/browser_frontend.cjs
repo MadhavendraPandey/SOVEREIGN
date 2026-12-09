@@ -55,6 +55,11 @@ async function keyboardJourney(browser, domain, prefix, equipment, question, dat
   const link = name => page.getByRole("link", {name, exact: true});
   const primary = page.getByRole("navigation", {name: "Primary"});
   const press = async (target, key = "Enter") => {
+    const navToggle = page.locator("#workspace-navigation:not([open]) > summary");
+    if (!(await target.isVisible()) && await navToggle.isVisible()) {
+      await tabTo(page, navToggle);
+      await page.keyboard.press("Enter");
+    }
     await tabTo(page, target);
     const destination = key === "Enter" ? await target.getAttribute("href") : null;
     await page.keyboard.press(key);

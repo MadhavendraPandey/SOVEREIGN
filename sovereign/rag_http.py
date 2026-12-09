@@ -118,6 +118,7 @@ def register(app, assistant, token, identity, mutation, signal):
             retrieval.anchor_filter(db, access, anchor)
             root = catalog.graph(db, access, anchor, 0)["nodes"][0]
             return render_template("assistant.html", domain=domain, anchor=anchor,
+                                   subject=root,
                                    equipment_anchor=root["type"] == "equipment",
                                    models=[model for model in assistant.registry.models.values()
                                            if model.role == "chat"],

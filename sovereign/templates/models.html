@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Local models · Sovereign{% endblock %}
+{% block title %}Local models · SOVEREIGN{% endblock %}
 {% block content %}
 <p class="eyebrow">Local inference</p>
 <div class="heading"><div><h1>Local models</h1>
 <p class="meta">Default chat model · {{ registry.default or 'Unconfigured' }}</p></div>
 <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Check local endpoint</button></form></div>
-{% if checked %}<p role="status">{{ 'Endpoint reachable. Configured models checked below.' if installed is not none else 'Local endpoint unavailable.' }}</p>{% endif %}
+{% if checked %}<p role="status" class="state-message {{ 'state-success' if installed is not none else 'state-error' }}">{{ 'Endpoint reachable. Configured models checked below.' if installed is not none else 'Local endpoint unavailable.' }}</p>{% endif %}
 <p><a href="{{ url_for('data_explorer', domain=domain, type='equipment') }}">Choose equipment for a model session</a></p>
 <div class="columns">
 {% for model in registry.models.values() %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Data explorer · Sovereign{% endblock %}
+{% block title %}Data explorer · SOVEREIGN{% endblock %}
 {% block content %}
-<p class="eyebrow">{{ domain | capitalize }} catalogue</p><h1>Data explorer</h1>
+<p class="eyebrow">{{ domain | capitalize }} catalogue</p><h1>{{ 'Document explorer' if kind == 'document' else 'Data explorer' }}</h1>
 <nav aria-label="Datasets" class="dataset-links">
   <a href="{{ url_for('data_explorer', domain=domain) }}"{% if not kind %} aria-current="page"{% endif %}>All objects</a>
   {% for group in listing.groups %}
@@ -25,7 +25,7 @@
   <table><thead><tr><th scope="col">Name</th><th scope="col">Identifier</th><th scope="col">Type</th><th scope="col">Classification</th><th scope="col">Current sources</th></tr></thead>
   <tbody>{% for item in listing['items'] %}
   <tr><td><a href="{{ url_for('ontology_studio', domain=domain, object_id=item.id) }}">{{ item.name }}</a></td>
-  <td class="technical">{{ item.id }}</td><td>{{ item.type | replace('_', ' ') }}</td><td>{{ item.compartment }}</td><td>
+  <td class="technical">{{ item.id }}</td><td>{{ item.type | replace('_', ' ') | capitalize }}</td><td><span class="classification {{ 'classification-restricted' if item.compartment == 'restricted' }}">{{ item.compartment | capitalize }}</span></td><td>
   {% for source in item.sources | default([]) %}<a href="{{ url_for('source_detail', domain=domain, identifier=source.id, revision=source.revision) }}">{{ source.id }} · r{{ source.revision }}</a>{% if not loop.last %}<br>{% endif %}
   {% else %}<span aria-label="No current sources">—</span>{% endfor %}
   </td></tr>{% endfor %}</tbody></table></div>

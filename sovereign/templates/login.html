@@ -1,25 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Sign in · Sovereign{% endblock %}
+{% from "_brand.html" import lockup, icon %}
+{% block title %}Sign in · SOVEREIGN{% endblock %}
 {% block content %}
-<div class="login-layout">
-<section class="login-identity" aria-label="Sovereign">
-  <svg class="login-art" viewBox="0 0 320 220" aria-hidden="true"><g fill="none" stroke="currentColor">
-    <path d="M3 198 81 24 245 8 313 170 159 217Z M3 198 245 8 159 217 81 24 313 170 3 198"/>
-    <path d="M81 24 164 111 313 170 M3 198 164 111 245 8 M159 217 164 111"/>
-    <circle cx="164" cy="111" r="14"/><circle cx="164" cy="111" r="38"/><circle cx="164" cy="111" r="66"/>
-  </g></svg>
-  <p class="eyebrow">Local operations workspace</p>
-  <p class="login-wordmark">SOVEREIGN</p>
-  <p>Operational intelligence. Governed by design.</p>
-</section>
-<section class="panel narrow">
-  <h1>Sign in</h1>
-  <form method="post" action="{{ url_for('login') }}" class="stack">
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <label>Account <input name="username" required maxlength="64" autocomplete="username"></label>
-    <label>Password <input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
-    <button>Sign in</button>
-  </form>
-</section>
+<div class="sign-in">
+  <section class="sign-in-brand" aria-label="SOVEREIGN">
+    {{ lockup('sign-in-lockup') }}
+    <div class="sign-in-art" aria-hidden="true"><img src="{{ url_for('static', filename='brand-field.svg') }}" alt="" width="700" height="540"><img src="{{ url_for('static', filename='sovereign-mark.svg') }}" alt="" width="150" height="150"></div>
+    <div class="sign-in-intro">
+      <p class="eyebrow">Operations intelligence</p>
+      <p class="sign-in-display">Evidence.<br>Decision.<br><em>Action.</em></p>
+      <p>Access equipment records, review evidence and coordinate approved maintenance work.</p>
+    </div>
+  </section>
+  <section class="sign-in-body" aria-labelledby="sign-in-title">
+    <div class="sign-in-form">
+      <p class="eyebrow"><span class="signal-dot"></span> Local workspace</p>
+      <h1 id="sign-in-title">Sign in</h1>
+      <p class="meta">Use the account provisioned for your workspace.</p>
+      {% if error %}<p id="login-error" class="state-message state-error" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" action="{{ url_for('login') }}" class="stack" id="sign-in-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Account <input name="username" required maxlength="64" autocomplete="username" {% if error %}aria-describedby="login-error"{% endif %}></label>
+        <div class="stack password-field">
+          <label>Password <input id="login-password" name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+          <button class="password-toggle" type="button" aria-controls="login-password" hidden>Show password</button>
+        </div>
+        <button type="submit">Sign in {{ icon('arrow') }}</button>
+      </form>
+      <details class="demo-help"><summary>Development demo account help</summary>
+        <p class="meta">If you initialized a synthetic demo, use its provisioned account name and the fixture password you set during setup. The demo operator can confirm your workspace and role.</p>
+      </details>
+    </div>
+    <div class="sign-in-footer"><span>SOVEREIGN</span><span>Local operations platform</span></div>
+  </section>
 </div>
+<script src="{{ url_for('static', filename='login.js') }}" defer></script>
 {% endblock %}

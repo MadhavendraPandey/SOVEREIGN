@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}System health · Sovereign{% endblock %}
+{% block title %}System health · SOVEREIGN{% endblock %}
 {% block content %}
 <p class="eyebrow">System</p><h1>System health</h1>
 <div class="columns">
-<section class="panel"><h2>Application readiness</h2><p>Application and database schema ready.</p>
-<p><a href="{{ url_for('ready') }}">Readiness probe</a></p><p><a href="{{ url_for('health') }}">Process liveness probe</a></p></section>
+<section class="panel"><h2>Application readiness</h2><p class="state-message state-success">Application and database schema ready.</p>
+<div class="product-links"><a class="action-link" href="{{ url_for('ready') }}">Readiness probe</a><a class="action-link" href="{{ url_for('health') }}">Process liveness probe</a></div></section>
 <section class="panel"><h2>Configured local models</h2>
 <ul class="entries">{% for item in models %}<li><span class="technical">{{ item.id }}</span>{{ item.role }} · {{ item.context }} context tokens</li>
 {% else %}<li>No local models configured.</li>{% endfor %}</ul>

@@ -12,7 +12,11 @@ filter.addEventListener("input", () => {
 
 async function showAudit(run, eventSequence) {
   const current = ++selection;
+  for (const candidate of workspace.querySelectorAll("[data-run]")) {
+    candidate.setAttribute("aria-pressed", String(candidate.dataset.run === run));
+  }
   events.replaceChildren();
+  status.className = "state-message state-information";
   status.textContent = "Loading execution events…";
   try {
     const path = "/api/v1/domains/" + encodeURIComponent(workspace.dataset.audit) +
@@ -26,17 +30,24 @@ async function showAudit(run, eventSequence) {
       const detail = document.createElement("details");
       const label = document.createElement("summary");
       label.textContent = record.action.replaceAll("_", " ") + " · " + record.actor;
+      const sequence = document.createElement("span");
+      sequence.className = "technical sequence";
+      sequence.textContent = "#" + record.sequence;
       const metadata = document.createElement("pre");
       metadata.textContent = JSON.stringify(record, null, 2);
       detail.append(label, metadata);
       if (String(record.sequence) === eventSequence) detail.open = true;
-      item.append(detail);
+      item.append(sequence, detail);
       events.append(item);
     }
     filter.dispatchEvent(new Event("input"));
+    status.className = "state-message " + (audit.valid ? "state-success" : "state-error");
     status.textContent = audit.valid ? "Audit chain verified." : "Audit chain verification failed.";
   } catch (error) {
-    if (current === selection) status.textContent = error.message;
+    if (current === selection) {
+      status.className = "state-message state-error";
+      status.textContent = error.message;
+    }
   }
 }
 

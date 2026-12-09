@@ -1,81 +1,102 @@
+{% from "_brand.html" import lockup, icon %}
+{% macro navlink(endpoint, label, symbol, scoped=true, kind='') -%}
+{% set current = request.endpoint == endpoint and (endpoint != 'data_explorer' or request.args.get('type', '') == kind) %}
+<a href="{{ url_for(endpoint, domain=domain, type=kind) if endpoint == 'data_explorer' and kind else url_for(endpoint, domain=domain) if scoped else url_for(endpoint) }}"{% if current %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
+{%- endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Sovereign{% endblock %}</title>
+  <title>{% block title %}SOVEREIGN{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='sovereign.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
 <body>
-  {% set palette = (permissions | default([])) or ((account | default('')) and not domain) %}
+  {% set palette = (permissions | default([])) or (shell_account and not domain) %}
+  {% set locations = {'global_search':'Search', 'data_explorer':'Data explorer', 'asset_list':'Equipment', 'object_detail':'Knowledge graph', 'ontology_studio':'Ontology Studio', 'source_detail':'Document revision', 'lineage':'Data lineage', 'assistant_page':'Intelligence', 'reports':'Operational reports', 'workflow_console':'Workflows', 'agents':'Agent catalogue', 'approval_centre':'Approvals', 'proposal_record':'Approval record', 'audit_centre':'Execution audit', 'security_centre':'Security assurance', 'model_workspace':'Local models', 'access_workspace':'Workspace access', 'notification_centre':'Notifications', 'system_centre':'System health', 'import_centre':'Import fixture'} %}
   <a class="skip" href="#main">Skip to content</a>
+  {% if shell_account %}
   <div class="shell">
     <aside class="rail">
-      <a class="brand" href="{{ url_for('home') }}">SOVEREIGN</a>
-      <details open><summary>Workspace navigation</summary>
+      <a class="brand" href="{{ url_for('home') }}" aria-label="SOVEREIGN overview">{{ lockup() }}</a>
+      <details open id="workspace-navigation">
+        <summary>{{ icon('navigation') }}<span>Workspace navigation</span></summary>
         <nav aria-label="Primary">
-          <span class="eyebrow">Operations</span>
-          <a href="{{ url_for('home') }}">Overview</a>
-          {% if palette %}<a href="{{ url_for('global_search') }}">Search all organisations</a>{% endif %}
+          <div class="nav-group"><span class="eyebrow">Operations</span>
+          {{ navlink('home', 'Overview', 'overview', false) }}
+          {% if palette %}{{ navlink('global_search', 'Search all organisations', 'search', false) }}{% endif %}
           {% if domain and 'workflow_run' in permissions | default([]) %}
-          <a href="{{ url_for('workflow_console', domain=domain) }}">Workflows</a>
-          <a href="{{ url_for('agents', domain=domain) }}">Agent catalogue</a>
-          <a href="{{ url_for('audit_centre', domain=domain) }}">Execution audit</a>
+          {{ navlink('workflow_console', 'Workflows', 'workflow') }}
+          {{ navlink('agents', 'Agent catalogue', 'agents') }}
           {% endif %}
           {% if domain and 'workflow_decide' in permissions | default([]) %}
-          <a href="{{ url_for('approval_centre', domain=domain) }}">Approvals</a>
-          {% endif %}
+          {{ navlink('approval_centre', 'Approvals', 'approval') }}
+          {% endif %}</div>
           {% if domain and 'browse' in permissions | default([]) %}
-          <span class="eyebrow">Data &amp; intelligence</span>
-          <a href="{{ url_for('data_explorer', domain=domain) }}">Data explorer</a>
-          <a href="{{ url_for('reports', domain=domain) }}">Operations report</a>
-          <a href="{{ url_for('model_workspace', domain=domain) }}">Local models</a>
-          <a href="{{ url_for('system_centre', domain=domain) }}">System health</a>
-          {% endif %}
-          {% if domain and 'security_report' in permissions | default([]) %}
-          <a href="{{ url_for('security_centre', domain=domain) }}">Security assurance</a>
-          {% endif %}
-          {% if domain and 'import' in permissions | default([]) %}
-          <a href="{{ url_for('import_centre', domain=domain) }}">Import fixture</a>
+          <div class="nav-group"><span class="eyebrow">Data &amp; intelligence</span>
+          {{ navlink('data_explorer', 'Data explorer', 'data') }}
+          {{ navlink('data_explorer', 'Documents', 'evidence', true, 'document') }}
+          {{ navlink('reports', 'Operations report', 'report') }}
+          {{ navlink('model_workspace', 'Local models', 'models') }}
+          </div>
           {% endif %}
           {% if domain and permissions | default([]) %}
-          <span class="eyebrow">Workspace</span>
-          <a href="{{ url_for('notification_centre', domain=domain) }}">Notifications</a>
-          <a href="{{ url_for('access_workspace', domain=domain) }}">Workspace access</a>
+          <div class="nav-group"><span class="eyebrow">Governance</span>
+          {% if 'workflow_run' in permissions %}{{ navlink('audit_centre', 'Execution audit', 'audit') }}{% endif %}
+          {% if 'security_report' in permissions %}{{ navlink('security_centre', 'Security assurance', 'audit') }}{% endif %}
+          {% if 'import' in permissions %}{{ navlink('import_centre', 'Import fixture', 'data') }}{% endif %}
+          {{ navlink('notification_centre', 'Notifications', 'notification') }}
+          {{ navlink('access_workspace', 'Workspace access', 'access') }}
+          {% if 'browse' in permissions %}{{ navlink('system_centre', 'System health', 'health') }}{% endif %}
+          </div>
           {% endif %}
         </nav>
       </details>
+      <div class="rail-foot"><span class="signal-dot"></span>Local workspace</div>
     </aside>
     <div class="workspace">
       <header class="top">
-        <nav aria-label="Breadcrumb"><a href="{{ url_for('home') }}">Workspaces</a>
-          {% if domain %}<span aria-hidden="true">/</span>
-            {% if 'browse' in permissions | default([]) %}<a href="{{ url_for('data_explorer', domain=domain) }}">{{ domain | capitalize }}</a>
-            {% else %}<span>{{ domain | capitalize }}</span>{% endif %}
+        <nav aria-label="Breadcrumb">
+          {% if shell_workspaces %}
+          <details class="workspace-switcher"><summary aria-label="Switch workspace">{{ icon('data') }}</summary>
+            <ul class="entries">
+            {% for workspace_name, endpoint in shell_workspaces %}
+              <li><a href="{{ url_for(endpoint, domain=workspace_name) }}">{{ workspace_name | capitalize }} workspace</a></li>
+            {% endfor %}
+            </ul>
+          </details>
+          {% endif %}
+          <a href="{{ url_for('home') }}">Workspaces</a>
+          {% if domain %}<span class="crumb-divider" aria-hidden="true">/</span>
+          {% if 'browse' in permissions | default([]) %}<a href="{{ url_for('data_explorer', domain=domain) }}">{{ domain | capitalize }}</a>
+          {% else %}<span>{{ domain | capitalize }}</span>{% endif %}
+          {% endif %}
+          {% if request.endpoint in locations %}<span class="crumb-divider" aria-hidden="true">/</span>
+          <span class="crumb-current" aria-current="page">{{ 'Documents' if request.endpoint == 'data_explorer' and request.args.get('type') == 'document' else locations[request.endpoint] }}</span>
           {% endif %}
         </nav>
-        {% if domain and 'browse' in permissions | default([]) %}
-        <form class="shell-search" action="{{ url_for('global_search', domain=domain) }}" role="search">
-          <input name="q" type="search" maxlength="80" aria-label="Search this workspace" placeholder="Find an object">
+        {% if (domain and 'browse' in permissions | default([])) or not domain %}
+        {% set search_label = 'Search this workspace' if domain else 'Search all organisations' %}
+        <form class="shell-search" action="{{ url_for('global_search', domain=domain) if domain else url_for('global_search') }}" role="search" aria-label="Header search">
+          <label>{{ icon('search') }}<input name="q" type="search" maxlength="80" aria-label="{{ search_label }}" placeholder="{{ search_label }}" required></label>
           <button type="submit" class="secondary">Search</button>
         </form>
         {% endif %}
-        {% if domain is not defined and account is defined %}
-        <form class="shell-search" action="{{ url_for('global_search') }}" role="search">
-          <input name="q" type="search" maxlength="80" aria-label="Search all organisations" placeholder="Search all organisations" required>
-          <button class="secondary">Search</button>
-        </form>
-        {% endif %}
         <div class="top-actions">
-          {% if palette %}<button type="button" class="secondary" id="quick-open" hidden
-            aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">Quick navigation</button>{% endif %}
+          {% if palette %}<button type="button" class="secondary key-button" id="quick-open" hidden
+            aria-label="Quick navigation" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><span>Jump to</span> <kbd>Ctrl K</kbd></button>{% endif %}
           <span class="boundary">Synthetic data</span>
+          <form class="identity-strip" method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf" value="{{ shell_csrf }}">
+            <span>{{ icon('access') }}<b>{{ shell_account }}</b></span>
+            <button type="submit" class="icon-button" aria-label="Sign out" title="Sign out">{{ icon('signout') }}</button>
+          </form>
         </div>
       </header>
-      <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
-    </div>
-  </div>
+  {% endif %}
+      <main id="main" tabindex="-1"{% if not shell_account %} class="standalone"{% endif %}>{% block content %}{% endblock %}</main>
+  {% if shell_account %}</div></div>{% endif %}
   {% if palette %}
   <dialog id="quick-navigation" class="panel" aria-labelledby="quick-title">
     <div class="heading"><h2 id="quick-title">Quick navigation</h2>
@@ -85,7 +106,7 @@
     <ul id="quick-results" class="entries"></ul>
     <p id="quick-status" role="status"></p>
   </dialog>
-  <script type="module" src="{{ url_for('static', filename='shell.js') }}"></script>
   {% endif %}
+  {% if shell_account %}<script type="module" src="{{ url_for('static', filename='shell.js') }}"></script>{% endif %}
 </body>
 </html>

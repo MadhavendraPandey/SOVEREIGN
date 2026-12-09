@@ -9,6 +9,7 @@
 | Phase 5 · Cybersecurity, governance and AI security assurance | Review application boundaries, strengthen authorization, input admission and audit, verify artifacts, and run fixed policy evaluations. | [AC-12 cases, security findings and control evidence](docs/security/phase-5.md). |
 | Phase 8 · Product integration · complete | Connect search, evidence, reporting, lineage, review, audit, agents, models, access and notifications in the native frontend. | [Phase 8 product validation](docs/benchmarks/product-validation.md). |
 | Phase 9 · Local portfolio delivery · complete | Verify Windows installation and launch, rehearse both domains, and prepare reproducible demonstrations, media, diagrams, notices and recruitment materials. | [Delivery evidence](docs/benchmarks/delivery-validation.md). |
+| Phase 10A · Design refinement · complete | Refine the native interface, brand, operations overview, intelligence, graph and governance workspaces. | [Visual comparison and regressions](docs/benchmarks/visual-validation.md). |
 | Deferred qualification | Retrieval quality, full disconnected resource protocol, extensive reliability engineering and independent evaluation. | [Open acceptance gates](ACCEPTANCE.md). |
 
 ## Phase 1 execution order

@@ -1,35 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Local assistant · Sovereign{% endblock %}
+{% from "_brand.html" import icon %}
+{% block title %}Intelligence workspace · SOVEREIGN{% endblock %}
 {% block content %}
-<p class="meta">Ontology object {{ anchor }}</p>
-<h1>Intelligence workspace</h1>
+<div class="page-lead">
+  <div><p class="eyebrow">Evidence-grounded analysis</p><h1>Intelligence workspace</h1>
+    <p class="meta">{{ subject.name }} <span class="technical">/ {{ anchor }}</span></p></div>
+  <a class="action-link" href="{{ url_for('model_workspace', domain=domain) }}">{{ icon('models') }} Local models</a>
+</div>
 {% if models %}
 <div class="analysis-grid">
-<section class="panel"><h2>Session activity</h2>
-  <label>My sessions <select id="assistant-sessions"><option value="">New session</option></select></label>
-  <button type="button" class="secondary" id="assistant-close" disabled>Close session</button>
-  <ol id="assistant-history" class="entries"><li>Ask a question to begin a session.</li></ol>
-</section>
-<section class="panel"><h2>Local analysis</h2>
-  <form id="assistant" class="stack" data-domain="{{ domain }}" data-anchor="{{ anchor }}">
-    <label>Chat model <select name="model">
-      {% for model in models %}<option value="{{ model.id }}"{% if model.id == default %} selected{% endif %}>{{ model.id }}</option>{% endfor %}
-    </select></label>
-    <label>Question <textarea name="question" required maxlength="512" rows="3"></textarea></label>
-    <button>Ask about this object</button>
-  </form>
-  <p id="assistant-status" role="status"></p>
-</section>
-<section class="panel"><h2>Supporting evidence</h2>
-<p><a href="{{ url_for('object_detail', domain=domain, object_id=anchor) }}">Inspect {{ anchor }}</a></p>
-{% if 'workflow_run' in permissions | default([]) %}
-<p><a href="{{ url_for('workflow_console', domain=domain, asset=anchor) if equipment_anchor else url_for('workflow_console', domain=domain) }}">Open governed workflows</a></p>
-{% endif %}
-<ul id="assistant-citations" class="entries"></ul></section>
+  <section class="panel session-panel"><h2>Sessions</h2>
+    <label>My sessions <select id="assistant-sessions"><option value="">New session</option></select></label>
+    <button type="button" class="secondary" id="assistant-close" disabled>Close session</button>
+    <h3>Run history</h3>
+    <ol id="assistant-history" class="entries run-history"><li>Ask a question to begin a session.</li></ol>
+  </section>
+  <section class="panel analysis-main"><h2>Local analysis</h2>
+    <form id="assistant" class="stack" data-domain="{{ domain }}" data-anchor="{{ anchor }}">
+      <label>Question <textarea name="question" required maxlength="512" rows="4" placeholder="Ask about an inspection, a service requirement or a cited fact"></textarea></label>
+      <div class="composer-actions">
+        <label>Chat model <select name="model">
+          {% for model in models %}<option value="{{ model.id }}"{% if model.id == default %} selected{% endif %}>{{ model.id }}</option>{% endfor %}
+        </select></label>
+        <button type="submit">Ask about this object {{ icon('arrow') }}</button>
+      </div>
+    </form>
+    <section class="analysis-results" aria-labelledby="analysis-result-title">
+      <div class="section-heading"><h3 id="analysis-result-title">Evidence returned</h3><span class="technical">Current authorised revisions</span></div>
+      <p id="assistant-status" class="analysis-status" role="status"></p>
+      <p id="assistant-empty" class="empty-state">A supported answer shows the verified quotation and links to its exact source revision.</p>
+      <ul id="assistant-citations" class="entries citations"></ul>
+    </section>
+  </section>
+  <section class="panel context-panel"><h2>Record context</h2>
+    <p class="context-title">{{ subject.name }}</p>
+    <dl><dt>Object</dt><dd class="technical">{{ anchor }}</dd><dt>Type</dt><dd>{{ subject.type | replace('_',' ') | capitalize }}</dd>
+      <dt>Classification</dt><dd>{{ subject.compartment | capitalize }}</dd><dt>Version</dt><dd class="technical">{{ subject.version }}</dd></dl>
+    <div class="context-links">
+      <a href="{{ url_for('object_detail', domain=domain, object_id=anchor) }}">Inspect {{ anchor }} {{ icon('arrow') }}</a>
+      <a href="{{ url_for('lineage', domain=domain, object_id=anchor) }}">Object lineage {{ icon('arrow') }}</a>
+      {% if 'workflow_run' in permissions | default([]) %}
+      <a href="{{ url_for('workflow_console', domain=domain, asset=anchor) if equipment_anchor else url_for('workflow_console', domain=domain) }}">Open governed workflows {{ icon('arrow') }}</a>
+      {% endif %}
+    </div>
+  </section>
 </div>
 <script src="{{ url_for('static', filename='assistant.js') }}" defer></script>
 {% else %}
-<p>No local chat model is configured.</p>
-<p><a href="{{ url_for('object_detail', domain=domain, object_id=anchor) }}">Back to object</a></p>
+<section class="panel"><h2>Local model unavailable</h2><p class="empty-state">No local chat model is configured.</p>
+<a href="{{ url_for('object_detail', domain=domain, object_id=anchor) }}">Back to object</a></section>
 {% endif %}
 {% endblock %}

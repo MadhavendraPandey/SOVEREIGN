@@ -15,18 +15,32 @@ def asset_info(db, access, asset):
     return dict(row)
 
 
-def stock_rows(db, access, asset):
-    allowed = catalog.visible_ids(access)
-    return db.execute(
-        """WITH visible AS (""" + catalog.VISIBLE_OBJECTS + """)
-           SELECT i.facility,i.sku,i.label,i.compartment,i.on_hand,i.required,i.version
-           FROM inventory i JOIN visible f ON f.id=i.facility JOIN visible a ON a.id=i.asset
+VISIBLE_STOCK = """WITH visible AS (""" + catalog.VISIBLE_OBJECTS + """)
+           SELECT {projection} FROM inventory i JOIN visible f ON f.id=i.facility JOIN visible a ON a.id=i.asset
            JOIN edges e ON e.domain=i.domain AND e.parent=i.facility AND e.child=i.asset AND e.type='contains'
-           WHERE i.domain=? AND i.asset=?
+           WHERE i.domain=?
              AND i.compartment IN (SELECT value FROM json_each(?))
              AND e.compartment IN (SELECT value FROM json_each(?))
-           ORDER BY i.facility,i.sku""",
-        (*catalog.object_params(access), access.domain, asset, allowed, allowed),
+"""
+
+
+def stock_params(access):
+    allowed = catalog.visible_ids(access)
+    return (*catalog.object_params(access), access.domain, allowed, allowed)
+
+
+def stock_rows(db, access, asset):
+    return db.execute(
+        VISIBLE_STOCK.format(projection="i.facility,i.sku,i.label,i.compartment,i.on_hand,i.required,i.version")
+        + " AND i.asset=? ORDER BY i.facility,i.sku", (*stock_params(access), asset),
+    ).fetchall()
+
+
+def priority_stock(db, access, limit):
+    return db.execute(
+        VISIBLE_STOCK.format(projection="i.asset,i.sku,a.name,i.on_hand,i.required,count(*) OVER () AS total")
+        + " AND i.required>i.on_hand ORDER BY i.required-i.on_hand DESC,i.asset,i.sku LIMIT ?",
+        (*stock_params(access), limit),
     ).fetchall()
 
 

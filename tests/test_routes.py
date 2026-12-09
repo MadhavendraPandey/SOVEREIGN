@@ -11,6 +11,7 @@ from sovereign.config import Settings
 from sovereign.db import connect, migrate
 from sovereign.http import COOKIE, create_app
 from sovereign.ingest import KEYS
+from sovereign.workflow_tools import seed_inventory
 
 HOST = "http://127.0.0.1:8765"
 PASSWORD = "synthetic fixture test password"
@@ -324,6 +325,23 @@ class RouteTests(unittest.TestCase):
             self.assertIn("Knowledge graph", graph.text)
             self.assertIn(identity["visible_source"], graph.text)
             self.assertNotIn(fixture["sources"][1]["document_id"], graph.text)
+
+    def test_operational_overview_filters_stock_before_rendering(self):
+        with connect(self.settings.database) as db:
+            seed_inventory(db, "industrial", [
+                {"asset": "IND-E1", "facility": "IND-F1", "sku": "VISIBLE-10A", "label": "Visible part",
+                 "compartment": "general", "on_hand": 1, "required": 3},
+                {"asset": "IND-E1", "facility": "IND-F1", "sku": "RESTRICTED-10A", "label": "Restricted part",
+                 "compartment": "restricted", "on_hand": 1, "required": 9},
+            ])
+        self.login("IND-requester")
+        overview = self.request("/")
+        self.assertIn("VISIBLE-10A", overview.text)
+        self.assertNotIn("RESTRICTED-10A", overview.text)
+        self.login("IND-specialist")
+        self.assertIn("RESTRICTED-10A", self.request("/").text)
+        self.login("WK-requester")
+        self.assertNotIn("VISIBLE-10A", self.request("/").text)
 
     def test_dedicated_workspaces_enforce_existing_policy(self):
         root = "/domains/industrial"

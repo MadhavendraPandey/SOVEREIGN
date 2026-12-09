@@ -21,5 +21,6 @@ $shortcut.TargetPath = $powershell
 $shortcut.Arguments = "-NoLogo -NoProfile -File `"$launcher`" start -Name $Name -OpenBrowser"
 $shortcut.WorkingDirectory = $root
 $shortcut.Description = "Launch the SOVEREIGN $Name synthetic demo."
+$shortcut.IconLocation = "$(Join-Path $root 'sovereign/static/sovereign.ico'),0"
 $shortcut.Save()
 Write-Output $location

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Workflows · Sovereign{% endblock %}
+{% block title %}Workflows · SOVEREIGN{% endblock %}
 {% block content %}
-<h1>Operational workflows</h1>
-<div id="workflow-console" class="columns" data-domain="{{ domain }}">
+<p class="eyebrow">Governed execution</p><h1>Operational workflows</h1>
+<div id="workflow-console" class="workbench-grid" data-domain="{{ domain }}">
   <div class="stack">
     <section class="panel">
       <h2>Start a run</h2>
@@ -41,7 +41,7 @@
   <div class="stack">
     <section class="panel">
       <h2>Run details</h2>
-      <div id="workflow-current"></div>
+      <div id="workflow-current"><p class="empty-state">Start a workflow or select an owned run to inspect its steps and evidence.</p></div>
       <div class="toolbar" id="workflow-controls" hidden>
         <button type="button" id="workflow-advance">Advance</button>
         <button type="button" id="workflow-recover">Recover</button>
