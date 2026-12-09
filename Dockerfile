@@ -5,6 +5,7 @@ COPY docs/architecture/linux-cp313.lock /app/dependencies.lock
 RUN python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --only-binary=:all: -r dependencies.lock && python -m pip check
 COPY sovereign /app/sovereign
 COPY docs/research/fixtures /app/docs/research/fixtures
+COPY docs/security/phase-5-results.json /app/docs/security/phase-5-results.json
 RUN install -d -m 0700 -o 10001 -g 10001 /data
 USER 10001:10001
 EXPOSE 8765

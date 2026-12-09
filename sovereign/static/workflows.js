@@ -40,6 +40,35 @@ function button(label, handler) {
   return node;
 }
 
+function proposalDetails(item) {
+  const details = document.createElement("details");
+  details.append(element("summary", item.asset + " · " + item.category.replaceAll("_", " ") + " · " + item.state));
+  const origin = item.draft_origin === "local_ai" ? "Local model draft" : "Template draft";
+  details.append(element("p", origin + " · requested by " + item.requester + " · asset version " + item.target_version));
+  if (item.decision) {
+    details.append(element("p", "Reviewed by " + item.decision.reviewer + " · " + item.decision.choice +
+      " · " + new Date(item.decision.made_at * 1000).toLocaleString()));
+  }
+  if (item.work_order) {
+    const link = element("a", item.work_order);
+    link.href = "/domains/" + domain + "/objects/" + encodeURIComponent(item.work_order);
+    details.append(link);
+  }
+  const evidence = element("ul", "");
+  for (const dependency of item.dependencies.filter(row => row[0] === "source")) {
+    const [, id, rev] = dependency;
+    const entry = element("li", "");
+    const link = element("a", id + " · revision " + rev);
+    link.href = "/domains/" + domain + "/sources/" + encodeURIComponent(id) + "/" + encodeURIComponent(rev);
+    entry.append(link);
+    evidence.append(entry);
+  }
+  const payload = document.createElement("details");
+  payload.append(element("summary", "Exact proposal and provenance"), element("pre", JSON.stringify(item, null, 2)));
+  details.append(evidence, payload);
+  return details;
+}
+
 async function act(handler) {
   try {
     statusLine.textContent = "";
@@ -71,14 +100,17 @@ async function showRun(runId) {
 
 async function refresh() {
   const history = el("workflow-history");
-  const runs = (await request("/runs")).items;
-  history.replaceChildren();
-  for (const item of runs) {
-    const li = document.createElement("li");
-    li.append(button(item.asset + " · " + item.definition + " · " + item.state, () => showRun(item.id)));
-    history.append(li);
+  if (history) {
+    const runs = (await request("/runs")).items;
+    history.replaceChildren();
+    for (const item of runs) {
+      const li = document.createElement("li");
+      li.append(button(item.asset + " · " + item.definition + " · " + item.state, () => showRun(item.id)));
+      history.append(li);
+    }
   }
   const queue = el("workflow-queue");
+  if (!queue) return;
   let items;
   try {
     items = (await request("/proposals")).items;
@@ -91,56 +123,72 @@ async function refresh() {
   if (!items.length) queue.append(element("li", "No pending proposals in your scope."));
   for (const item of items) {
     const li = document.createElement("li");
-    const summary = document.createElement("details");
-    summary.append(element("summary", item.asset + " · " + item.category.replaceAll("_", " ")));
-    summary.append(element("pre", JSON.stringify(item, null, 2)));
+    const summary = proposalDetails(item);
     const decide = (choice) => async () => {
       const receipt = await post("/proposals/" + encodeURIComponent(item.proposal_id) + "/decision",
         {digest: item.digest, choice});
       await refresh();
       statusLine.textContent = receipt.work_order ? "Work order " + receipt.work_order + " created." : "Proposal " + receipt.state + ".";
     };
-    summary.append(button("Approve exact proposal", decide("approve")), button("Reject", decide("reject")));
+    const actions = element("div", "");
+    actions.className = "approval-actions";
+    const reject = button("Reject", decide("reject"));
+    reject.className = "secondary";
+    actions.append(button("Approve exact proposal", decide("approve")), reject);
+    summary.append(actions);
     li.append(summary);
     queue.append(li);
   }
+  const decisions = el("decision-history");
+  if (decisions) {
+    const rows = (await request("/decisions")).items;
+    decisions.replaceChildren();
+    for (const item of rows) {
+      const row = element("li", "");
+      row.append(proposalDetails(item));
+      decisions.append(row);
+    }
+    if (!rows.length) decisions.append(element("li", "No previous decisions are visible."));
+  }
 }
 
-form.elements.definition.addEventListener("change", () => {
-  el("draft-row").hidden = form.elements.definition.value !== "maintenance-request";
-});
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const startButton = form.querySelector("button");
-  startButton.disabled = true;
-  act(async () => {
-    try {
-      const definition = form.elements.definition.value;
-      const input = {asset: form.elements.asset.value.trim()};
-      if (definition === "maintenance-request") input.draft = form.elements.draft.value;
-      const run = await post("/runs", {definition, input});
-      selected = run.id;
-      await showRun(run.id);
-      for (let index = 0; index < 8; index += 1) {
-        const outcome = await post("/runs/" + run.id + "/advance");
-        if (outcome.state !== "ready" || selected !== run.id) break;
-      }
-      await showRun(run.id);
-      await refresh();
-    } finally {
-      startButton.disabled = false;
-    }
+if (form) {
+  form.elements.definition.addEventListener("change", () => {
+    el("draft-row").hidden = form.elements.definition.value !== "maintenance-request";
   });
-});
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const startButton = form.querySelector("button");
+    startButton.disabled = true;
+    act(async () => {
+      try {
+        const definition = form.elements.definition.value;
+        const input = {asset: form.elements.asset.value.trim()};
+        if (definition === "maintenance-request") input.draft = form.elements.draft.value;
+        const run = await post("/runs", {definition, input});
+        selected = run.id;
+        await showRun(run.id);
+        for (let index = 0; index < 8; index += 1) {
+          const outcome = await post("/runs/" + run.id + "/advance");
+          if (outcome.state !== "ready" || selected !== run.id) break;
+        }
+        await showRun(run.id);
+        await refresh();
+      } finally {
+        startButton.disabled = false;
+      }
+    });
+  });
 
-for (const action of ["advance", "recover", "cancel"]) {
-  el("workflow-" + action).addEventListener("click", () => act(async () => {
-    if (!selected) return;
-    const run = selected;
-    await post("/runs/" + encodeURIComponent(run) + "/" + action);
-    await showRun(run);
-    await refresh();
-  }));
+  for (const action of ["advance", "recover", "cancel"]) {
+    el("workflow-" + action).addEventListener("click", () => act(async () => {
+      if (!selected) return;
+      const run = selected;
+      await post("/runs/" + encodeURIComponent(run) + "/" + action);
+      await showRun(run);
+      await refresh();
+    }));
+  }
 }
 
 act(refresh);

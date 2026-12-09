@@ -4,16 +4,72 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Sovereign{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='sovereign.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
-    <nav aria-label="Primary"><a class="brand" href="{{ url_for('home') }}">Sovereign</a>
-    {% if domain %}<a href="{{ url_for('asset_list', domain=domain) }}">{{ domain | capitalize }} assets</a>{% endif %}
-    </nav>
-    <span class="boundary">Synthetic data</span>
-  </header>
-  <main id="main">{% block content %}{% endblock %}</main>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="{{ url_for('home') }}">SOVEREIGN</a>
+      <details open><summary>Workspace navigation</summary>
+        <nav aria-label="Primary">
+          <span class="eyebrow">Operations</span>
+          <a href="{{ url_for('home') }}">Overview</a>
+          {% if domain and 'workflow_run' in permissions | default([]) %}
+          <a href="{{ url_for('workflow_console', domain=domain) }}">Workflows</a>
+          <a href="{{ url_for('audit_centre', domain=domain) }}">Execution audit</a>
+          {% endif %}
+          {% if domain and 'workflow_decide' in permissions | default([]) %}
+          <a href="{{ url_for('approval_centre', domain=domain) }}">Approvals</a>
+          {% endif %}
+          {% if domain and 'browse' in permissions | default([]) %}
+          <span class="eyebrow">Data &amp; intelligence</span>
+          <a href="{{ url_for('data_explorer', domain=domain) }}">Data explorer</a>
+          <a href="{{ url_for('system_centre', domain=domain) }}">System health</a>
+          {% endif %}
+          {% if domain and 'security_report' in permissions | default([]) %}
+          <a href="{{ url_for('security_centre', domain=domain) }}">Security assurance</a>
+          {% endif %}
+          {% if domain and 'import' in permissions | default([]) %}
+          <a href="{{ url_for('import_centre', domain=domain) }}">Import fixture</a>
+          {% endif %}
+        </nav>
+      </details>
+    </aside>
+    <div class="workspace">
+      <header class="top">
+        <nav aria-label="Breadcrumb"><a href="{{ url_for('home') }}">Workspaces</a>
+          {% if domain %}<span aria-hidden="true">/</span>
+            {% if 'browse' in permissions | default([]) %}<a href="{{ url_for('data_explorer', domain=domain) }}">{{ domain | capitalize }}</a>
+            {% else %}<span>{{ domain | capitalize }}</span>{% endif %}
+          {% endif %}
+        </nav>
+        {% if domain and 'browse' in permissions | default([]) %}
+        <form class="shell-search" action="{{ url_for('data_explorer', domain=domain) }}" role="search">
+          <input name="q" type="search" maxlength="80" aria-label="Search this workspace" placeholder="Find an object">
+          <button type="submit" class="secondary">Search</button>
+        </form>
+        {% endif %}
+        <div class="top-actions">
+          {% if permissions | default([]) %}<button type="button" class="secondary" id="quick-open" hidden
+            aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">Quick navigation</button>{% endif %}
+          <span class="boundary">Synthetic data</span>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+    </div>
+  </div>
+  {% if permissions | default([]) %}
+  <dialog id="quick-navigation" class="panel" aria-labelledby="quick-title">
+    <div class="heading"><h2 id="quick-title">Quick navigation</h2>
+      <form method="dialog"><button class="secondary">Close</button></form>
+    </div>
+    <label>Filter destinations <input type="search" id="quick-filter" autofocus></label>
+    <ul id="quick-results" class="entries"></ul>
+    <p id="quick-status" role="status"></p>
+  </dialog>
+  <script type="module" src="{{ url_for('static', filename='shell.js') }}"></script>
+  {% endif %}
 </body>
 </html>

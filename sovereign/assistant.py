@@ -251,6 +251,17 @@ class Assistant:
                 items.append(item)
         return {"id": sid, "model": session["model_id"], "anchor": session["anchor"], "runs": items}
 
+    def sessions(self, credential, domain, anchor):
+        with self.authorized(credential, domain) as (db, access):
+            retrieval.anchor_filter(db, access, anchor)
+            rows = db.execute(
+                """SELECT id, model_id AS model, expires FROM ai_sessions
+                   WHERE domain=? AND owner=? AND anchor=? AND expires>?
+                   ORDER BY expires DESC, rowid DESC LIMIT 32""",
+                (domain, access.account, anchor, int(time.time())),
+            )
+            return [dict(row) for row in rows]
+
     def update_run(self, rid, *, state="running", outcome=None, keys=(), result=None, **usage):
         with connect(self.database) as db:
             db.execute(

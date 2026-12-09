@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Approvals · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">Governance</p><h1>Approval centre</h1>
+<div id="workflow-console" data-domain="{{ domain }}">
+  <p id="workflow-status" role="status"></p>
+  <div class="columns approval-columns">
+  <section class="panel" id="workflow-review"><h2>Pending human authorization</h2>
+    <ul class="entries" id="workflow-queue"><li>Loading proposals…</li></ul>
+  </section>
+  <section class="panel"><h2>My decisions</h2><ul id="decision-history" class="entries"><li>Loading decisions…</li></ul></section>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='workflows.js') }}" defer></script>
+{% endblock %}

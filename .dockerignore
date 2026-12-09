@@ -8,4 +8,6 @@
 !docs/research/
 !docs/research/fixtures/
 !docs/research/fixtures/*.json
+!docs/security/
+!docs/security/phase-5-results.json
 !Dockerfile

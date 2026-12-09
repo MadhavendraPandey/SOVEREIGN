@@ -1,16 +1,26 @@
 {% extends "base.html" %}
 {% block title %}Workspaces · Sovereign{% endblock %}
 {% block content %}
-<div class="heading"><div><p class="meta">Signed in as {{ account }}</p><h1>Workspaces</h1></div>
+<div class="heading overview"><div><p class="eyebrow">Operations</p><h1>Operational overview</h1><p class="meta">Signed in as {{ account }}</p></div>
 <form method="post" action="{{ url_for('logout') }}">
 <input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Sign out</button>
 </form></div>
 <ul class="cards">
-{% for name in domains %}
-<li class="panel"><a class="card-title" href="{{ url_for('asset_list', domain=name) }}">{{ name | capitalize }}</a>
-<p>{{ 'Industrial maintenance records' if name == 'industrial' else 'Administrative equipment maintenance' }}</p></li>
+{% for name, summary in summaries %}
+<li class="panel"><div class="heading"><div><h2>{{ name | capitalize }}</h2><span class="eyebrow">{{ roles[name] }}</span></div>
+<a href="{{ url_for('data_explorer', domain=name) }}">Open explorer</a></div>
+<p class="meta">{{ summary.total }} visible equipment {{ 'record' if summary.total == 1 else 'records' }}</p>
+<ul class="entries">{% for asset in summary['items'] %}
+<li><span class="technical">{{ asset.id }}</span><a href="{{ url_for('object_detail', domain=name, object_id=asset.id) }}">{{ asset.name }}</a></li>
+{% else %}<li>No equipment records are visible.</li>{% endfor %}</ul></li>
 {% else %}
 <li class="panel">No asset workspaces are available for this account.</li>
 {% endfor %}
 </ul>
+{% if audit_domains %}<section class="panel"><h2>Security assurance</h2><ul class="entries">
+{% for name in audit_domains %}<li><a href="{{ url_for('security_centre', domain=name) }}">{{ name | capitalize }} security assurance</a></li>{% endfor %}
+</ul></section>{% endif %}
+{% if import_domains %}<section class="panel"><h2>Fixture imports</h2><ul class="entries">
+{% for name in import_domains %}<li><a href="{{ url_for('import_centre', domain=name) }}">{{ name | capitalize }} fixture imports</a></li>{% endfor %}
+</ul></section>{% endif %}
 {% endblock %}

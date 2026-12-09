@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Import fixture · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">{{ domain | capitalize }} data</p><h1>Import synthetic fixture</h1>
+<section class="panel narrow">
+<form id="import-form" class="stack" data-api="{{ url_for('import_batch', domain=domain) }}">
+  <label>Fixture JSON <input type="file" required accept=".json,application/json"></label>
+  <button>Validate and import</button>
+</form>
+<p role="status" id="import-status"></p>
+</section>
+<script src="{{ url_for('static', filename='import.js') }}" defer></script>
+{% endblock %}

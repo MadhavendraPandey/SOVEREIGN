@@ -1,6 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Sign in · Sovereign{% endblock %}
 {% block content %}
+<div class="login-layout">
+<section class="login-identity" aria-label="Sovereign">
+  <svg class="login-art" viewBox="0 0 320 220" aria-hidden="true"><g fill="none" stroke="currentColor">
+    <path d="M3 198 81 24 245 8 313 170 159 217Z M3 198 245 8 159 217 81 24 313 170 3 198"/>
+    <path d="M81 24 164 111 313 170 M3 198 164 111 245 8 M159 217 164 111"/>
+    <circle cx="164" cy="111" r="14"/><circle cx="164" cy="111" r="38"/><circle cx="164" cy="111" r="66"/>
+  </g></svg>
+  <p class="eyebrow">Local operations workspace</p>
+  <p class="login-wordmark">SOVEREIGN</p>
+  <p>Operational intelligence. Governed by design.</p>
+</section>
 <section class="panel narrow">
   <h1>Sign in</h1>
   <form method="post" action="{{ url_for('login') }}" class="stack">
@@ -10,4 +21,5 @@
     <button>Sign in</button>
   </form>
 </section>
+</div>
 {% endblock %}

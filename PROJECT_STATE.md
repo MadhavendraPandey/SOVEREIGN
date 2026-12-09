@@ -1,6 +1,6 @@
 # Project state · 9 December 2026
 
-**Current milestone.** Phase 5 cybersecurity, governance and AI security assurance is implemented. The local application passed the fixed policy evaluation and regression suite. [Phase 5 evidence](docs/security/phase-5.md) · [Roadmap](ROADMAP.md)
+**Current milestone.** Phase 6B frontend implementation has passed local regression and browser fixture validation. Phase 5 cybersecurity, governance and AI security assurance is implemented. The local application passed the fixed policy evaluation and regression suite. [Phase 5 evidence](docs/security/phase-5.md) · [Roadmap](ROADMAP.md)
 
 | Topic | Observed state |
 |---|---|
@@ -11,3 +11,5 @@
 | Acceptance | AC-12 passed for the fixed synthetic cases. The configured inference API was unavailable for fresh live generation. Phase 3 AC-06 remains open at 14/20 correct answers and 9/10 correct abstentions. Hosted CI, final interface validation and disconnected capacity gates remain pending. [Acceptance](ACCEPTANCE.md) |
 
 [Workflow and MCP design](docs/architecture/workflows.md) · [Threat model](THREAT_MODEL.md) · [Operator recovery](docs/security/operations.md)
+
+**Phase 6 remains open.** The Flask workspaces and bundled typefaces passed 70 automated application tests and the Edge fixture journeys in both domains. Ten captures are available. Both AC-13 keyboard walkthroughs passed with the synthetic adapter. Live-model browser validation remains pending because the configured loopback listener refused the connection. Phase 7 has not begun. [Frontend architecture](docs/architecture/frontend.md) · [Browser evidence](docs/benchmarks/frontend-validation.md)

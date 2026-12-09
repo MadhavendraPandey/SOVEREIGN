@@ -145,6 +145,15 @@ class RagTests(unittest.TestCase):
         outsider = Client(self.app, "WK-requester")
         self.assertEqual(outsider.request(BASE + "/index", {}).status_code, 404)
 
+    def test_session_listing_rechecks_owner_and_anchor(self):
+        session_id = self.session(anchor="IND-D1")
+        listing = BASE + "/sessions?anchor=IND-D1"
+        self.assertEqual(self.requester.request(listing).json["items"][0]["id"], session_id)
+        self.assertEqual(Client(self.app, "IND-specialist").request(listing).json["items"], [])
+        with connect(self.path) as db:
+            set_readers(db, "industrial", "IND-D1", [])
+        self.assertEqual(self.requester.request(listing).status_code, 404)
+
     def test_revocation_before_and_during_dispatch(self):
         sid = self.session()
         def restrict():

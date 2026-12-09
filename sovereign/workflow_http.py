@@ -66,6 +66,10 @@ def register(app, workflows, token, credential, signal):
     def workflow_proposals(domain):
         return {"items": workflows.queue(token(), domain)}
 
+    @app.get(base + "/decisions")
+    def workflow_decisions(domain):
+        return {"items": workflows.decision_history(token(), domain)}
+
     @app.get(base + "/proposals/<pid>")
     def workflow_proposal(domain, pid):
         return workflows.proposal_detail(token(), domain, pid)
@@ -89,5 +93,16 @@ def register(app, workflows, token, credential, signal):
             with workflows.authorized(token()) as (db, account):
                 asset_info(db, scope(db, account, domain, "browse"), asset)
         return render_template("workflows.html", domain=domain, asset=asset, definitions=options)
+
+    @app.get("/domains/<domain>/approvals")
+    def approval_centre(domain):
+        with workflows.authorized(token()) as (db, account):
+            scope(db, account, domain, "workflow_decide")
+        return render_template("approvals.html", domain=domain)
+
+    @app.get("/domains/<domain>/audit")
+    def audit_centre(domain):
+        rows = workflows.list_runs(token(), domain)
+        return render_template("audit.html", domain=domain, runs=rows)
 
     register_mcp(app, workflows, credential, signal)

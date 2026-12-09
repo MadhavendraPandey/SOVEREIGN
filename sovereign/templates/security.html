@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Security assurance · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">Security &amp; governance</p><h1>Security assurance</h1>
+<div class="columns">
+<section class="panel"><h2>{{ domain | capitalize }} security signals</h2>
+<ul class="entries">{% for item in report['items'] %}
+<li><time class="technical">{{ item.day }}</time>{{ item.category | replace('_', ' ') }} <strong>{{ item.total }}</strong></li>
+{% else %}<li>No security signals in the reporting window.</li>{% endfor %}</ul></section>
+<section class="panel"><h2>Recorded Phase 5 evaluation</h2>
+{% if evidence %}
+<p>{{ evidence.passed }} of {{ evidence.cases | length }} fixed synthetic cases passed.</p>
+{% for case in evidence.cases if case.inputs.domain == domain %}
+<details><summary>{{ case.id }} · {{ 'Passed' if case.pass else 'Failed' }}</summary>
+<p>Expected</p><pre>{{ case.expected | tojson(indent=2) }}</pre>
+<p>Observed</p><pre>{{ case.observed | tojson(indent=2) }}</pre></details>
+{% endfor %}
+{% else %}<p>Recorded evaluation evidence is unavailable in this deployment.</p>{% endif %}
+</section>
+{% if evidence %}
+<section class="panel"><h2>Recorded control findings</h2>
+<p class="meta">Phase 5 recorded 66 passing regression tests and the following mitigations.</p>
+<ul class="entries">
+  <li><span class="technical">F-01</span> Ambiguous sign-in fields · strict input validation</li>
+  <li><span class="technical">F-02</span> Import visibility · normalized responses and transaction-time authorization</li>
+  <li><span class="technical">F-03</span> Protocol denials · metadata-only security signals</li>
+  <li><span class="technical">F-04</span> Administrative ledger · hash chaining and checkpoint verification</li>
+  <li><span class="technical">F-05</span> Tool attribution · separate user and agent records</li>
+  <li><span class="technical">F-06</span> Admission controls · account-wide rate budget</li>
+</ul></section>
+<section class="panel"><h2>Recorded artifact verification</h2>
+<h3>Runtime wheels</h3><ul class="entries">
+{% for wheel in evidence.verified_runtime_wheels %}<li><details><summary>{{ wheel.package }} {{ wheel.version }}</summary>
+<p>{{ wheel.members }} packaged files verified</p><code>{{ wheel.sha256 }}</code></details></li>{% endfor %}</ul>
+<h3>Local model artifacts</h3><ul class="entries">
+{% for model in evidence.verified_project_models %}<li><details><summary>{{ model.model }}</summary>
+<p>{{ model.blobs }} blobs verified</p><code>{{ model.manifest }}</code></details></li>{% endfor %}</ul>
+<p class="meta">Recorded Phase 5 integrity results.</p>
+</section>
+{% endif %}
+</div>
+{% endblock %}

@@ -24,6 +24,12 @@
       <p id="workflow-status" role="status"></p>
     </section>
     <section class="panel"><h2>My runs</h2><ul id="workflow-history" class="entries"></ul></section>
+    <section class="panel"><h2>Authorized agents</h2><ul class="entries">
+    {% for item in definitions %}<li><details><summary>{{ item.title }}</summary>
+      <p class="technical">{{ item.agent }} · v{{ item.version }}</p>
+      {% if item.approval %}<p>Requires an independent human decision.</p>{% endif %}
+      <ol>{% for step in item.steps %}<li>{{ step.id | replace('_', ' ') }} · {{ step.timeout_seconds }} s limit</li>{% endfor %}</ol>
+    </details></li>{% endfor %}</ul></section>
   </div>
   <div class="stack">
     <section class="panel">
@@ -34,10 +40,6 @@
         <button type="button" id="workflow-recover">Recover</button>
         <button type="button" id="workflow-cancel" class="secondary">Cancel</button>
       </div>
-    </section>
-    <section class="panel" id="workflow-review" hidden>
-      <h2>Pending approvals</h2>
-      <ul id="workflow-queue" class="entries"></ul>
     </section>
   </div>
 </div>

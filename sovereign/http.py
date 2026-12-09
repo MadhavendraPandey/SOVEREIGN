@@ -48,7 +48,7 @@ def create_app(settings=None, *, registry=None, model_client=None):
         response.headers.update({
             "X-Request-ID": g.request_id,
             "Cache-Control": "no-store",
-            "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+            "Content-Security-Policy": "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
             "X-Frame-Options": "DENY",
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "same-origin",
@@ -239,7 +239,18 @@ def create_app(settings=None, *, registry=None, model_client=None):
             account = session_account(db, token())
             if not account:
                 return redirect(url_for("login_challenge"))
-            return render_template("home.html", domains=list_domains(db, account), account=account,
+            with transaction(db):
+                account = identity(db, touch=False)
+                domains = list_domains(db, account)
+                summaries = [(name, catalog.assets(db, scope(db, account, name, "browse"), "", 0, 5))
+                             for name in domains]
+                roles = {row["domain"]: row["role"] for row in db.execute(
+                    "SELECT domain,role FROM memberships WHERE account=? ORDER BY domain", (account,))}
+                audit_domains = [name for name, role in roles.items() if role == "auditor"
+                                 and "general" in scope(db, account, name, "security_report").compartments]
+                import_domains = [name for name, role in roles.items() if role == "importer"]
+            return render_template("home.html", summaries=summaries, audit_domains=audit_domains,
+                                   import_domains=import_domains, roles=roles, account=account,
                                    csrf=csrf(db).dumps("session:" + digest(token())))
 
     @app.get("/api/v1/domains/<domain>/assets")
@@ -255,15 +266,28 @@ def create_app(settings=None, *, registry=None, model_client=None):
             return result
         return render_template("assets.html", domain=domain, result=result, query=query)
 
+    @app.get("/domains/<domain>/explore")
+    def data_explorer(domain):
+        query = request.args.get("q", "").strip()
+        kind = request.args.get("type", "")
+        order = request.args.get("order", "id")
+        if (len(query) > 80 or kind not in {"", "document", "equipment", "facility", "work_order"}
+                or order not in {"id", "name", "classification"}):
+            raise Problem(400, "invalid_parameter", "Invalid catalogue filters.")
+        with read(domain) as (db, access):
+            listing = catalog.inventory(db, access, kind, query, order, integer("offset", 0, 1000), 20)
+        return render_template("explore.html", domain=domain, listing=listing, query=query, kind=kind, order=order)
+
     @app.get("/api/v1/domains/<domain>/objects/<object_id>")
     @app.get("/domains/<domain>/objects/<object_id>")
+    @app.get("/domains/<domain>/ontology/<object_id>", endpoint="ontology_studio")
     def object_detail(domain, object_id):
         with read(domain) as (db, access):
             result = catalog.graph(db, access, object_id, integer("depth", 2, 2))
             result["sources"] = catalog.sources(db, access, object_id)
         if request.path.startswith("/api/"):
             return result
-        return render_template("object.html", domain=domain, graph=result,
+        return render_template("object.html", domain=domain, graph=result, studio="/ontology/" in request.path,
                                assistant_enabled=bool(registry.default))
 
     @app.get("/api/v1/domains/<domain>/sources/<identifier>/<int:revision>")
@@ -272,7 +296,7 @@ def create_app(settings=None, *, registry=None, model_client=None):
         with read(domain) as (db, access):
             if not 1 <= revision <= 2_147_483_647:
                 raise missing()
-            result = catalog.source(db, access, identifier, revision)
+            result = catalog.source(db, access, identifier, revision, classification=not request.path.startswith("/api/"))
         if request.path.startswith("/api/"):
             return result
         return render_template("source.html", domain=domain, source=result)
@@ -286,10 +310,53 @@ def create_app(settings=None, *, registry=None, model_client=None):
             receipt = import_records(db, domain, parse(json_request()), account, g.request_id, credential=value)
         return receipt, 200 if receipt["replayed"] else 201
 
+    @app.get("/domains/<domain>/imports")
+    def import_centre(domain):
+        with connect(settings.database) as db, transaction(db, write=True):
+            scope(db, identity(db), domain, "import")
+        return render_template("import.html", domain=domain)
+
     @app.get("/api/v1/domains/<domain>/security/events")
     def security_events(domain):
         with connect(settings.database) as db, transaction(db, write=True):
             return domain_report(db, identity(db), domain)
+
+    @app.get("/domains/<domain>/security")
+    def security_centre(domain):
+        report = security_events(domain)
+        evidence_path = app.root_path + "/../docs/security/phase-5-results.json"
+        try:
+            with open(evidence_path, encoding="utf-8") as evidence_file:
+                evidence = json.load(evidence_file)
+        except FileNotFoundError:
+            evidence = None
+        return render_template("security.html", domain=domain, report=report, evidence=evidence)
+
+    @app.get("/domains/<domain>/system")
+    def system_centre(domain):
+        with read(domain) as (db, _):
+            check_schema(db)
+        return render_template("system.html", domain=domain, models=registry.models.values())
+
+    @app.context_processor
+    def workspace_permissions():
+        domain = (request.view_args or {}).get("domain")
+        if not domain or not token():
+            return {}
+        try:
+            with connect(settings.database) as db, transaction(db):
+                account = session_account(db, token(), touch=False)
+                permissions = set()
+                for capability in ("browse", "workflow_run", "workflow_decide", "security_report", "import"):
+                    try:
+                        access = scope(db, account, domain, capability)
+                        if capability != "security_report" or "general" in access.compartments:
+                            permissions.add(capability)
+                    except Problem:
+                        continue
+                return {"permissions": permissions}
+        except sqlite3.Error:
+            return {}
 
     rag_http.register(app, assistant, token, identity, credential, signal)
     workflow_http.register(app, Workflows(settings.database, assistant), token, credential, signal)

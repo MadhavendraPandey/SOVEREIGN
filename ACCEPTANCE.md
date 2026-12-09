@@ -35,8 +35,11 @@ The Phase 1 scope of AC-01 through AC-04 passed locally on Windows and Linux. Se
 | AC-09 | Passed. Covered self-approval, expiry, changed digest, stale target or evidence, revocation, 20 concurrent pairs with replay, rollback and recovery. |
 | AC-10 | Passed for workflow audit. Verified transactional decision and request-ID linkage, rollback, backup and chain-head comparison, edited event detection and owner-scoped access. |
 | AC-12 | Passed locally on schema 004. All 42 fixed synthetic cases matched their independent expectations. Covered both domains, model-bound canaries, authority changes, malformed output and replay. [Evidence and controls](docs/security/phase-5.md) |
-| AC-13–AC-14 | Final interface and disconnected capacity review remains pending. |
+| AC-13 | Passed on the synthetic browser fixture. Continuous keyboard-only walkthroughs passed at 1280×720 and 390×844, with a cited source, a separate approval, one resulting order per domain and a matching audit event. The live-model browser check remains pending. |
+| AC-14 | Disconnected capacity review remains pending. |
 
 For recall@4, use one required source revision per labeled question and count each question once. Freeze questions before tuning. Have a reviewer check that every asserted fact is supported by the cited revision, including dates and equipment ID. Report abstentions separately from service failures. Repeat the live run three times and report each run. Functional quality thresholds apply to each run. Split deterministic adapter tests from live model results. Security failures block promotion even when average quality passes.
 
 Run access tests through normal HTML and JSON routes. Use a recording test adapter only for inspecting model-bound bytes and forcing invalid responses or timing. Use clock control for expiry and a barrier for concurrent decisions. Keep screenshots and reports synthetic, and review them for hidden information before publishing.
+
+The Phase 6B browser harness and screenshot evidence are recorded in [browser validation](docs/benchmarks/frontend-validation.md).

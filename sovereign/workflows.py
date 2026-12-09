@@ -427,6 +427,25 @@ class Workflows:
                     proposals.append(self.described_proposal(db, row, payload))
             return proposals
 
+    def decision_history(self, credential, domain):
+        with self.authorized(credential) as (db, account):
+            scope(db, account, domain, "workflow_decide")
+            decisions = db.execute(
+                """SELECT p.id FROM workflow_decisions d JOIN workflow_proposals p ON p.id=d.proposal_id
+                   WHERE p.domain=? AND d.reviewer=? ORDER BY d.made_at DESC, p.id LIMIT 100""",
+                (domain, account),
+            )
+            visible = []
+            for decision in decisions:
+                proposal = self.proposal_row(db, domain, decision["id"])
+                try:
+                    payload = self.checked_payload(proposal)
+                    self.review_scope(db, proposal, account, payload)
+                except Problem:
+                    continue
+                visible.append(self.described_proposal(db, proposal, payload))
+            return visible
+
     @staticmethod
     def described_proposal(db, row, payload):
         decision = db.execute("SELECT reviewer,choice,made_at,request_id FROM workflow_decisions WHERE proposal_id=?",

@@ -301,7 +301,7 @@ class RouteTests(unittest.TestCase):
             result = self.request("/login", method="POST",
                                   data={"username": actor["actor"], "password": PASSWORD, "csrf": csrf})
             self.assertEqual(result.status_code, 303)
-            self.assertIn(f'href="/domains/{domain}/assets"', self.request("/").text)
+            self.assertIn(f'href="/domains/{domain}/explore"', self.request("/").text)
             self.assertIn(actor["proposed_action"]["target"], self.request(f"/domains/{domain}/assets").text)
             graph = self.request(f"/domains/{domain}/objects/{actor['proposed_action']['target']}")
             link = f"/domains/{domain}/sources/{actor['visible_source']}/1"
@@ -309,6 +309,51 @@ class RouteTests(unittest.TestCase):
             self.assertNotIn(actor["hidden_source"], graph.text)
             self.assertIn(actor["answer_contains"], self.request(link).text)
             self.assertEqual(self.request(f"/domains/{domain}/sources/{actor['hidden_source']}/1").status_code, 404)
+
+    def test_overview_and_graph_follow_domain_visibility(self):
+        for domain, fixture in CASES:
+            identity = fixture["expected"]
+            self.login(identity["actor"])
+            overview = self.request("/")
+            asset = identity["proposed_action"]["target"]
+            self.assertIn("1 visible equipment record", overview.text)
+            self.assertIn(asset, overview.text)
+            other = next(name for name, _ in CASES if name != domain)
+            self.assertNotIn(f"/domains/{other}/explore", overview.text)
+            graph = self.request(f"/domains/{domain}/objects/{asset}")
+            self.assertIn("Knowledge graph", graph.text)
+            self.assertIn(identity["visible_source"], graph.text)
+            self.assertNotIn(fixture["sources"][1]["document_id"], graph.text)
+
+    def test_dedicated_workspaces_enforce_existing_policy(self):
+        root = "/domains/industrial"
+        self.login("IND-requester")
+        for path in ("/audit", "/system", "/ontology/IND-E1"):
+            self.assertEqual(self.request(root + path).status_code, 200)
+        for path in ("/approvals", "/security", "/ontology/IND-D2"):
+            self.assertEqual(self.request(root + path).status_code, 404)
+        self.login("IND-approver")
+        self.assertEqual(self.request(root + "/approvals").status_code, 200)
+        self.login("IND-auditor")
+        self.assertIn("Recorded Phase 5 evaluation", self.request(root + "/security").text)
+        self.assertEqual(self.request(root + "/audit").status_code, 404)
+        self.assertEqual(self.request("/domains/workshop/security").status_code, 404)
+
+    def test_document_explorer_and_import_workspace(self):
+        for domain, fixture in CASES:
+            self.login(fixture["expected"]["actor"])
+            root = f"/domains/{domain}"
+            source, restricted = fixture["sources"]
+            result = self.request(root + "/explore?type=document&order=name")
+            self.assertEqual(result.status_code, 200)
+            self.assertIn(source["id"], result.text)
+            self.assertNotIn(restricted["id"], result.text)
+            empty = self.request(root + "/explore", query_string={"q": restricted["document_id"]})
+            self.assertIn("No visible objects", empty.text)
+            self.assertEqual(self.request(root + "/imports").status_code, 404)
+            self.login(domain + "-importer")
+            self.assertEqual(self.request(root + "/imports").status_code, 200)
+            self.assertEqual(self.request(root + "/explore").status_code, 404)
 
     def test_probes_host_and_no_database_behavior(self):
         self.assertEqual(self.request("/healthz").json, {"status": "alive"})

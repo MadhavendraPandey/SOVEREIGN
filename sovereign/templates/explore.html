@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Data explorer · Sovereign{% endblock %}
+{% block content %}
+<p class="eyebrow">{{ domain | capitalize }} catalogue</p><h1>Data explorer</h1>
+<nav aria-label="Datasets" class="dataset-links">
+  <a href="{{ url_for('data_explorer', domain=domain) }}"{% if not kind %} aria-current="page"{% endif %}>All objects</a>
+  {% for group in listing.groups %}
+    <a href="{{ url_for('data_explorer', domain=domain, type=group.type) }}"{% if kind == group.type %} aria-current="page"{% endif %}>{{ group.type | replace('_', ' ') | capitalize }} <span class="technical">{{ group.total }}</span></a>
+  {% endfor %}
+</nav>
+<form method="get" class="toolbar">
+  <input type="hidden" name="type" value="{{ kind }}">
+  <label>Name or ID <input type="search" name="q" maxlength="80" value="{{ query }}"></label>
+  <label>Sort by <select name="order">
+    {% for value, name in [('id','Identifier'), ('name','Name'), ('classification','Classification')] %}
+      <option value="{{ value }}"{% if value == order %} selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select></label>
+  <button>Apply</button>
+</form>
+<section class="panel">
+  <h2>{{ listing.total }} visible {{ 'record' if listing.total == 1 else 'records' }}</h2>
+  {% if listing['items'] %}
+  <div class="scroll-table" tabindex="0" role="region" aria-label="Catalogue records">
+  <table><thead><tr><th scope="col">Name</th><th scope="col">Identifier</th><th scope="col">Type</th><th scope="col">Classification</th><th scope="col">Current sources</th></tr></thead>
+  <tbody>{% for item in listing['items'] %}
+  <tr><td><a href="{{ url_for('ontology_studio', domain=domain, object_id=item.id) }}">{{ item.name }}</a></td>
+  <td class="technical">{{ item.id }}</td><td>{{ item.type | replace('_', ' ') }}</td><td>{{ item.compartment }}</td><td>
+  {% for source in item.sources | default([]) %}<a href="{{ url_for('source_detail', domain=domain, identifier=source.id, revision=source.revision) }}">{{ source.id }} · r{{ source.revision }}</a>{% if not loop.last %}<br>{% endif %}
+  {% else %}<span aria-label="No current sources">—</span>{% endfor %}
+  </td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p>No visible objects match these filters.</p>{% endif %}
+  <nav class="pager" aria-label="Catalogue pages">
+  {% if listing.offset > 0 %}<a href="{{ url_for('data_explorer', domain=domain, type=kind, q=query, order=order, offset=[0, listing.offset-listing.limit]|max) }}">Previous</a>{% endif %}
+  {% if listing.offset + listing.limit < listing.total %}<a href="{{ url_for('data_explorer', domain=domain, type=kind, q=query, order=order, offset=listing.offset+listing.limit) }}">Next</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}

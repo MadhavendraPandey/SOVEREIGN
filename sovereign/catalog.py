@@ -34,6 +34,24 @@ def assets(db, access, asset_id, offset, limit):
     return {"items": [dict(row) for row in rows], "total": count, "offset": offset, "limit": limit}
 
 
+def inventory(db, access, kind, query, order, offset, limit):
+    sort = {"id": "id", "name": "name COLLATE NOCASE", "classification": "compartment"}[order]
+    scoped = "WITH visible AS (" + VISIBLE_OBJECTS + ") "
+    groups = [dict(row) for row in db.execute(
+        scoped + "SELECT type, count(*) AS total FROM visible GROUP BY type ORDER BY type", object_params(access))]
+    predicate = """ WHERE (?='' OR type=?) AND
+                    (instr(lower(id),lower(?))>0 OR instr(lower(name),lower(?))>0)"""
+    params = (*object_params(access), kind, kind, query, query)
+    total = db.execute(scoped + "SELECT count(*) FROM visible" + predicate, params).fetchone()[0]
+    rows = db.execute(scoped + "SELECT * FROM visible" + predicate + f" ORDER BY {sort}, id LIMIT ? OFFSET ?",
+                      (*params, limit, offset))
+    items = [dict(row) for row in rows]
+    for item in items:
+        if item["type"] == "document":
+            item["sources"] = sources(db, access, item["id"])
+    return {"items": items, "groups": groups, "total": total, "offset": offset, "limit": limit}
+
+
 def graph(db, access, root, depth):
     if not 0 <= depth <= 2:
         raise Problem(400, "invalid_depth", "Graph depth must be between 0 and 2.")
@@ -99,9 +117,12 @@ def sources(db, access, object_id):
     return [dict(row) for row in rows]
 
 
-def source(db, access, identifier, revision):
+def source(db, access, identifier, revision, *, classification=False):
+    projection = SOURCE_METADATA + ", s.text"
+    if classification:
+        projection += ", s.compartment"
     row = db.execute(
-        VISIBLE_SOURCES.format(projection=SOURCE_METADATA + ", s.text") +
+        VISIBLE_SOURCES.format(projection=projection) +
         " AND s.id = ? AND s.revision = ?",
         (*source_params(access), identifier, revision),
     ).fetchone()

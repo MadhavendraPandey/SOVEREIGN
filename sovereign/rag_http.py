@@ -4,7 +4,7 @@ from contextlib import nullcontext
 
 from flask import Response, g, render_template, request, stream_with_context
 
-from . import retrieval
+from . import catalog, retrieval
 from .db import connect
 from .errors import Problem
 from .ingest import identifier, parse, shape, text_field
@@ -78,6 +78,12 @@ def register(app, assistant, token, identity, mutation, signal):
         data = body((), ("anchor", "model"))
         return assistant.start(credential, domain, data.get("anchor"), data.get("model")), 201
 
+    @app.get(base + "/sessions")
+    def ai_sessions(domain):
+        anchor = request.args.get("anchor")
+        identifier(anchor)
+        return {"items": assistant.sessions(token(), domain, anchor)}
+
     @app.get(base + "/sessions/<sid>")
     def ai_history(domain, sid):
         return assistant.history(token(), domain, sid)
@@ -110,7 +116,9 @@ def register(app, assistant, token, identity, mutation, signal):
     def assistant_page(domain, anchor):
         with assistant.authorized(token(), domain) as (db, access):
             retrieval.anchor_filter(db, access, anchor)
+            root = catalog.graph(db, access, anchor, 0)["nodes"][0]
             return render_template("assistant.html", domain=domain, anchor=anchor,
+                                   equipment_anchor=root["type"] == "equipment",
                                    models=[model for model in assistant.registry.models.values()
                                            if model.role == "chat"],
                                    default=assistant.registry.default)

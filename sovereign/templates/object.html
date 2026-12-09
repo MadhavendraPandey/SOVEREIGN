@@ -5,8 +5,47 @@
 {% set nodes = graph.nodes | groupby('id', case_sensitive=true) %}
 {% set by_id = dict(nodes) %}
 <p class="meta">{{ root.type | capitalize }} · {{ root.id }} · v{{ root.version }}</p><h1>{{ root.name }}</h1>
-{% if assistant_enabled %}<p><a href="{{ url_for('assistant_page', domain=domain, anchor=root.id) }}">Ask the local assistant</a></p>{% endif %}
+{% if studio %}
+<section class="panel"><h2>Ontology studio</h2><ul class="entries">
+{% for group in graph.nodes | groupby('type') %}<li><strong>{{ group.grouper | replace('_', ' ') | capitalize }}</strong> {{ group.list | length }} visible in this graph</li>{% endfor %}
+</ul><p class="technical">Classification {{ root.compartment }} · version {{ root.version }}</p>
+<p class="meta">Facilities contain equipment. Documents describe equipment. Work orders concern equipment.</p></section>
+{% else %}
+<p><a href="{{ url_for('ontology_studio', domain=domain, object_id=root.id) }}">Inspect in Ontology Studio</a></p>
+{% endif %}
+{% if assistant_enabled and root.type in ['equipment', 'facility', 'document'] %}<p><a href="{{ url_for('assistant_page', domain=domain, anchor=root.id) }}">Ask the local assistant</a></p>{% endif %}
 {% if root.type == "equipment" %}<p><a href="{{ url_for('workflow_console', domain=domain, asset=root.id) }}">Run an operational workflow</a></p>{% endif %}
+<section class="panel graph-panel" aria-labelledby="graph-title" data-graph>
+<div class="heading"><div><p class="eyebrow">Ontology</p><h2 id="graph-title">Knowledge graph</h2></div>
+<span class="technical">{{ graph.nodes | length }} objects · {{ graph.edges | length }} relationships</span></div>
+<div class="toolbar" id="graph-tools" hidden>
+<label>Find a related object <input id="graph-search" type="search"></label>
+<label>Relationship <select id="graph-relationship"><option value="">All types</option>
+{% for edge in graph.edges | sort(attribute='type') if edge.from == root.id or edge.to == root.id %}{% if loop.changed(edge.type) %}<option>{{ edge.type }}</option>{% endif %}{% endfor %}</select></label>
+<button type="button" class="secondary" id="graph-layout">Switch layout</button>
+<button type="button" class="secondary" id="graph-zoom-in">Zoom in</button>
+<button type="button" class="secondary" id="graph-zoom-out">Zoom out</button>
+<button type="button" class="secondary" id="graph-reset">Reset view</button>
+<button type="button" class="secondary" id="graph-fullscreen">Fullscreen</button>
+</div>
+<p role="status" id="graph-status"></p>
+<div id="graph-viewport" tabindex="0" role="region" aria-label="Relationship canvas. Scroll to pan.">
+<div id="graph-scene">
+<div class="graph-root"><span class="technical">{{ root.id }} · {{ root.compartment }}</span><br>{{ root.name }}</div>
+<ul class="graph-nodes">
+{% for edge in graph.edges if edge.from == root.id or edge.to == root.id %}
+{% set neighbor = by_id[edge.to if edge.from == root.id else edge.from][0] %}
+<li data-relationship="{{ edge.type }}"><span class="technical">{{ edge.type }} {% if edge.from == root.id %}→{% else %}←{% endif %}</span>
+<a href="{{ url_for('ontology_studio' if studio else 'object_detail', domain=domain, object_id=neighbor.id) }}"><span class="technical">{{ neighbor.id }} · {{ neighbor.type }}</span>{{ neighbor.name }}</a>
+<button type="button" class="secondary graph-inspect" hidden data-id="{{ neighbor.id }}" data-name="{{ neighbor.name }}"
+  data-type="{{ neighbor.type }}" data-classification="{{ neighbor.compartment }}" data-version="{{ neighbor.version }}"
+  aria-label="Inspect {{ neighbor.name }}" aria-pressed="false">Inspect</button></li>
+{% else %}<li>No visible direct relationships.</li>{% endfor %}
+</ul>
+</div></div>
+<section id="graph-inspector" class="panel" aria-label="Selected object" aria-live="polite" hidden></section>
+</section>
+<script src="{{ url_for('static', filename='graph.js') }}" defer></script>
 <div class="columns">
 <section class="panel"><h2>Relationships</h2>
 <ul class="entries">{% for edge in graph.edges %}

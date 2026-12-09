@@ -2,10 +2,15 @@
 {% block title %}Local assistant · Sovereign{% endblock %}
 {% block content %}
 <p class="meta">Ontology object {{ anchor }}</p>
-<h1>Local assistant</h1>
-<p><a href="{{ url_for('object_detail', domain=domain, object_id=anchor) }}">Back to object</a></p>
+<h1>Intelligence workspace</h1>
 {% if models %}
-<section class="panel">
+<div class="analysis-grid">
+<section class="panel"><h2>Session activity</h2>
+  <label>My sessions <select id="assistant-sessions"><option value="">New session</option></select></label>
+  <button type="button" class="secondary" id="assistant-close" disabled>Close session</button>
+  <ol id="assistant-history" class="entries"><li>Ask a question to begin a session.</li></ol>
+</section>
+<section class="panel"><h2>Local analysis</h2>
   <form id="assistant" class="stack" data-domain="{{ domain }}" data-anchor="{{ anchor }}">
     <label>Chat model <select name="model">
       {% for model in models %}<option value="{{ model.id }}"{% if model.id == default %} selected{% endif %}>{{ model.id }}</option>{% endfor %}
@@ -14,10 +19,17 @@
     <button>Ask about this object</button>
   </form>
   <p id="assistant-status" role="status"></p>
-  <ul id="assistant-citations" class="entries"></ul>
 </section>
+<section class="panel"><h2>Supporting evidence</h2>
+<p><a href="{{ url_for('object_detail', domain=domain, object_id=anchor) }}">Inspect {{ anchor }}</a></p>
+{% if 'workflow_run' in permissions | default([]) %}
+<p><a href="{{ url_for('workflow_console', domain=domain, asset=anchor) if equipment_anchor else url_for('workflow_console', domain=domain) }}">Open governed workflows</a></p>
+{% endif %}
+<ul id="assistant-citations" class="entries"></ul></section>
+</div>
 <script src="{{ url_for('static', filename='assistant.js') }}" defer></script>
 {% else %}
 <p>No local chat model is configured.</p>
+<p><a href="{{ url_for('object_detail', domain=domain, object_id=anchor) }}">Back to object</a></p>
 {% endif %}
 {% endblock %}
