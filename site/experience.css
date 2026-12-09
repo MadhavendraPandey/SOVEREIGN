@@ -223,3 +223,13 @@
   .demo-toolbar form { max-width: 100%; }
   .demo-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2) var(--space-4); }
 }
+.motion-story { grid-column: 1 / -1; margin-block: 1rem; }
+.motion-stage { aspect-ratio: 750 / 290; overflow: hidden; background: var(--sidebar); border: 1px solid var(--border); }
+.motion-stage > :is(svg,img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.motion-story figcaption, .motion-transport { display: flex; gap: .5rem; margin-top: .5rem; }
+.motion-story figcaption { justify-content: space-between; }
+.motion-node rect { fill: var(--surface); stroke: var(--accent); }
+.motion-node text { fill: var(--text-primary); font: 600 15px Inter, sans-serif; }
+.motion-route { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 1; animation: motion-route .85s ease-out both; }
+@keyframes motion-route { from { stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: reduce) { .motion-route { animation: none; } }

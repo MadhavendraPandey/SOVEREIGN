@@ -1,3 +1,5 @@
+import {wireMotion} from "./motion.js";
+
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 function setNavigation() {
@@ -83,6 +85,7 @@ function wireViewer(viewer) {
     });
   });
   show(Math.max(0, panels.findIndex(panel => "#" + panel.id === location.hash)));
+  wireMotion(viewer, show);
 }
 
 function wireDiagram(diagram) {

@@ -9,7 +9,7 @@ from pages_content import PLATFORM, capability, docs, homepage, shell, showcase
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE_FILES = ("site.css", "experience.css", "experience.js", "demo.js", "ontology.js")
+SITE_FILES = ("site.css", "experience.css", "experience.js", "motion.js", "demo.js", "ontology.js")
 DOMAINS = {"industrial": "Cedar Glass", "workshop": "Harbour Office"}
 FONTS = ("inter", "cormorantgaramond", "ibmplexmono")
 
