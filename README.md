@@ -8,7 +8,7 @@ SOVEREIGN is a self-hosted operational intelligence platform integrating local A
 
 ![SOVEREIGN operations dashboard with condition evidence, inventory and workflow status](docs/screenshots/preview/operations.png)
 
-[Project website](https://madhavendrapandey.github.io/SOVEREIGN/) · [Browser demo](https://madhavendrapandey.github.io/SOVEREIGN/demo.html) · [Quick start](QUICKSTART.md) · [Architecture](docs/architecture/system-overview.md) · [v0.1.0 release](https://github.com/MadhavendraPandey/SOVEREIGN/releases/tag/v0.1.0)
+[Project website](https://madhavendrapandey.github.io/SOVEREIGN/) · [SOVEREIGN Showcase](https://madhavendrapandey.github.io/SOVEREIGN/showcase.html) · [Guided browser demo](https://madhavendrapandey.github.io/SOVEREIGN/demo.html?guided=1) · [Documentation](https://madhavendrapandey.github.io/SOVEREIGN/docs.html) · [Quick start](QUICKSTART.md) · [v0.1.0 release](https://github.com/MadhavendraPandey/SOVEREIGN/releases/tag/v0.1.0)
 
 ## From service record to approved work
 

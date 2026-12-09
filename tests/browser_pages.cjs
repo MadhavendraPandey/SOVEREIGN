@@ -7,13 +7,19 @@ const [driver, executablePath, base, screenshots] = process.argv.slice(2);
 const {chromium} = require(path.resolve(driver));
 const repo = "https://github.com/MadhavendraPandey/SOVEREIGN";
 const theme = process.env.SOVEREIGN_TEST_THEME || "light";
+const pages = ["", "docs.html", "demo.html", "showcase.html", "intelligence.html", "ontology.html",
+  "workflows.html", "governance.html", "infrastructure.html"];
 
 async function verify() {
   const browser = await chromium.launch({executablePath, headless: true});
   try {
     const page = await browser.newPage({viewport: {width: 1440, height: 900}, colorScheme: "dark"});
+    page.setDefaultTimeout(10000);
     await observeFirstPaint(page);
     const errors = [];
+    const timings = new Map();
+    const targets = new Map();
+    const links = new Set();
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     page.on("response", response => {
@@ -24,9 +30,22 @@ async function verify() {
       assert.equal(response.status(), 200, route);
       await page.evaluate(async () => {
         await document.fonts.ready;
-        for (const image of document.images) await image.decode();
+        for (const image of document.images) {
+          if (image.closest("[hidden]")) continue;
+          image.loading = "eager";
+          await image.decode();
+        }
       });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Overflow on " + route);
+      const result = await page.evaluate(() => ({
+        ids: [...document.querySelectorAll("[id]")].map(item => item.id),
+        links: [...document.links].map(link => link.href),
+        ms: Math.round(performance.getEntriesByType("navigation")[0].domContentLoadedEventEnd),
+      }));
+      const pathname = new URL(page.url()).pathname;
+      targets.set(pathname, new Set(result.ids));
+      if (!timings.has(pathname)) timings.set(pathname, result.ms);
+      result.links.filter(url => url.startsWith(base)).forEach(url => links.add(url));
     };
     const shot = async filename => {
       if (!screenshots) return;
@@ -34,10 +53,30 @@ async function verify() {
       await page.screenshot({path: path.join(screenshots, filename + ".png"), animations: "disabled"});
     };
     const button = label => page.getByRole("button", {name: label, exact: true});
+    for (const file of ["demo-data.json", "ontology-data.json"]) {
+      const fixture = await page.request.get(new URL(file, base).href);
+      assert(fixture.ok(), file);
+      const projected = await fixture.text();
+      assert(projected.includes("IND-E1") && projected.includes("WK-E1"));
+      assert(!/IND-(D2|S2)|WK-(D2|S2)|"principals"|"compartment"/.test(projected), file);
+    }
     await open("");
     await page.getByRole("link", {name: "Explore the demo"}).waitFor();
     await verifyThemes(page, theme);
+    assert.equal(await page.locator(".map-routing").evaluate(item => getComputedStyle(item).animationName), "trace-signal");
     await shot("landing");
+    await page.getByRole("link", {name: "AI intelligence", exact: true}).click();
+    await page.locator("[data-stage-record]").getByText("12 February 2031", {exact: true}).waitFor();
+    await shot("operational-story");
+    const tab = page.getByRole("tab", {name: "Operations"});
+    await tab.press("ArrowRight");
+    assert.equal(await page.getByRole("tab", {name: "Intelligence"}).getAttribute("aria-selected"), "true");
+    await page.getByRole("tabpanel", {name: "Intelligence"}).getByRole("button", {name: /Intelligence/}).press("Enter");
+    await page.getByRole("tabpanel", {name: "Intelligence"}).getByText("Replay the inspection answer and inspect its citation.").first().waitFor();
+    await shot("product-viewer");
+    await page.emulateMedia({reducedMotion: "reduce"});
+    assert.equal(await page.locator(".map-routing").evaluate(item => getComputedStyle(item).animationName), "none");
+    await page.emulateMedia({reducedMotion: "no-preference"});
     await open("docs.html");
     await assertTheme(page, theme);
     await assertFirstPaint(page, theme);
@@ -46,6 +85,72 @@ async function verify() {
     assert.match(await page.locator("#installation pre").innerText(), /^\.\\scripts\\setup\.ps1\n\.\\scripts\\sovereign\.ps1 init/m);
     assert.equal(await page.getByRole("link", {name: "Versioned releases"}).getAttribute("href"), repo + "/releases");
     await shot("documentation");
+    const docsSearch = page.getByRole("searchbox", {name: "Search documentation"});
+    await docsSearch.fill("host-uplink-off");
+    await page.getByText("1 matching topic").waitFor();
+    assert(await page.locator("#limits").isVisible());
+    assert(!(await page.locator("#installation").isVisible()));
+    await docsSearch.fill("");
+    const architecture = page.locator("#architecture").getByRole("figure", {name: "Native request path"});
+    await architecture.getByRole("button", {name: /SQLite/}).press("Enter");
+    await architecture.getByText("Versioned records, FTS5, approvals and audit are stored on one host.", {exact: true}).last().waitFor();
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], {origin: new URL(base).origin});
+    await button("Copy command").press("Enter");
+    await page.getByText("Commands copied.", {exact: true}).waitFor();
+    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+    assert(clipboard.includes(".\\scripts\\setup.ps1"));
+    await open("showcase.html");
+    const scenarioSearch = page.getByRole("searchbox", {name: "Search scenarios"});
+    await page.getByRole("combobox", {name: "Environment"}).selectOption("workshop");
+    await page.getByRole("combobox", {name: "Capability"}).selectOption("Planning");
+    await page.getByText("2 scenarios", {exact: true}).waitFor();
+    await scenarioSearch.fill("shortage");
+    await page.getByText("1 scenario", {exact: true}).waitFor();
+    await page.getByRole("heading", {name: "Inventory shortage analysis"}).click();
+    const entry = page.getByRole("link", {name: "Open the scenario"});
+    await entry.waitFor();
+    assert.match(await entry.getAttribute("href"), /^ontology\.html\?case=workshop/);
+    await shot("showcase");
+    for (const route of pages.slice(4)) {
+      await open(route);
+      await assertTheme(page, theme);
+      const diagram = page.locator(".cap-hero .interactive-diagram");
+      await diagram.locator("button").last().press("Enter");
+      assert.equal(await diagram.locator("button").last().getAttribute("aria-pressed"), "true");
+      await shot(route.replace(".html", ""));
+    }
+    await open("ontology.html?case=workshop#object-map");
+    await page.getByRole("button", {name: /Equipment: Records-room/}).press("Enter");
+    const canvas = page.locator(".graph-canvas");
+    const scene = page.locator("[data-graph-scene]");
+    const initialView = await scene.getAttribute("transform");
+    await button("Zoom in").press("Enter");
+    assert.notEqual(await scene.getAttribute("transform"), initialView);
+    await canvas.press("ArrowRight");
+    assert.match(await scene.getAttribute("transform"), /translate\((-?[\d.]+) /);
+    await button("Reset view").press("Enter");
+    assert.equal(await scene.getAttribute("transform"), initialView);
+    await canvas.scrollIntoViewIfNeeded();
+    const box = await canvas.boundingBox();
+    await page.mouse.move(box.x + 12, box.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 42, box.y + 38, {steps: 3});
+    await page.mouse.up();
+    assert.notEqual(await scene.getAttribute("transform"), initialView);
+    await button("Reset view").press("Enter");
+    const equipmentNode = page.getByRole("button", {name: /Equipment: Records-room/});
+    const initialPoint = await equipmentNode.getAttribute("transform");
+    await button("Switch to process layout").press("Enter");
+    await page.waitForFunction(point => document.querySelector('[aria-label^="Equipment:"]').getAttribute("transform") !== point, initialPoint);
+    await page.getByRole("combobox", {name: "Entity type"}).selectOption("Document");
+    await page.getByText(/1 visible objects/).waitFor();
+    await page.locator(".graph-inspector").getByText(/next filter inspection.*due on 19 March 2031/).waitFor();
+    await page.getByRole("combobox", {name: "Entity type"}).selectOption("Work order");
+    await page.getByRole("link", {name: "Trace the work order in the guided demo"}).waitFor();
+    await page.getByRole("combobox", {name: "Entity type"}).selectOption("");
+    await page.getByRole("combobox", {name: "Select object"}).selectOption("WK-E1");
+    assert.equal(await equipmentNode.getAttribute("aria-pressed"), "true");
+    await shot("ontology-interactive");
     for (const [id, label, asset, date] of [
       ["industrial", "Cedar Glass", "Carton label printer P-04", "12 February 2031"],
       ["workshop", "Harbour Office", "Records-room dehumidifier D-02", "19 March 2031"],
@@ -63,7 +168,7 @@ async function verify() {
       await button("Replay response").press("Enter");
       await page.getByText("The source records " + date + ".", {exact: true}).waitFor();
       await page.getByText("Read source revision", {exact: true}).press("Enter");
-      assert.equal(await page.locator("details[open]").count(), 1);
+      assert.equal(await page.locator("#view-body details[open]").count(), 1);
       await shot(id + "-intelligence");
       await button("Workflows").press("Enter");
       await button("Stage proposal").press("Enter");
@@ -81,16 +186,47 @@ async function verify() {
       await button("Execution audit").press("Enter");
       await page.getByText("No actions recorded for this scenario.", {exact: true}).waitFor();
       assert.equal(await page.getByLabel("Organisation").locator("option:checked").textContent(), label);
+      await open(`demo.html?case=${id}&guided=1`);
+      const guide = page.locator("#guide");
+      for (const label of ["Select equipment", "Inspect the record", "Read the source", "Request assessment",
+        "Inspect citation", "Create proposal", "Switch identity", "Approve request", "Inspect work order", "Trace audit evidence"]) {
+        await guide.getByRole("button", {name: label, exact: true}).press("Enter");
+      }
+      await guide.getByText("Walkthrough complete.", {exact: false}).waitFor();
+      await page.locator(".records").getByText("Simulated work order created", {exact: true}).waitFor();
+      await button("Work order lineage").press("Enter");
+      await page.locator(".lineage-list li").filter({hasText: date}).waitFor();
+      await shot(id + "-guided-lineage");
     }
+    await open("demo.html?case=workshop&view=report");
+    await page.getByText("1 stock line below requirement · 0 simulated work orders").waitFor();
     await page.setViewportSize({width: 390, height: 844});
-    for (const route of ["", "demo.html?case=workshop", "docs.html"]) await open(route);
+    for (const route of pages) await open(route);
     await open("demo.html?case=workshop");
     await button("Equipment").waitFor();
     await shot("mobile-demo");
     await open("");
+    const menu = button("Menu");
+    await menu.press("Enter");
+    assert.equal(await menu.getAttribute("aria-expanded"), "true");
+    await page.getByText("Platform", {exact: true}).first().press("Enter");
+    await page.getByRole("navigation", {name: "Site", exact: true}).getByRole("link", {name: "SOVEREIGN Intelligence"}).waitFor();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    assert.equal(await menu.getAttribute("aria-expanded"), "false");
     await shot("mobile-landing");
+    for (const width of [320, 768]) {
+      await page.setViewportSize({width, height: 890});
+      for (const route of ["", "docs.html", "showcase.html", "demo.html", "ontology.html"]) await open(route);
+    }
+    for (const href of links) {
+      const target = new URL(href);
+      if (target.hash && targets.has(target.pathname)) assert(targets.get(target.pathname).has(decodeURIComponent(target.hash.slice(1))), href);
+      if (!targets.has(target.pathname)) assert((await page.request.get(href)).ok(), href);
+    }
     assert.deepEqual(errors, []);
-    console.log("Pages " + theme + " theme, both simulations, links, and mobile layout passed in Edge " + browser.version());
+    console.log("Pages " + theme + " theme, all nine pages, architecture, scenario search, guided and free simulations, links, and mobile layout passed in Edge " + browser.version());
+    console.log("Desktop DOMContentLoaded samples, ms: " + JSON.stringify(Object.fromEntries(timings)));
   } finally {
     await browser.close();
   }

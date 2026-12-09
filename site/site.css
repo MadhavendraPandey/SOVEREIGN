@@ -32,9 +32,6 @@ h3 { font-size: 2rem; }
 .masthead nav, .footer nav { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.65rem; }
 .masthead nav a, .footer nav a { color: var(--text-secondary); text-decoration: none; font-size: .87rem; }
 .masthead nav a:hover, .masthead nav [aria-current], .footer nav a:hover { color: var(--text-primary); text-decoration: underline; }
-.hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.23fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding: clamp(3rem, 8vw, 7.25rem) 0 clamp(3rem, 6vw, 5rem); }
-.hero h1 { font-size: clamp(3.5rem, 6.6vw, 7rem); line-height: .91; overflow-wrap: anywhere; }
-.hero h1 em { color: var(--accent-hover); font-weight: 500; }
 .overline, .technical { font: .78rem/1.4 var(--mono); color: var(--text-secondary); }
 .overline { color: var(--accent-hover); text-transform: uppercase; letter-spacing: .09em; margin-bottom: .65rem; }
 .intro { color: var(--text-secondary); font-size: 1.08rem; line-height: 1.63; max-width: 50ch; margin-top: 1.35rem; }
@@ -42,22 +39,10 @@ h3 { font-size: 2rem; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border-radius: 999px; border: 1px solid var(--control-border); padding: .55rem .8rem; min-height: 2.65rem; background: var(--surface-elevated); color: var(--text-primary); font: 580 .88rem/1.35 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
 .button:hover { border-color: var(--accent); background: var(--selection); }
 .button:disabled { opacity: .57; cursor: default; }
-.hero-figure { background: var(--sidebar); border: 1px solid var(--control-border); padding: .4rem; box-shadow: 0 1.7rem 3rem var(--shadow); }
 figcaption { padding: .62rem .65rem; color: var(--text-secondary); font: .72rem/1.4 var(--mono); }
-.hero-figure figcaption { display: flex; gap: .4rem .58rem; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
-.hero-figure figcaption span:last-child { margin-inline-start: auto; }
 .dot { display: inline-block; width: .44rem; height: .44rem; border-radius: 50%; background: var(--accent); flex: none; }
-.method, .use-cases, .product-views { padding: clamp(1.65rem, 4vw, 3.5rem) 0; border-top: 1px solid var(--border); }
 .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .8rem 1.7rem; margin-bottom: 1.3rem; }
-.method-flow { display: grid; list-style: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; margin: 0; border-block: 1px solid var(--border); }
-.method-flow li { padding: 1.2rem 1.2rem 1.3rem; border-inline-start: 1px solid var(--border); }
-.method-flow li:first-child { border-inline-start: 3px solid var(--accent); background: var(--surface-elevated); }
-.method-flow strong { display: block; font-size: 1.02rem; }
-.method-flow p, .case p:not(.overline) { color: var(--text-secondary); max-width: 48ch; margin-top: .45rem; }
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
-.case { border: 1px solid var(--border); padding: clamp(.9rem, 3vw, 1.5rem); background: var(--surface); }
-.case a { display: inline-block; margin-top: 1rem; }
-.product-views figure { border: 1px solid var(--border); background: var(--surface); }
 .footer { border-top: 1px solid var(--border); color: var(--text-secondary); font: .77rem/1.5 var(--mono); min-height: 5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; padding-block: 1rem; }
 .footer nav { font-family: Inter, system-ui, sans-serif; }
 
@@ -96,37 +81,19 @@ details summary { color: var(--accent-hover); cursor: pointer; margin-top: .7rem
 
 .docs-page section { border-top: 1px solid var(--border); padding: 1.8rem 0; }
 .docs-page section > p { max-width: 75ch; color: var(--text-secondary); margin: .7rem 0; }
-.in-page { display: flex; flex-wrap: wrap; gap: .7rem 1.3rem; padding-block: .35rem 1.4rem; }
-.diagram { background: var(--surface); border: 1px solid var(--border); margin-top: 1rem; padding: .8rem; }
-.diagram figcaption { padding: .4rem 0; font-size: .86rem; color: var(--accent-hover); }
-.diagram-flow { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.15rem; margin: .65rem 0; padding: 0; list-style: none; }
-.diagram-flow.decision { grid-template-columns: repeat(4, minmax(0,1fr)); }
-.diagram-flow li { position: relative; background: var(--surface-elevated); padding: .75rem; border-inline-start: 2px solid var(--accent); }
-.diagram-flow li:not(:last-child)::after { content: "→"; position: absolute; right: -.97rem; top: .65rem; color: var(--accent-hover); }
-.diagram-flow span { display: block; color: var(--text-secondary); font-size: .86rem; }
-.diagram-note { color: var(--text-secondary); font-size: .87rem; padding-top: .3rem; }
 pre { background: var(--surface-elevated); border: 1px solid var(--border); padding: .8rem; overflow: auto; }
 code, pre { font: .84rem/1.6 var(--mono); }
-.limit-list { padding-inline-start: 1.3rem; color: var(--text-secondary); }
-.limit-list li { margin: .5rem 0; }
-.limit-list strong { color: var(--text-primary); }
 
 @media (max-width: 920px) {
-  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 3rem; }
-  .hero h1 { max-width: 13ch; font-size: clamp(3.65rem, 9vw, 6rem); }
-  .hero-figure { max-width: 55rem; }
 }
 @media (max-width: 640px) {
   .masthead-content { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: .65rem; }
   .masthead nav { grid-area: 2 / 1 / auto / -1; margin: 0; }
   .masthead [data-theme-control] { grid-area: 1 / 2; }
   .masthead nav, .footer nav { gap: .4rem 1rem; }
-  .hero h1 { font-size: clamp(3.2rem, 12vw, 4.45rem); }
-  .split, .method-flow, .demo-shell, .diagram-flow, .diagram-flow.decision { grid-template-columns: minmax(0,1fr); }
-  .method-flow li { border-top: 1px solid var(--border); padding: .85rem; }
+  .split, .demo-shell { grid-template-columns: minmax(0,1fr); }
   .demo-rail { border-inline-end: 0; border-bottom: 1px solid var(--border); }
   .demo-rail nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .demo-rail nav button { padding: .55rem .4rem; }
-  .demo-toolbar form { max-width: none; }
-  .diagram-flow li:not(:last-child)::after { content: "↓"; right: auto; left: .75rem; top: auto; bottom: -1.2rem; }
+  .demo-toolbar form { min-width: 0; max-width: 100%; }
 }

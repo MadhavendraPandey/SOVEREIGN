@@ -8,6 +8,6 @@
 | Trust model | One trusted host with plaintext HTTP on loopback. The platform trusts the local OS and existing model service. Audit chain verification depends on separate custody of checkpoints. |
 | Data and workflows | Synthetic, text-first maintenance administration. The only governed write creates a local work order. Departments and suppliers are descriptive evidence. Historical lineage starts at the migration baseline. |
 | Operations | Account and deployment changes remain operator-managed. Model availability is observed on demand. Live output requires compatible local artifacts and may abstain or fail gracefully. |
-| Publication | The owner has yet to select a public licence for original materials. Review rights for model-backed media before publishing and approve every external release explicitly. |
+| Publication | Eligible original materials are Apache 2.0. The public site and v0.1.0 release use the reviewed assets and public synthetic fixtures. Model licences and rights to model-backed media are separate. |
 
 The package supports local portfolio demonstration. Production deployment, certification and procurement suitability remain outside the verified scope. [Acceptance](../../ACCEPTANCE.md) · [Threat model](../../THREAT_MODEL.md) · [Licensing](../../LICENSING.md)

@@ -21,6 +21,7 @@ SOVEREIGN is a single-laptop portfolio demonstration for invented industrial and
 | R-15 | Product navigation | Open an authorized workspace directly on sign-in. Switch among authorized organisations and search their permitted catalogue, evidence, workflow and audit records from the header. |
 | R-16 | Reporting and lineage | Generate deterministic scoped reports with identity and timestamp, and connect current records to revisions, import receipts, decisions and audit evidence. |
 | R-17 | Workspace operations | Inspect agent permissions, local model status and effective access. Retain notification read state while rechecking the underlying event scope. |
+| R-18 | Public product experience | Serve an independent, accessible GitHub Pages presentation with an inspectable synthetic ontology, guided governance workflow, scenario discovery, capability pages and searchable technical documentation. Keep live inference, permissions and write effects in the native application. |
 
 Fixtures are the only input during the demonstration. Use schema-versioned data, deterministic IDs and separate visibility compartments. Installation must use the [Windows lock](docs/architecture/windows-cp313.lock). Changes to installed hardware, OS security controls, unrelated personal services and model files are outside project scope.
 
