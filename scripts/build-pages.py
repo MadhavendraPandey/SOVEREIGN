@@ -1,6 +1,7 @@
 """Build the static Pages artifact from reviewed site files and public fixture fields."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -50,11 +51,19 @@ def build(output):
         shutil.copyfile(ROOT / "sovereign/static" / name, assets / name)
     for name in ("operations.png", "knowledge-graph.png", "reports.png"):
         shutil.copyfile(ROOT / "docs/screenshots/preview" / name, assets / name)
+    font_source = ROOT / "sovereign/static/fonts"
+    digests = {}
+    for line in (font_source / "SHA256SUMS").read_text(encoding="ascii").splitlines():
+        digest, filename = line.split()
+        digests[filename] = digest
     for name in FONTS:
         for suffix in (".ttf", "-OFL.txt"):
             filename = name + suffix
-            shutil.copyfile(ROOT / "sovereign/static/fonts" / filename, fonts / filename)
-    (output / "demo-data.json").write_text(json.dumps(fixtures, indent=2), encoding="utf-8")
+            content = (font_source / filename).read_bytes()
+            if hashlib.sha256(content).hexdigest() != digests[filename]:
+                raise ValueError(f"Font or licence checksum mismatch: {filename}")
+            (fonts / filename).write_bytes(content)
+    (output / "demo-data.json").write_text(json.dumps(fixtures, indent=2), encoding="utf-8", newline="\n")
     (output / ".nojekyll").touch()
 
 
