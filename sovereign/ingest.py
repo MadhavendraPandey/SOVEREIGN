@@ -4,7 +4,7 @@ from .chunks import MAX_CHUNKS, replace_chunks
 from .db import canonical, transaction
 from .document_policy import check_document
 from .errors import Problem, missing
-from .identity import COMPARTMENTS, IDENTIFIER, digest, record_event, scope
+from .identity import COMPARTMENTS, IDENTIFIER, digest, record_event, scope, session_account
 
 KEYS = {"schema_version", "synthetic", "domain", "objects", "edges", "sources"}
 OBJECT_TYPES = {"facility", "equipment", "document"}
@@ -20,6 +20,9 @@ def conflict():
 
 
 def parse(raw):
+    def reject_constant(value):
+        raise invalid()
+
     def unique(pairs):
         result = dict(pairs)
         if len(result) != len(pairs):
@@ -27,7 +30,7 @@ def parse(raw):
         return result
 
     try:
-        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=reject_constant)
     except (ValueError, RecursionError):
         raise invalid() from None
 
@@ -106,11 +109,13 @@ def get_object(db, domain, identifier, groups, account):
     row = db.execute(
         "SELECT * FROM objects WHERE domain = ? AND id = ?", (domain, identifier),
     ).fetchone()
-    if row is None:
+    if row is None or row["compartment"] not in groups:
         raise invalid()
-    permitted(row["compartment"], groups)
     if account is not None:
-        check_document(db, domain, identifier, account)
+        try:
+            check_document(db, domain, identifier, account)
+        except Problem:
+            raise invalid() from None
     return row
 
 
@@ -199,8 +204,10 @@ def save_source(db, domain, row, groups, account):
     replace_chunks(db, domain, row["id"], row["revision"], row["text"])
 
 
-def import_records(db, domain, payload, actor, request_id, *, bootstrap=False):
+def import_records(db, domain, payload, actor, request_id, *, bootstrap=False, credential=None):
     with transaction(db, write=True):
+        if credential is not None and session_account(db, credential, touch=False) != actor:
+            raise Problem(401, "authentication_required", "Sign-in is required.")
         groups = COMPARTMENTS if bootstrap else scope(db, actor, domain, "import").compartments
         validate(payload, domain)
         # A domain importer may submit a partially scoped batch. Check the referenced

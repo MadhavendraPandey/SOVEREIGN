@@ -33,15 +33,8 @@ def body(required, optional=()):
     return data
 
 
-def register(app, assistant, token, identity, verify_csrf, digest):
+def register(app, assistant, token, identity, mutation, signal):
     base = "/api/v1/domains/<domain>/ai"
-
-    def mutation():
-        with connect(assistant.database) as db:
-            user_token = token()
-            identity(db)
-            verify_csrf(db, "session:" + digest(user_token), request.headers.get("X-CSRF-Token"), 1800)
-            return user_token
 
     @app.get("/api/v1/ai/models")
     def models():
@@ -104,6 +97,10 @@ def register(app, assistant, token, identity, verify_csrf, digest):
         @stream_with_context
         def events():
             for kind, event in assistant.events(credential, domain, sid, data["question"], request_id):
+                if kind == "error":
+                    signal(event["code"])
+                elif kind == "done" and event["outcome"] == "invalid_output":
+                    signal("invalid_model_output")
                 yield f"event: {kind}\ndata: {json.dumps(event, ensure_ascii=True)}\n\n"
 
         return Response(events(), mimetype="text/event-stream",

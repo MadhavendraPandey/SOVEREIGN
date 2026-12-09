@@ -16,7 +16,7 @@ class ReadTool:
     call: Callable
 
 
-def register(app, workflows, credential):
+def register(app, workflows, credential, signal):
     registry = {
         "list_workflows": ReadTool(
             {"name": "list_workflows", "description": "List workflows permitted for the current operator.",
@@ -38,6 +38,7 @@ def register(app, workflows, credential):
         if error is None:
             body["result"] = result
         else:
+            signal("mcp_request_denied")
             body["error"] = {"code": error[0], "message": error[1]}
         return body, status
 
@@ -67,13 +68,14 @@ def register(app, workflows, credential):
             message = parse(raw)
         except Problem:
             return response(None, error=(-32700, "Invalid JSON."), status=400)
-        if (not isinstance(message, dict) or message.get("jsonrpc") != "2.0"
+        if (not isinstance(message, dict) or message.keys() - {"jsonrpc", "method", "params", "id"}
+                or message.get("jsonrpc") != "2.0"
                 or not isinstance(message.get("method"), str)):
             return response(None, error=(-32600, "Invalid request."), status=400)
         if "id" not in message:
             return "", 202
         rid = message["id"]
-        if type(rid) not in (str, int):
+        if type(rid) not in (str, int) or (isinstance(rid, str) and len(rid) > 128):
             return response(None, error=(-32600, "Invalid request ID."), status=400)
         method = message["method"]
         parameters = message.get("params", {})
@@ -94,10 +96,11 @@ def register(app, workflows, credential):
         valid = isinstance(args, dict) and ((name == "list_workflows" and not args) or
             (name == "get_workflow_run" and args.keys() == {"run_id"} and isinstance(args["run_id"], str)
              and 1 <= len(args["run_id"]) <= 64))
-        if tool is None or not valid:
+        if tool is None or not valid or parameters.keys() - {"name", "arguments", "_meta"}:
             return response(rid, error=(-32602, "Tool or arguments unavailable."))
         try:
             result = tool.call(token, domain, args)
         except Problem:
+            signal("mcp_resource_unavailable")
             return response(rid, {"isError": True, "content": [{"type": "text", "text": "Resource unavailable."}]})
         return response(rid, {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]})

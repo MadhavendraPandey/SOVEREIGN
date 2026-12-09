@@ -1,4 +1,4 @@
-# Phase 1 HTTP API
+# Local HTTP API
 
 The default origin is `http://127.0.0.1:8765`. The server matches the Host header against the configured literal origin. Pass the same Origin on browser mutations. Keep a separate cookie jar for each account.
 
@@ -14,6 +14,9 @@ The default origin is `http://127.0.0.1:8765`. The server matches the Host heade
 | GET `/api/v1/domains/{domain}/objects/{id}` | Browse capability and compartment | 200 with `root`, `nodes`, `edges` and current source metadata. Optional `depth` is 0–2, default 2. |
 | GET `/api/v1/domains/{domain}/sources/{id}/{revision}` | Browse capability and scope across source, endpoints and edge | 200 with `id`, `revision`, `title`, `text`, `digest`, `document_id` and `asset_id` |
 | POST `/api/v1/domains/{domain}/imports` | Importer capability, relevant grants, session and CSRF token | 201 with `digest` and `replayed:false`. Exact replay returns 200 and `replayed:true`. |
+| GET `/api/v1/domains/{domain}/security/events` | Auditor role, current domain membership and general grant | 200 with `domain` and daily `items` containing `day`, `category` and `total`. Unauthorized requests receive the generic 404. |
+
+Login accepts exactly the declared fields and an 8 KiB body. Authenticated import, AI mutations, workflow mutations and MCP posts share 240 admissions per account per 60-second window across sessions. Excess requests return 429. Existing login limits apply before password hashing. MCP tool denials and invalid AI stream outcomes also generate security signals when their transport status is 200.
 
 Send the signed token in `X-CSRF-Token` on POST. Login challenges expire in 10 minutes. Session CSRF tokens expire in 30 minutes. Private responses carry `Cache-Control: no-store`. IDs in paths are case-sensitive. Logs and responses share an `X-Request-ID` header for correlation.
 

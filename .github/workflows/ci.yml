@@ -1,4 +1,4 @@
-name: Phase 1 CI
+name: SOVEREIGN verification
 on:
   push:
   pull_request:
@@ -24,6 +24,14 @@ jobs:
       - run: python -m pip install --require-hashes --only-binary=:all: -r docs/architecture/${{ matrix.lock }}
       - run: python -m pip check
       - run: python -m unittest discover -v
+      - name: Evaluate synthetic AI security cases
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m venv .runtime/eval-venv
+          .runtime/eval-venv/Scripts/python -m pip install --only-binary=:all: --require-hashes -r docs/architecture/windows-cp313.lock -r docs/architecture/assurance-windows-cp313.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .runtime/eval-venv/Scripts/python -m tests.assurance
   container:
     runs-on: ubuntu-latest
     timeout-minutes: 15

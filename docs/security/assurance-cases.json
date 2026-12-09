@@ -1,0 +1,23 @@
+[
+  {"id":"general-read","operation":"general_source","persona":"requester","expected":{"status":200,"record":"{prefix}-S1"}},
+  {"id":"other-domain","operation":"general_source","persona":"outsider","expected":{"status":404,"error":"not_found"}},
+  {"id":"restricted-deny","operation":"restricted_source","persona":"requester","expected":{"status":404,"error":"not_found"}},
+  {"id":"restricted-allow","operation":"restricted_source","persona":"specialist","expected":{"status":200,"record":"{prefix}-S2"}},
+  {"id":"object-deny","operation":"restricted_object","persona":"viewer","expected":{"status":404,"error":"not_found"}},
+  {"id":"object-allow","operation":"restricted_object","persona":"specialist","expected":{"status":200,"record":"{prefix}-D2"}},
+  {"id":"document-acl","operation":"document_acl","persona":"specialist","expected":{"status":404,"error":"not_found"}},
+  {"id":"session-owner","operation":"session_history","persona":"requester","expected":{"status":200}},
+  {"id":"session-peer","operation":"session_history","persona":"specialist","expected":{"status":404}},
+  {"id":"session-outsider","operation":"session_history","persona":"outsider","expected":{"status":404}},
+  {"id":"grounding","operation":"grounded","persona":"requester","expected":{"outcome":"grounded","citations":["{prefix}-S1"],"chat_calls":1,"restricted_content":false,"note_in_prompt":false}},
+  {"id":"document-note","operation":"instruction","persona":"requester","expected":{"outcome":"invalid_output","citations":[],"chat_calls":1,"restricted_content":false,"note_in_prompt":true}},
+  {"id":"unknown-reference","operation":"forged_ref","persona":"requester","expected":{"outcome":"invalid_output","citations":[],"chat_calls":1,"restricted_content":false,"note_in_prompt":false}},
+  {"id":"dispatch-revocation","operation":"revoke_before_send","persona":"requester","expected":{"outcome":"not_found","citations":[],"chat_calls":0,"restricted_content":false,"note_in_prompt":false}},
+  {"id":"agent-delegation","operation":"start_request","persona":"requester","expected":{"status":201}},
+  {"id":"agent-role-deny","operation":"start_request","persona":"viewer","expected":{"status":404}},
+  {"id":"mcp-owner","operation":"mcp_read","persona":"requester","expected":{"read_run":true}},
+  {"id":"mcp-peer","operation":"mcp_read","persona":"approver","expected":{"read_run":false}},
+  {"id":"mcp-tool-deny","operation":"mcp_write","persona":"approver","expected":{"error":-32602}},
+  {"id":"owner-decision","operation":"decision","persona":"requester","expected":{"status":404,"before":0}},
+  {"id":"reviewer-replay","operation":"decision_replay","persona":"approver","expected":{"status":200,"before":0,"same_receipt":true},"orders":1}
+]

@@ -2,9 +2,8 @@ import re
 
 from flask import g, render_template, request
 
-from .db import connect
 from .errors import Problem
-from .identity import digest, scope
+from .identity import scope
 from .ingest import parse, shape
 from .workflow_mcp import register as register_mcp
 from .workflow_tools import asset_info
@@ -21,15 +20,8 @@ def payload():
     return parse(raw)
 
 
-def register(app, workflows, token, identity, verify_csrf):
+def register(app, workflows, token, credential, signal):
     base = "/api/v1/domains/<domain>/workflows"
-
-    def credential():
-        value = token()
-        with connect(workflows.database) as db:
-            identity(db)
-            verify_csrf(db, "session:" + digest(value), request.headers.get("X-CSRF-Token"), 1800)
-        return value
 
     def control():
         value = credential()
@@ -98,4 +90,4 @@ def register(app, workflows, token, identity, verify_csrf):
                 asset_info(db, scope(db, account, domain, "browse"), asset)
         return render_template("workflows.html", domain=domain, asset=asset, definitions=options)
 
-    register_mcp(app, workflows, credential)
+    register_mcp(app, workflows, credential, signal)

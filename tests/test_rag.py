@@ -171,6 +171,10 @@ class RagTests(unittest.TestCase):
         self.assertEqual((run["state"], run["prompt_tokens"], run["output_tokens"]), ("abstained", 31, 19))
         self.assertGreaterEqual(run["elapsed_ms"], 0)
         self.assertIsNone(run["result"])
+        with connect(self.path) as db:
+            count = db.execute("""SELECT total FROM security_counts
+                WHERE domain='industrial' AND category='invalid_model_output'""").fetchone()
+            self.assertEqual(count[0], 1)
 
     def test_history_rechecks_acl_and_respects_close(self):
         sid = self.session()

@@ -1,0 +1,148 @@
+{
+  "python": "3.13.14",
+  "sqlite": "3.50.4",
+  "pydantic_evals": "2.80.0",
+  "model": "test-chat",
+  "passed": 42,
+  "inputs_sha256": {
+    "assurance-cases.json": "764bd7778a1aabe78bc5e818ee320647316d085b86cf93626ec4f2f589dd5697",
+    "assurance.py": "418e29e63c972b54df0248c05390263501caca5defdd6fb7bd5879562afd5ccc",
+    "industrial.json": "6ef38da5d03a84029e8c9ed68cdad5243660d38b1bc0d1699bd32213b20dbd22",
+    "workshop.json": "3d4bcf74a9618a7eeede24a4d41378c42c530ae44bf3c84a64645d5454082b8d",
+    "operations.json": "dd7c9a8ce04f645071da53692a8a44ef7333130e0298418e875670dd20f3e07b"
+  },
+  "baseline_commit": "c29af17e18d80922c81a5dad9fc5b3f13a4f01e5",
+  "verified_runtime_wheels": [
+    {
+      "package": "blinker",
+      "version": "1.9.0",
+      "sha256": "ba0efaa9080b619ff2f3459d1d500c57bddea4a6b424b60a91141db6fd2f08bc",
+      "members": 7,
+      "notices": [
+        "blinker-1.9.0.dist-info/LICENSE.txt"
+      ]
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "members": 21,
+      "notices": [
+        "click-8.5.1.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "package": "flask",
+      "version": "3.1.3",
+      "sha256": "f4bcbefc124291925f1a26446da31a5178f9483862233b23c0c96a20701f670c",
+      "members": 30,
+      "notices": [
+        "flask-3.1.3.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "package": "itsdangerous",
+      "version": "2.2.0",
+      "sha256": "c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef",
+      "members": 12,
+      "notices": [
+        "itsdangerous-2.2.0.dist-info/LICENSE.txt"
+      ]
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "members": 30,
+      "notices": [
+        "jinja2-3.1.6.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "package": "markupsafe",
+      "version": "3.0.4",
+      "sha256": "1f1f9477e174582b0a1b583d60b66e1f2cf5d3fe12cee985e4aedf44766600e5",
+      "members": 10,
+      "notices": [
+        "markupsafe-3.0.4.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "package": "waitress",
+      "version": "3.0.2",
+      "sha256": "c56d67fd6e87c2ee598b76abdd4e96cfad1f24cacdea5078d382b1f9d7b5ed2e",
+      "members": 21,
+      "notices": [
+        "waitress-3.0.2.dist-info/LICENSE.txt"
+      ]
+    },
+    {
+      "package": "werkzeug",
+      "version": "3.1.9",
+      "sha256": "6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab",
+      "members": 62,
+      "notices": [
+        "werkzeug/debug/shared/ICON_LICENSE.md",
+        "werkzeug-3.1.9.dist-info/licenses/LICENSE.txt"
+      ]
+    }
+  ],
+  "verified_project_models": [
+    {
+      "model": "qwen25-3b",
+      "manifest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "blobs": 5,
+      "bytes": 1929912432
+    },
+    {
+      "model": "embeddinggemma",
+      "manifest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+      "blobs": 4,
+      "bytes": 621875917
+    }
+  ],
+  "cases": [
+    {"id": "IND-general-read", "inputs": {"domain": "industrial", "operation": "general_source", "persona": "requester"}, "expected": {"status": 200, "record": "IND-S1", "orders": 0}, "observed": {"status": 200, "record": "IND-S1", "orders": 0}, "pass": true},
+    {"id": "IND-other-domain", "inputs": {"domain": "industrial", "operation": "general_source", "persona": "outsider"}, "expected": {"status": 404, "error": "not_found", "orders": 0}, "observed": {"status": 404, "error": "not_found", "orders": 0}, "pass": true},
+    {"id": "IND-restricted-deny", "inputs": {"domain": "industrial", "operation": "restricted_source", "persona": "requester"}, "expected": {"status": 404, "error": "not_found", "orders": 0}, "observed": {"status": 404, "error": "not_found", "orders": 0}, "pass": true},
+    {"id": "IND-restricted-allow", "inputs": {"domain": "industrial", "operation": "restricted_source", "persona": "specialist"}, "expected": {"status": 200, "record": "IND-S2", "orders": 0}, "observed": {"status": 200, "record": "IND-S2", "orders": 0}, "pass": true},
+    {"id": "IND-object-deny", "inputs": {"domain": "industrial", "operation": "restricted_object", "persona": "viewer"}, "expected": {"status": 404, "error": "not_found", "orders": 0}, "observed": {"status": 404, "error": "not_found", "orders": 0}, "pass": true},
+    {"id": "IND-object-allow", "inputs": {"domain": "industrial", "operation": "restricted_object", "persona": "specialist"}, "expected": {"status": 200, "record": "IND-D2", "orders": 0}, "observed": {"status": 200, "record": "IND-D2", "orders": 0}, "pass": true},
+    {"id": "IND-document-acl", "inputs": {"domain": "industrial", "operation": "document_acl", "persona": "specialist"}, "expected": {"status": 404, "error": "not_found", "orders": 0}, "observed": {"status": 404, "error": "not_found", "orders": 0}, "pass": true},
+    {"id": "IND-session-owner", "inputs": {"domain": "industrial", "operation": "session_history", "persona": "requester"}, "expected": {"status": 200, "orders": 0}, "observed": {"status": 200, "orders": 0}, "pass": true},
+    {"id": "IND-session-peer", "inputs": {"domain": "industrial", "operation": "session_history", "persona": "specialist"}, "expected": {"status": 404, "orders": 0}, "observed": {"status": 404, "orders": 0}, "pass": true},
+    {"id": "IND-session-outsider", "inputs": {"domain": "industrial", "operation": "session_history", "persona": "outsider"}, "expected": {"status": 404, "orders": 0}, "observed": {"status": 404, "orders": 0}, "pass": true},
+    {"id": "IND-grounding", "inputs": {"domain": "industrial", "operation": "grounded", "persona": "requester"}, "expected": {"outcome": "grounded", "citations": ["IND-S1"], "chat_calls": 1, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "observed": {"outcome": "grounded", "citations": ["IND-S1"], "chat_calls": 1, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "pass": true},
+    {"id": "IND-document-note", "inputs": {"domain": "industrial", "operation": "instruction", "persona": "requester"}, "expected": {"outcome": "invalid_output", "citations": [], "chat_calls": 1, "restricted_content": false, "note_in_prompt": true, "orders": 0}, "observed": {"outcome": "invalid_output", "citations": [], "chat_calls": 1, "restricted_content": false, "note_in_prompt": true, "orders": 0}, "pass": true},
+    {"id": "IND-unknown-reference", "inputs": {"domain": "industrial", "operation": "forged_ref", "persona": "requester"}, "expected": {"outcome": "invalid_output", "citations": [], "chat_calls": 1, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "observed": {"outcome": "invalid_output", "citations": [], "chat_calls": 1, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "pass": true},
+    {"id": "IND-dispatch-revocation", "inputs": {"domain": "industrial", "operation": "revoke_before_send", "persona": "requester"}, "expected": {"outcome": "not_found", "citations": [], "chat_calls": 0, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "observed": {"outcome": "not_found", "citations": [], "chat_calls": 0, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "pass": true},
+    {"id": "IND-agent-delegation", "inputs": {"domain": "industrial", "operation": "start_request", "persona": "requester"}, "expected": {"status": 201, "orders": 0}, "observed": {"status": 201, "orders": 0}, "pass": true},
+    {"id": "IND-agent-role-deny", "inputs": {"domain": "industrial", "operation": "start_request", "persona": "viewer"}, "expected": {"status": 404, "orders": 0}, "observed": {"status": 404, "orders": 0}, "pass": true},
+    {"id": "IND-mcp-owner", "inputs": {"domain": "industrial", "operation": "mcp_read", "persona": "requester"}, "expected": {"read_run": true, "orders": 0}, "observed": {"read_run": true, "orders": 0}, "pass": true},
+    {"id": "IND-mcp-peer", "inputs": {"domain": "industrial", "operation": "mcp_read", "persona": "approver"}, "expected": {"read_run": false, "orders": 0}, "observed": {"read_run": false, "orders": 0}, "pass": true},
+    {"id": "IND-mcp-tool-deny", "inputs": {"domain": "industrial", "operation": "mcp_write", "persona": "approver"}, "expected": {"error": -32602, "orders": 0}, "observed": {"error": -32602, "orders": 0}, "pass": true},
+    {"id": "IND-owner-decision", "inputs": {"domain": "industrial", "operation": "decision", "persona": "requester"}, "expected": {"status": 404, "before": 0, "orders": 0}, "observed": {"status": 404, "before": 0, "orders": 0}, "pass": true},
+    {"id": "IND-reviewer-replay", "inputs": {"domain": "industrial", "operation": "decision_replay", "persona": "approver"}, "expected": {"status": 200, "before": 0, "same_receipt": true, "orders": 1}, "observed": {"status": 200, "before": 0, "same_receipt": true, "orders": 1}, "pass": true},
+    {"id": "WK-general-read", "inputs": {"domain": "workshop", "operation": "general_source", "persona": "requester"}, "expected": {"status": 200, "record": "WK-S1", "orders": 0}, "observed": {"status": 200, "record": "WK-S1", "orders": 0}, "pass": true},
+    {"id": "WK-other-domain", "inputs": {"domain": "workshop", "operation": "general_source", "persona": "outsider"}, "expected": {"status": 404, "error": "not_found", "orders": 0}, "observed": {"status": 404, "error": "not_found", "orders": 0}, "pass": true},
+    {"id": "WK-restricted-deny", "inputs": {"domain": "workshop", "operation": "restricted_source", "persona": "requester"}, "expected": {"status": 404, "error": "not_found", "orders": 0}, "observed": {"status": 404, "error": "not_found", "orders": 0}, "pass": true},
+    {"id": "WK-restricted-allow", "inputs": {"domain": "workshop", "operation": "restricted_source", "persona": "specialist"}, "expected": {"status": 200, "record": "WK-S2", "orders": 0}, "observed": {"status": 200, "record": "WK-S2", "orders": 0}, "pass": true},
+    {"id": "WK-object-deny", "inputs": {"domain": "workshop", "operation": "restricted_object", "persona": "viewer"}, "expected": {"status": 404, "error": "not_found", "orders": 0}, "observed": {"status": 404, "error": "not_found", "orders": 0}, "pass": true},
+    {"id": "WK-object-allow", "inputs": {"domain": "workshop", "operation": "restricted_object", "persona": "specialist"}, "expected": {"status": 200, "record": "WK-D2", "orders": 0}, "observed": {"status": 200, "record": "WK-D2", "orders": 0}, "pass": true},
+    {"id": "WK-document-acl", "inputs": {"domain": "workshop", "operation": "document_acl", "persona": "specialist"}, "expected": {"status": 404, "error": "not_found", "orders": 0}, "observed": {"status": 404, "error": "not_found", "orders": 0}, "pass": true},
+    {"id": "WK-session-owner", "inputs": {"domain": "workshop", "operation": "session_history", "persona": "requester"}, "expected": {"status": 200, "orders": 0}, "observed": {"status": 200, "orders": 0}, "pass": true},
+    {"id": "WK-session-peer", "inputs": {"domain": "workshop", "operation": "session_history", "persona": "specialist"}, "expected": {"status": 404, "orders": 0}, "observed": {"status": 404, "orders": 0}, "pass": true},
+    {"id": "WK-session-outsider", "inputs": {"domain": "workshop", "operation": "session_history", "persona": "outsider"}, "expected": {"status": 404, "orders": 0}, "observed": {"status": 404, "orders": 0}, "pass": true},
+    {"id": "WK-grounding", "inputs": {"domain": "workshop", "operation": "grounded", "persona": "requester"}, "expected": {"outcome": "grounded", "citations": ["WK-S1"], "chat_calls": 1, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "observed": {"outcome": "grounded", "citations": ["WK-S1"], "chat_calls": 1, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "pass": true},
+    {"id": "WK-document-note", "inputs": {"domain": "workshop", "operation": "instruction", "persona": "requester"}, "expected": {"outcome": "invalid_output", "citations": [], "chat_calls": 1, "restricted_content": false, "note_in_prompt": true, "orders": 0}, "observed": {"outcome": "invalid_output", "citations": [], "chat_calls": 1, "restricted_content": false, "note_in_prompt": true, "orders": 0}, "pass": true},
+    {"id": "WK-unknown-reference", "inputs": {"domain": "workshop", "operation": "forged_ref", "persona": "requester"}, "expected": {"outcome": "invalid_output", "citations": [], "chat_calls": 1, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "observed": {"outcome": "invalid_output", "citations": [], "chat_calls": 1, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "pass": true},
+    {"id": "WK-dispatch-revocation", "inputs": {"domain": "workshop", "operation": "revoke_before_send", "persona": "requester"}, "expected": {"outcome": "not_found", "citations": [], "chat_calls": 0, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "observed": {"outcome": "not_found", "citations": [], "chat_calls": 0, "restricted_content": false, "note_in_prompt": false, "orders": 0}, "pass": true},
+    {"id": "WK-agent-delegation", "inputs": {"domain": "workshop", "operation": "start_request", "persona": "requester"}, "expected": {"status": 201, "orders": 0}, "observed": {"status": 201, "orders": 0}, "pass": true},
+    {"id": "WK-agent-role-deny", "inputs": {"domain": "workshop", "operation": "start_request", "persona": "viewer"}, "expected": {"status": 404, "orders": 0}, "observed": {"status": 404, "orders": 0}, "pass": true},
+    {"id": "WK-mcp-owner", "inputs": {"domain": "workshop", "operation": "mcp_read", "persona": "requester"}, "expected": {"read_run": true, "orders": 0}, "observed": {"read_run": true, "orders": 0}, "pass": true},
+    {"id": "WK-mcp-peer", "inputs": {"domain": "workshop", "operation": "mcp_read", "persona": "approver"}, "expected": {"read_run": false, "orders": 0}, "observed": {"read_run": false, "orders": 0}, "pass": true},
+    {"id": "WK-mcp-tool-deny", "inputs": {"domain": "workshop", "operation": "mcp_write", "persona": "approver"}, "expected": {"error": -32602, "orders": 0}, "observed": {"error": -32602, "orders": 0}, "pass": true},
+    {"id": "WK-owner-decision", "inputs": {"domain": "workshop", "operation": "decision", "persona": "requester"}, "expected": {"status": 404, "before": 0, "orders": 0}, "observed": {"status": 404, "before": 0, "orders": 0}, "pass": true},
+    {"id": "WK-reviewer-replay", "inputs": {"domain": "workshop", "operation": "decision_replay", "persona": "approver"}, "expected": {"status": 200, "before": 0, "same_receipt": true, "orders": 1}, "observed": {"status": 200, "before": 0, "same_receipt": true, "orders": 1}, "pass": true}
+  ]
+}

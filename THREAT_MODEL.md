@@ -22,3 +22,18 @@ Severity below is the impact if the control fails in this prototype. Gates refer
 | Process crash, full disk or shared service outage interrupts a workflow | Medium · availability | Atomic writes, offline browse, interrupted-job terminal state, bounded timeouts and verified restore. | AC-06/07/09/10. A lone laptop remains a single failure domain. |
 
 Reassess threats when adding a connector, new action, remote user, new model endpoint, semantic index or operating-system identity boundary. Record affected assets, control owner, new regression case and residual risk before enabling the change.
+
+## Phase 5 review · 9 December 2026
+
+The review included browser templates and scripts, cookie and CSRF issuance, HTTP routes, MCP, CLI administration and imports, scoped catalogue and retrieval SQL, model dispatch and output validation, workflow definitions and tool execution, approval and recovery transactions, migrations, audit and packaging. Two additional boundaries are the domain auditor receiving general-classification signal counts and the isolated evaluation environment receiving only synthetic records.
+
+| Threat or failure | Enforced control | Residual exposure |
+|---|---|---|
+| Browser session spawns repeated expensive operations across interfaces | Shared persistent account budget across AI, workflow, MCP and import mutations, plus existing concurrency and object limits | Multiple accounts and ordinary HTTP reads still consume host capacity. |
+| Hidden import reference is distinguishable by its failure response | Scoped references to absent, disallowed compartment and document-ACL objects return the same invalid-reference response | Timing and namespace collisions when creating new IDs remain outside this comparison. |
+| A tool failure appears successful to transport monitoring | Record server-defined MCP denials and AI stream failures at the protocol boundary. Effective tool authority is the intersection of operator and static agent policy. | Aggregates show policy signals. Human investigation still needs the operator log. |
+| A service identity or model claims reviewer authority | Client inputs cannot assign tool authority. Tool outcomes carry an agent identity. Decisions require an active, independently authorized human session. | An approved but semantically poor action remains possible. |
+| An older backup removes administrative events | Verify each hash and compare the chain against a separately saved sequence and digest. Workflow audit also binds staged proposal digests. | Legacy records acquire their first integrity baseline at migration. The holder of the DB and every checkpoint can rewrite them. |
+| Developer tools or model copies change | Hash-lock separate wheel sets, inspect notices, compare installed runtime files and hash model manifests and blobs offline. | These checks depend on trusted locks, registry, interpreter and host. Integrity alone cannot establish model quality. |
+
+The application regression suite and case-by-case outcomes are recorded in the [Phase 5 findings](docs/security/phase-5.md).

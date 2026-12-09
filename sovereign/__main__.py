@@ -1,5 +1,6 @@
 import argparse
 import getpass
+import json
 import logging
 import os
 import secrets
@@ -16,6 +17,7 @@ from .db import connect, migrate, transaction
 from .document_policy import set_readers
 from .errors import Problem
 from .http import create_app
+from .security_audit import verify_ledger
 from .workflow_tools import seed_inventory
 from .identity import COMPARTMENTS, FIXTURE_DOMAINS, IDENTIFIER, ROLES, apply_membership, record_event
 
@@ -84,6 +86,8 @@ def main():
     parser = argparse.ArgumentParser(description="SOVEREIGN local operations platform")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate", help="Initialize or upgrade the configured database.")
+    audit = sub.add_parser("security-report", help="Verify the administrative ledger and summarize security signals.")
+    audit.add_argument("--checkpoint", help="Previously saved sequence:SHA256 checkpoint.")
     web = sub.add_parser("serve", help="Start Waitress on the local interface.")
     web.add_argument("--container", action="store_true", help="Bind inside the deployment container.")
     seed = sub.add_parser("seed", help="Import a built-in synthetic fixture.")
@@ -117,6 +121,13 @@ def main():
         settings = Settings.load()
         if args.command == "migrate":
             migrate(settings.database)
+        elif args.command == "security-report":
+            with connect(settings.database) as db, transaction(db):
+                report = verify_ledger(db, args.checkpoint)
+                report["signals"] = [dict(row) for row in db.execute(
+                    """SELECT day,domain,category,total FROM security_counts WHERE day>=date('now','-89 days')
+                       ORDER BY day DESC,domain,category""")]
+                print(json.dumps(report, indent=2))
         elif args.command == "serve":
             host = "0.0.0.0" if args.container else "127.0.0.1"
             serve(create_app(settings), host=host, port=settings.port, threads=4,

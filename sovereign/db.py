@@ -7,7 +7,7 @@ from pathlib import Path
 from .chunks import backfill
 
 MIGRATIONS = Path(__file__).with_name("migrations")
-SCHEMA = 3
+SCHEMA = 4
 
 
 @contextmanager
@@ -55,6 +55,9 @@ def migrate(path):
                     raise RuntimeError("Incomplete migration statement.")
                 if number == 2:
                     backfill(db)
+                if number == 4:
+                    from .security_audit import seal_existing
+                    seal_existing(db)
                 db.execute(f"PRAGMA user_version = {number}")
             db.execute(
                 "INSERT OR IGNORE INTO application_settings VALUES ('csrf_key', ?)",

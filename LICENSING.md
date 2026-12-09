@@ -1,5 +1,7 @@
 # Licensing and provenance
 
+Phase 5 adds a Windows-only developer profile for Pydantic Evals 2.80.0. The 23 evaluation wheels have a separate SHA-256 lock. The application and container use the existing eight runtime wheels. The evaluation uses original synthetic cases and the framework's exact-match evaluator. Package-level terms and file-level notice paths accompany the evidence. [Developer lock](docs/architecture/assurance-windows-cp313.lock) · [Notice inventory](docs/security/evaluation-notices.md)
+
 **Distribution boundary.** This phase contains original planning text, invented JSON records and a hash manifest. It includes no upstream source, model weights, corporate logos or copied product UI. The owner has not selected a public licence for original SOVEREIGN material. Make that decision before distributing the project with reuse permissions.
 
 | Selected item | Finding | Handling |

@@ -15,7 +15,7 @@ Each row links a user requirement to its architectural owner, delivery phase and
 | R-09 · Human approval and workflows | Transaction coordinator and approval queue | AC-09 | 3 |
 | R-10 · Audit logging | Transactional audit and checkpoint verifier | AC-10 | 3 |
 | R-11 · AI observability | Local traces and scoped audit views | AC-11 | 2 |
-| R-12 · Defensive evaluation | Synthetic evaluation suite | AC-12 | 4 |
+| R-12 · Defensive evaluation | [Fixed Pydantic Evals cases and application regressions](../security/phase-5.md) | AC-12 | 5 |
 | R-13 · Operator interface and demonstrations | Flask routes, Jinja templates and accessible controls | AC-13 | 4 |
 | R-14 · Offline operation and laptop limits | Offline packaging and measured capacity | AC-14 | 4 |
 

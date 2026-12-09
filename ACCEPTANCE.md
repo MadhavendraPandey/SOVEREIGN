@@ -34,7 +34,8 @@ The Phase 1 scope of AC-01 through AC-04 passed locally on Windows and Linux. Se
 | AC-08 | Passed for the implemented work-order action. Unknown steps and arguments, cross-domain requests, unpermitted actors and invalid model drafts had zero operational effects. Real model drafts stayed pending until independent approval. |
 | AC-09 | Passed. Covered self-approval, expiry, changed digest, stale target or evidence, revocation, 20 concurrent pairs with replay, rollback and recovery. |
 | AC-10 | Passed for workflow audit. Verified transactional decision and request-ID linkage, rollback, backup and chain-head comparison, edited event detection and owner-scoped access. |
-| AC-12–AC-14 | Final portfolio-scale review remains pending. |
+| AC-12 | Passed locally on schema 004. All 42 fixed synthetic cases matched their independent expectations. Covered both domains, model-bound canaries, authority changes, malformed output and replay. [Evidence and controls](docs/security/phase-5.md) |
+| AC-13–AC-14 | Final interface and disconnected capacity review remains pending. |
 
 For recall@4, use one required source revision per labeled question and count each question once. Freeze questions before tuning. Have a reviewer check that every asserted fact is supported by the cited revision, including dates and equipment ID. Report abstentions separately from service failures. Repeat the live run three times and report each run. Functional quality thresholds apply to each run. Split deterministic adapter tests from live model results. Security failures block promotion even when average quality passes.
 

@@ -1,14 +1,13 @@
-# Project state · 8 December 2026
+# Project state · 9 December 2026
 
-**Current milestone.** Phase 4 agent orchestration and operational workflows is implemented and verified. [Roadmap](ROADMAP.md)
+**Current milestone.** Phase 5 cybersecurity, governance and AI security assurance is implemented. The local application passed the fixed policy evaluation and regression suite. [Phase 5 evidence](docs/security/phase-5.md) · [Roadmap](ROADMAP.md)
 
-| Topic | State |
+| Topic | Observed state |
 |---|---|
-| Implemented | Five versioned agents covering maintenance assessment, stock availability, document compliance, maintenance requests and administrative reporting. The workflow console, API and local read-only MCP endpoint share server-side authorization. |
-| Governance | Each run intersects the agent's permissions and classification ceiling with the operator's current scope. The server binds proposals to exact content, including evidence versions, target version, requester, expiry and the model digest when used. Only a separate authorized reviewer can trigger the transactional work-order write. |
-| Durability | SQLite schema 003 persists workflow steps, leases, recovery attempts, proposals, decisions and one hash-chained audit trail per run. Cancellation fences off in-flight results. Approvals and retry receipts survive reopen. |
-| Verification | All 59 tests passed on Windows. The live Waitress run completed all five workflows in both domains. It used a real local model for both drafts and created exactly two independently approved work orders. Twenty pairs of concurrent approvals produced twenty single effects in the automated test. [Evidence](docs/benchmarks/workflows.md) |
-| Acceptance | AC-08 through AC-10 passed for the workflow milestone. Phase 3 answer-quality gate AC-06 remains open at 14/20 correct answers and 9/10 correct abstentions. Hosted CI and the final capacity and disconnected deployment protocol remain pending. [Acceptance](ACCEPTANCE.md) |
-| Scope | Synthetic equipment, documents and stock only. Model drafts may choose a bounded maintenance category. Work orders are local administrative records. Reports are structured records in the console and API. |
+| Application | Five versioned agents operate on synthetic equipment, maintenance documents, stock and administrative work orders across two domains. API, browser, and read-only MCP use server-owned identity and scoped services. |
+| Governance | Role, domain, compartment, document allowlist, object ownership and agent tool limits govern reads and actions. Work orders require a separately authorized human decision over the exact current proposal. |
+| Security changes | Schema 004 seals administrative audit records, records session changes atomically, and supports domain-scoped security counts. Authenticated mutations share an account budget. Login uses a closed input schema and scoped imports recheck the session in the write transaction. |
+| Local verification | 66/66 regression tests and 42/42 Pydantic Evals cases passed. Ten native Waitress workflows produced two independently approved work orders. Eight runtime wheels, 193 installed wheel members, two model manifests and nine model blobs verified. [Observed cases](docs/security/phase-5-results.json) |
+| Acceptance | AC-12 passed for the fixed synthetic cases. The configured inference API was unavailable for fresh live generation. Phase 3 AC-06 remains open at 14/20 correct answers and 9/10 correct abstentions. Hosted CI, final interface validation and disconnected capacity gates remain pending. [Acceptance](ACCEPTANCE.md) |
 
-[Workflow operation and MCP](docs/architecture/workflows.md) · [HTTP reference](docs/architecture/api-v1.md) · [Phase 3 verification](docs/benchmarks/rag.md)
+[Workflow and MCP design](docs/architecture/workflows.md) · [Threat model](THREAT_MODEL.md) · [Operator recovery](docs/security/operations.md)

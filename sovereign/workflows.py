@@ -217,7 +217,7 @@ class Workflows:
                 if tool.id == "stage_proposal":
                     proposal = self.propose(db, row, prior, deps, output, trace)
                     state = "awaiting_approval"
-                self.finish_step(db, row, account, tool, output, ctx.dependencies, state, started, trace)
+                self.finish_step(db, row, spec.agent.id, tool, output, ctx.dependencies, state, started, trace)
                 return {"id": rid, "state": state, "proposal": proposal}
         except sqlite3.Error as exc:
             issue = timed_out() if getattr(exc, "sqlite_errorcode", None) == sqlite3.SQLITE_INTERRUPT else None
@@ -229,7 +229,7 @@ class Workflows:
         self.fail_step(rid, lease, tool.id, issue.code, trace, started)
         raise issue
 
-    def finish_step(self, db, row, account, tool, output, dependencies, state, started, trace):
+    def finish_step(self, db, row, agent_id, tool, output, dependencies, state, started, trace):
         db.execute(
             """UPDATE workflow_tasks SET state='completed',elapsed_ms=?,outcome='ok',output=?,dependencies=?
                WHERE run_id=? AND ordinal=? AND state='running'""",
@@ -240,7 +240,7 @@ class Workflows:
             "UPDATE workflow_runs SET state=?,cursor=cursor+1,lease=NULL,lease_until=NULL,updated_at=? WHERE id=?",
             (state, now(), row["id"]),
         )
-        add_event(db, row["id"], account, "tool_completed", tool.id, trace)
+        add_event(db, row["id"], "agent:" + agent_id, "tool_completed", tool.id, trace)
 
     def fail_step(self, rid, lease, tool, outcome, trace, started):
         with connect(self.database) as db, transaction(db, write=True):
@@ -255,7 +255,8 @@ class Workflows:
                     "UPDATE workflow_runs SET state='failed',lease=NULL,lease_until=NULL,updated_at=? WHERE id=?",
                     (now(), rid),
                 )
-                add_event(db, rid, row["owner"], "tool_failed", tool + ":" + outcome, trace)
+                agent = definition(row["definition"]).agent.id
+                add_event(db, rid, "agent:" + agent, "tool_failed", tool + ":" + outcome, trace)
 
     def cancel(self, credential, domain, rid, trace):
         with self.authorized(credential, write=True) as (db, account):

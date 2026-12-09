@@ -15,9 +15,10 @@ from .assistant import Assistant
 from .config import MAX_BODY, Settings
 from .db import check_schema, connect, transaction
 from .errors import Problem, missing
-from .identity import authenticate, digest, list_domains, open_session, revoke, scope, session_account
-from .ingest import import_records, parse
+from .identity import admit_operation, authenticate, digest, list_domains, open_session, revoke, scope, session_account
+from .ingest import import_records, parse, shape
 from .ollama import Ollama, Registry
+from .security_audit import domain_report, record_event, report_signal
 from .workflows import Workflows
 
 COOKIE = "sovereign_session"
@@ -54,7 +55,8 @@ def create_app(settings=None, *, registry=None, model_client=None):
         })
         if request.endpoint not in {"health", "ready", "static"} or response.status_code >= 400:
             LOG.info(json.dumps({
-                "event": "request", "id": g.request_id, "method": request.method,
+                "event": "request", "id": g.request_id,
+                "method": request.method if request.method in {"GET", "HEAD", "POST", "DELETE", "OPTIONS"} else "other",
                 "endpoint": request.endpoint, "status": response.status_code,
                 "ms": round((time.perf_counter() - g.started) * 1000, 2),
             }))
@@ -62,6 +64,8 @@ def create_app(settings=None, *, registry=None, model_client=None):
 
     @app.errorhandler(Problem)
     def problem(error):
+        if error.status in (400, 401, 403, 404, 409, 413, 415, 422, 429) or error.code == "model_identity":
+            signal(error.code)
         if request.path.startswith("/api/"):
             return jsonify(error={"code": error.code, "message": error.message}), error.status
         return render_template("error.html", message=error.message, status=error.status), error.status
@@ -88,8 +92,12 @@ def create_app(settings=None, *, registry=None, model_client=None):
     def token():
         return request.cookies.get(COOKIE, "")
 
-    def identity(db):
-        account = session_account(db, token())
+    def signal(category):
+        domain = (request.view_args or {}).get("domain")
+        report_signal(settings.database, category, request.endpoint, g.request_id, token(), domain)
+
+    def identity(db, *, touch=True):
+        account = session_account(db, token(), touch=touch)
         if not account:
             raise Problem(401, "authentication_required", "Sign-in is required.")
         return account
@@ -97,9 +105,9 @@ def create_app(settings=None, *, registry=None, model_client=None):
     @contextmanager
     def read(domain):
         with connect(settings.database) as db:
-            account = identity(db)
+            identity(db)
             with transaction(db):
-                yield db, scope(db, account, domain, "browse")
+                yield db, scope(db, identity(db, touch=False), domain, "browse")
 
     def csrf(db):
         key = db.execute("SELECT value FROM application_settings WHERE key = 'csrf_key'").fetchone()
@@ -121,6 +129,14 @@ def create_app(settings=None, *, registry=None, model_client=None):
         if not request.is_json:
             raise Problem(415, "json_required", "Use application/json.")
         return request.get_data(cache=False)
+
+    def credential():
+        value = token()
+        with connect(settings.database) as db:
+            account = identity(db)
+            verify_csrf(db, "session:" + digest(value), request.headers.get("X-CSRF-Token"), 1800)
+            admit_operation(db, account)
+        return value
 
     @app.get("/healthz")
     def health():
@@ -153,9 +169,19 @@ def create_app(settings=None, *, registry=None, model_client=None):
     @app.post("/login")
     def login():
         html = request.path == "/login"
-        body = request.form if html else request.get_json() if request.is_json else None
-        if body is None or not hasattr(body, "get"):
-            raise Problem(400, "invalid_login", "Sign-in failed.")
+        request.max_content_length = 8192
+        try:
+            if html:
+                form = request.form
+                if any(len(form.getlist(key)) != 1 for key in form):
+                    raise ValueError()
+                body = form.to_dict()
+                shape(body, ("username", "password", "csrf"))
+            else:
+                body = parse(json_request())
+                shape(body, ("username", "password"))
+        except (Problem, ValueError):
+            raise Problem(400, "invalid_login", "Sign-in failed.") from None
         username, password = body.get("username"), body.get("password")
         if not isinstance(username, str) or not isinstance(password, str):
             raise Problem(400, "invalid_login", "Sign-in failed.")
@@ -169,7 +195,7 @@ def create_app(settings=None, *, registry=None, model_client=None):
             verify_csrf(db, "login:" + digest(request.cookies.get("sovereign_login", "")),
                         body.get("csrf") if html else request.headers.get("X-CSRF-Token"), 600)
             password_hash = authenticate(db, username, password)
-            session = open_session(db, username, password_hash, token())
+            session = open_session(db, username, password_hash, token(), g.request_id)
         response = redirect(url_for("home"), 303) if html else jsonify(account=username)
         response.set_cookie(COOKIE, session, httponly=True, samesite="Strict")
         response.delete_cookie("sovereign_login")
@@ -186,11 +212,12 @@ def create_app(settings=None, *, registry=None, model_client=None):
     @app.post("/logout")
     def logout():
         html = request.path == "/logout"
-        with connect(settings.database) as db:
-            identity(db)
+        with connect(settings.database) as db, transaction(db, write=True):
+            account = identity(db)
             verify_csrf(db, "session:" + digest(token()),
                         request.form.get("csrf") if html else request.headers.get("X-CSRF-Token"), 1800)
             revoke(db, token())
+            record_event(db, account, None, "session_closed", "session", g.request_id)
         response = redirect(url_for("login_challenge"), 303) if html else make_response("", 204)
         response.delete_cookie(COOKIE)
         return response
@@ -252,13 +279,18 @@ def create_app(settings=None, *, registry=None, model_client=None):
 
     @app.post("/api/v1/domains/<domain>/imports")
     def import_batch(domain):
+        value = credential()
         with connect(settings.database) as db:
             account = identity(db)
-            verify_csrf(db, "session:" + digest(token()), request.headers.get("X-CSRF-Token"), 1800)
             scope(db, account, domain, "import")
-            receipt = import_records(db, domain, parse(json_request()), account, g.request_id)
+            receipt = import_records(db, domain, parse(json_request()), account, g.request_id, credential=value)
         return receipt, 200 if receipt["replayed"] else 201
 
-    rag_http.register(app, assistant, token, identity, verify_csrf, digest)
-    workflow_http.register(app, Workflows(settings.database, assistant), token, identity, verify_csrf)
+    @app.get("/api/v1/domains/<domain>/security/events")
+    def security_events(domain):
+        with connect(settings.database) as db, transaction(db, write=True):
+            return domain_report(db, identity(db), domain)
+
+    rag_http.register(app, assistant, token, identity, credential, signal)
+    workflow_http.register(app, Workflows(settings.database, assistant), token, credential, signal)
     return app

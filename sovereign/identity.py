@@ -9,12 +9,13 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import transaction
 from .errors import Problem, missing
+from .security_audit import record_event
 
 ROLES = {
     "viewer": {"browse", "workflow_run"},
     "requester": {"browse", "workflow_run", "workflow_propose"},
     "approver": {"browse", "workflow_run", "workflow_decide"},
-    "auditor": set(),
+    "auditor": {"security_report"},
     "importer": {"import"},
 }
 FIXTURE_DOMAINS = frozenset({"industrial", "workshop"})
@@ -90,7 +91,7 @@ def authenticate(db, username, password):
     return password_hash
 
 
-def open_session(db, username, password_hash, prior):
+def open_session(db, username, password_hash, prior, request_id):
     now = int(time.time())
     token = secrets.token_urlsafe(32)
     with transaction(db, write=True):
@@ -106,6 +107,7 @@ def open_session(db, username, password_hash, prior):
         db.execute("INSERT INTO sessions VALUES (?, ?, ?, ?)",
                    (digest(token), username, now, now))
         db.execute("DELETE FROM login_limits WHERE bucket = ?", (digest(username),))
+        record_event(db, username, None, "session_opened", "session", request_id)
     return token
 
 
@@ -132,11 +134,22 @@ def revoke(db, token):
         db.execute("DELETE FROM sessions WHERE token_hash = ?", (digest(token),))
 
 
-def record_event(db, actor, domain, action, subject, request_id):
-    db.execute(
-        "INSERT INTO audit_events(actor, domain, action, subject, request_id) VALUES (?, ?, ?, ?, ?)",
-        (actor, domain, action, subject, request_id),
-    )
+OPERATIONS_PER_MINUTE = 240
+
+
+def admit_operation(db, account):
+    now = int(time.time())
+    with transaction(db, write=True):
+        changed = db.execute(
+            """INSERT INTO operation_limits VALUES (?,?,1)
+               ON CONFLICT(account) DO UPDATE SET
+                 attempts=CASE WHEN expires<=? THEN 1 ELSE attempts+1 END,
+                 expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END
+               WHERE expires<=? OR attempts<?""",
+            (account, now + 60, now, now, now, OPERATIONS_PER_MINUTE),
+        )
+        if not changed.rowcount:
+            raise Problem(429, "operation_limited", "Request limit reached. Try again later.")
 
 
 def apply_membership(db, domain, username, role, compartments):
