@@ -89,10 +89,7 @@ code, pre { font: var(--text-meta)/1.5 var(--mono); }
 .breadcrumbs { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); color: var(--text-secondary); font-size: var(--text-small); }
 .breadcrumbs > :not(:first-child)::before { content: "/"; padding-inline-end: var(--space-2); }
 
-@media (max-width: 1000px) {
-  .masthead-content, .masthead nav { gap: var(--space-3); }
-}
-@media (max-width: 980px) {
+@media (max-width: 1080px) {
   .masthead-content { position: relative; display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-2); }
   .masthead .brand { margin-inline-end: auto; }
   .masthead nav { order: 5; width: 100%; margin: 0; justify-content: flex-start; flex-wrap: wrap; padding: var(--space-2) 0; }

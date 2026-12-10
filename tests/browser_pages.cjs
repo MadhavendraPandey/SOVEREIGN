@@ -10,6 +10,9 @@ const theme = process.env.SOVEREIGN_TEST_THEME || "light";
 const browserName = path.basename(executablePath).toLowerCase() === "chrome.exe" ? "Chrome" : "Edge";
 const pages = ["", "docs.html", "demo.html", "showcase.html", "intelligence.html", "ontology.html",
   "workflows.html", "governance.html", "infrastructure.html"];
+const referencePages = ["engineering.html", ...["installation", "platform-overview", "architecture", "ontology",
+  "intelligence", "retrieval", "workflows", "security", "deployment", "demonstrations", "benchmarks", "limits", "releases"]
+  .map(topic => "docs-" + topic + ".html")];
 
 async function verify() {
   const browser = await chromium.launch({executablePath, headless: true});
@@ -72,6 +75,8 @@ async function verify() {
     await verifyThemes(page, theme);
     assert.equal(await page.locator(".home-hero img").getAttribute("src"), "assets/operations.png");
     await shot("landing");
+    await page.locator("#ontology").getByLabel("Select object").selectOption("IND-D1");
+    await page.locator("#ontology [data-object-evidence]").getByText(/Synthetic maintenance card/).waitFor();
     await page.locator(".transcript").scrollIntoViewIfNeeded();
     await shot("answer");
     await page.locator("#governed-ai").scrollIntoViewIfNeeded();
@@ -114,6 +119,16 @@ async function verify() {
     await page.getByText("Commands copied.", {exact: true}).waitFor();
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
     assert(clipboard.includes(".\\scripts\\setup.ps1"));
+    await open("docs-architecture.html");
+    await page.getByRole("link", {name: "Next → Ontology", exact: true}).click();
+    await page.waitForURL("**/docs-ontology.html");
+    await page.getByRole("searchbox", {name: "Search documentation"}).fill("host-uplink-off");
+    await page.getByRole("searchbox", {name: "Search documentation"}).press("Enter");
+    await page.getByText("1 matching topic", {exact: true}).waitFor();
+    await open("engineering.html");
+    await page.getByText(/Retrieval quality · AC-06 open/).waitFor();
+    await shot("engineering");
+    for (const route of referencePages.slice(1)) await open(route);
     await open("showcase.html");
     const scenarioSearch = page.getByRole("searchbox", {name: "Search scenarios"});
     await page.getByRole("combobox", {name: "Environment"}).selectOption("workshop");
@@ -219,8 +234,26 @@ async function verify() {
     }
     await open("demo.html?case=workshop&view=report");
     await page.getByText("1 stock line below requirement · 0 simulated work orders").waitFor();
+    await open("demo.html?case=industrial&view=receipt");
+    await page.getByText("No work order created", {exact: true}).waitFor();
+    await button("Intelligence").press("Enter");
+    await button("Replay response").press("Enter");
+    await button("Workflows").press("Enter");
+    await button("Stage proposal").press("Enter");
+    await button("Decision receipt").press("Enter");
+    await page.getByText("Awaiting independent review", {exact: true}).waitFor();
+    await button("Approvals").press("Enter");
+    assert(await button("Approve simulated proposal").isDisabled());
+    await page.getByLabel("Simulated identity").selectOption("approver");
+    await button("Approve simulated proposal").press("Enter");
+    await button("Decision receipt").press("Enter");
+    await page.getByText("Approved by IND-approver", {exact: true}).waitFor();
+    await page.getByText("IND-SIM-WO-01", {exact: true}).waitFor();
+    await shot("decision-receipt");
+    await page.getByRole("button", {name: /^View audit steps \d+, \d+, \d+$/}).press("Enter");
+    await page.getByText("Proposal approved", {exact: true}).waitFor();
     await page.setViewportSize({width: 390, height: 844});
-    for (const route of pages) await open(route);
+    for (const route of [...pages, ...referencePages]) await open(route);
     await open("demo.html?case=workshop");
     await page.getByRole("heading", {name: "Operational overview"}).waitFor();
     await shot("mobile-demo");
@@ -236,13 +269,13 @@ async function verify() {
     await page.getByText("Platform", {exact: true}).first().press("Enter");
     await page.getByRole("navigation", {name: "Site", exact: true}).getByRole("link", {name: "Intelligence", exact: true}).waitFor();
     await page.keyboard.press("Escape");
-    await page.getByText("Use cases", {exact: true}).first().press("Enter");
-    await page.getByRole("link", {name: "Fictional aerospace maintenance", exact: true}).waitFor();
+    await page.getByText("Solutions", {exact: true}).first().press("Enter");
+    await page.getByRole("link", {name: "Aerospace maintenance", exact: true}).waitFor();
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     assert.equal(await menu.getAttribute("aria-expanded"), "false");
     await shot("mobile-landing");
-    for (const width of [320, 768, 920]) {
+    for (const width of [320, 768, 920, 1040]) {
       await page.setViewportSize({width, height: 890});
       for (const route of ["", "docs.html", "showcase.html", "demo.html", "ontology.html"]) await open(route);
     }
@@ -252,7 +285,7 @@ async function verify() {
       if (!targets.has(target.pathname)) assert((await page.request.get(href)).ok(), href);
     }
     assert.deepEqual(errors, []);
-    console.log("Pages " + theme + " theme, all nine pages, architecture, scenario search, guided and free simulations, links, and mobile layout passed in " + browserName + " " + browser.version());
+    console.log("Pages " + theme + " theme, all public pages, architecture, receipt, scenario search, both simulations, links, and mobile layout passed in " + browserName + " " + browser.version());
     console.log("Desktop DOMContentLoaded samples, ms: " + JSON.stringify(Object.fromEntries(timings)));
   } finally {
     await browser.close();

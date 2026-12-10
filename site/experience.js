@@ -4,7 +4,7 @@ function setNavigation() {
   const menu = document.querySelector(".menu-toggle");
   const nav = document.querySelector("#site-navigation");
   const dropdowns = [...nav.querySelectorAll("details")];
-  const mobile = matchMedia("(max-width: 980px)");
+  const mobile = matchMedia("(max-width: 1080px)");
   const setOpen = open => {
     menu.setAttribute("aria-expanded", String(open));
     nav.hidden = mobile.matches && !open;
@@ -140,41 +140,45 @@ function wireDocs(docs) {
   const layout = () => { details.open = !mobile.matches; };
   mobile.addEventListener("change", layout);
   layout();
-  const filter = () => {
-    let count = 0;
-    const visible = new Set();
-    for (const section of sections) {
-      section.hidden = !matches(query.value, [...section.children].filter(element => element.tagName !== "NAV")
-        .map(element => element.textContent).join(" "));
-      if (!section.hidden) { visible.add("#" + section.id); count += 1; }
-    }
-    for (const link of links) link.closest("li").hidden = !visible.has(link.dataset.docTopic || link.hash);
-    for (const header of details.querySelectorAll("h3")) {
-      header.hidden = !header.nextElementSibling.querySelector("li:not([hidden])");
-    }
-    status.textContent = query.value ? `${count} matching ${count === 1 ? "topic" : "topics"}` : "";
-  };
-  query.addEventListener("input", filter);
-  docs.addEventListener("click", event => {
-    const next = event.target.closest(".docs-neighbors a");
-    if (!next || !query.value) return;
-    query.value = "";
+  if (!docs.hasAttribute("data-doc-topic-page")) {
+    const filter = () => {
+      let count = 0;
+      const visible = new Set();
+      for (const section of sections) {
+        section.hidden = !matches(query.value, [...section.children].filter(element => element.tagName !== "NAV")
+          .map(element => element.textContent).join(" "));
+        if (!section.hidden) { visible.add("#" + section.id); count += 1; }
+      }
+      for (const link of links) link.closest("li").hidden = !visible.has(link.dataset.docTopic || link.hash);
+      for (const header of details.querySelectorAll("h3")) {
+        header.hidden = !header.nextElementSibling.querySelector("li:not([hidden])");
+      }
+      status.textContent = query.value ? `${count} matching ${count === 1 ? "topic" : "topics"}` : "";
+    };
+    query.addEventListener("input", filter);
+    docs.addEventListener("click", event => {
+      const next = event.target.closest(".docs-neighbors a");
+      if (!next || !query.value) return;
+      query.value = "";
+      filter();
+    });
+    followSections(sections, index => {
+      for (const link of links.filter(item => !item.dataset.docTopic)) {
+        if (link.hash === "#" + sections[index].id) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    });
+    const markSubsection = () => {
+      for (const link of links.filter(item => item.dataset.docTopic)) {
+        if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    window.addEventListener("hashchange", markSubsection);
+    markSubsection();
+    query.value = new URLSearchParams(location.search).get("q") || "";
     filter();
-  });
-  followSections(sections, index => {
-    for (const link of links.filter(item => !item.dataset.docTopic)) {
-      if (link.hash === "#" + sections[index].id) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    }
-  });
-  const markSubsection = () => {
-    for (const link of links.filter(item => item.dataset.docTopic)) {
-      if (link.hash === location.hash) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    }
-  };
-  window.addEventListener("hashchange", markSubsection);
-  markSubsection();
+  }
   for (const button of docs.querySelectorAll("[data-copy]")) {
     button.addEventListener("click", async () => {
       const command = button.parentElement.querySelector("code");

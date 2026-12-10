@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
-from pages_content import PLATFORM, capability, docs, homepage, shell, showcase
+from pages_content import DOCS, PLATFORM, capability, docs, engineering, homepage, shell, showcase
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,9 +93,12 @@ def build(output):
         shutil.copyfile(ROOT / "site" / name, output / name)
     home_template = (ROOT / "site/index.html").read_text(encoding="utf-8")
     demo_template = (ROOT / "site/demo.html").read_text(encoding="utf-8")
-    write_text(output / "index.html", shell("Operational intelligence", "Connect equipment, evidence and local AI.", homepage(home_template, fixtures["industrial"])))
+    write_text(output / "index.html", shell("Operational intelligence", "Connect equipment, evidence and local AI.", homepage(home_template, fixtures["industrial"]), scripts=("ontology.js",)))
     write_text(output / "demo.html", shell("Browser demo", "Guided browser simulation with synthetic maintenance records.", demo_template, "demo.html", scripts=("demo.js",)))
     write_text(output / "docs.html", shell("Documentation", "Installation, architecture, evidence and limitations.", docs(), "docs.html"))
+    write_text(output / "engineering.html", shell("Engineering evidence", "Measurements, methods and open acceptance gates.", engineering()))
+    for slug, title, summary, *_ in DOCS:
+        write_text(output / f"docs-{slug}.html", shell(title, summary, docs(slug), "docs.html"))
     write_text(output / "showcase.html", shell("Showcase", "Search synthetic operational scenarios.", showcase(), "showcase.html"))
     for item in PLATFORM:
         slug, name = item[:2]

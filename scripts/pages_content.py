@@ -61,6 +61,22 @@ DOCS = (
     ("releases", "Releases", "v0.1.0 is the published portfolio preview. The release ZIP contains the native application, fixtures and dependency locks. Model binaries are distributed separately by their providers.", "docs/portfolio/release-v0.1.0.md", "Release notes"),
 )
 
+TOPIC_NOTES = {
+    "installation": ("Verify the local launch", "Open the loopback URL printed by the launcher and sign in with the synthetic account you initialised. Use the published Windows setup guide for the complete procedure."),
+    "platform-overview": ("Follow a decision", "Start with the equipment and its inspection record, retrieve the relevant revision, and stage a proposal. A separate approver decides whether the work order can be committed."),
+    "architecture": ("Public and native runtimes", "GitHub Pages serves reviewed fixture projections and a browser simulation. The native application evaluates user permissions and owns writes. Its optional model service is an operator-managed dependency."),
+    "ontology": ("Follow an object relationship", "Start at a facility, follow its containment relationship to equipment, then open a document that describes the equipment. The source ID and revision identify the text used in the decision."),
+    "intelligence": ("Check the citation", "Compare the quoted text and referenced source revision before acting on an answer. The public example uses a scripted answer from its synthetic inspection card."),
+    "retrieval": ("Read the evaluation correctly", "Warm keyword search latency measures one retrieval route. The AC-06 evaluation separately checks grounded answers and abstentions."),
+    "workflows": ("Check the proposal before approval", "Review the requested action, target and source revision. The approval is tied to the exact proposal, and the resulting operational record links back to the approval."),
+    "security": ("Verify an audit checkpoint", "Use the operator-held checkpoint when validating the audit chain. Read the security architecture for the trusted-host assumptions and control scope."),
+    "deployment": ("Configure the existing model service", "Select eligible local model artifacts and use the reviewed registry. Follow the offline installation documentation for the dependency lock and wheelhouse."),
+    "demonstrations": ("Choose a case", "Cedar Glass follows a carton printer registration check. Harbour Office follows a dehumidifier inspection and its inventory shortage."),
+    "benchmarks": ("Compare workloads", "The warm search sample uses 10,000 synthetic chunks. The live inference measurement uses a smaller maintenance fixture and one laptop, so use each result with its own workload."),
+    "limits": ("Track outstanding acceptance", "Read AC-06 and AC-14 in the acceptance record for the targets, observed results and remaining work. A successful demonstration does not close either gate."),
+    "releases": ("Choose the versioned source", "Use the published release link to reproduce the tagged portfolio preview and follow its installation instructions."),
+}
+
 # Category, title, problem, role, evidence, assistance, governance, outcome, case, entry.
 CASES = (
     ("Maintenance", "Equipment maintenance assessment", "Find the next registration check for printer P-04.", "Maintenance requester", "IND-E1 and inspection card IND-S1 revision 1.", "Replay the cited inspection-date assessment.", "Use the current visible revision.", "An inspection date tied to a source.", "industrial", "intelligence"),
@@ -79,14 +95,13 @@ def shell(title, description, body, current="", scripts=()):
     sections = (("Demo", "demo.html"), ("Documentation", "docs.html"))
     links = "".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{name}</a>'
                     for name, href in sections)
-    product_links = "".join(f'<a href="{slug}.html"{" aria-current=\"page\"" if current == slug + ".html" else ""}>{name}</a>'
+    labels = {"workflows": "Agents and Workflows", "governance": "Security and Governance"}
+    product_links = "".join(f'<a href="{slug}.html"{" aria-current=\"page\"" if current == slug + ".html" else ""}>{labels.get(slug, name)}</a>'
                             for slug, name, *_ in PLATFORM)
     case_links = (
         ("All use cases", "showcase.html"), ("Industrial operations", "showcase.html?case=industrial"),
-        ("Fictional aerospace maintenance", "showcase.html?case=workshop"),
-        ("Equipment assessment", "showcase.html?case=industrial&amp;topic=equipment-assessment#equipment-assessment"),
-        ("Inventory analysis", "showcase.html?topic=inventory-analysis#inventory-analysis"),
-        ("Document compliance", "showcase.html?topic=document-compliance#document-compliance"),
+        ("Aerospace maintenance", "showcase.html?case=workshop"),
+        ("Secure knowledge management", "showcase.html#secure-knowledge"),
     )
     case_menu = "".join(f'<a href="{href}">{name}</a>' for name, href in case_links)
     extensions = "".join(f'<script src="{name}" type="module"></script>' for name in scripts)
@@ -107,7 +122,8 @@ def shell(title, description, body, current="", scripts=()):
     <a class="brand" href="./"><img src="assets/sovereign-mark.svg" alt="" width="32" height="32">SOVEREIGN</a>
     <nav aria-label="Site" id="site-navigation">
       <details class="platform-nav"><summary>Platform</summary><div><a href="./#platform">Platform overview</a>{product_links}</div></details>
-      <details class="platform-nav"><summary>Use cases</summary><div>{case_menu}</div></details>
+      <details class="platform-nav"><summary>Solutions</summary><div>{case_menu}</div></details>
+      <details class="platform-nav"><summary>Engineering</summary><div><a href="engineering.html#architecture">Architecture</a><a href="engineering.html#benchmarks">Benchmarks</a><a href="engineering.html#security-controls">Security controls</a></div></details>
       {links}<a href="{REPO}">GitHub ↗</a>
     </nav>
     <button class="button menu-toggle" aria-controls="site-navigation" aria-expanded="false" type="button" hidden>Menu</button>
@@ -191,6 +207,7 @@ def homepage(template, case):
     replacements = {
         "repo": REPO,
         "operational story": operational_story(case),
+        "interactive ontology": graph("ontology"),
         "platform architecture": diagram("Installed SOVEREIGN application", PLATFORM_PATH, legacy_ids=True),
         "intelligence example": transcript(case),
         "workflow example": data_rows((
@@ -210,8 +227,26 @@ def homepage(template, case):
     return template
 
 
-def graph():
-    return """<section class="frame editorial" id="object-map" data-graph>
+def engineering():
+    results = (
+        ("Application regression", "79 tests passed in the recorded Windows run.", "The hosted workflow also covers Linux and container smoke tests.", REPO + "/actions/workflows/ci.yml", "Hosted CI"),
+        ("Retrieval quality · AC-06 open", "14/20 grounded answers and 9/10 correct abstentions.", "Three repeats of the frozen fixture in Phase 7. The gate remains open.", BLOB + "docs/benchmarks/retrieval-quality.md", "Retrieval evidence"),
+        ("Warm keyword search", "145.19 ms p95 over 10,000 synthetic chunks.", "Authenticated sequential keyword queries. Graph reads measured 26.0 ms p95.", BLOB + "docs/benchmarks/capacity-validation.md", "Capacity protocol"),
+        ("Local inference", "2.300–2.367 s end to end for four assistant answers.", "Windows 11, GeForce RTX 5050 Laptop GPU, pinned local model and fixture corpus. First model content took 1.894–1.930 s in this sample.", BLOB + "docs/benchmarks/frontend-validation.md", "Inference measurements"),
+        ("Disconnected operation · AC-14 open", "The warm search target passed.", "The host-uplink-off check and full resource protocol remain open.", BLOB + "ACCEPTANCE.md", "Acceptance record"),
+    )
+    rows = "".join(f'<div><dt>{title}</dt><dd><strong>{result}</strong><p>{scope}</p><a href="{href}">{label} ↗</a></dd></div>'
+                   for title, result, scope, href, label in results)
+    return f"""<header class="frame page-head"><div class="grid-12 page-summary"><h1>Engineering evidence</h1><p class="intro">Measurements from the native application, with the workload and acceptance limits behind each result.</p></div>
+    <nav class="actions" aria-label="Engineering topics"><a href="#architecture">Architecture</a><a href="#benchmarks">Benchmarks</a><a href="#security-controls">Security controls</a></nav></header>
+    <section id="architecture" class="frame chapter"><h2>Architecture</h2>{diagram("Native request path", PLATFORM[-1][5])}
+      <p><a href="docs-architecture.html">Read the architecture reference →</a></p></section>
+    <section id="benchmarks" class="frame chapter"><h2>Benchmarks and acceptance</h2><dl class="annotation-list engineering-results">{rows}</dl></section>
+    <section id="security-controls" class="frame chapter"><h2>Security controls</h2><p>At the Phase 5 checkpoint, all 42 defensive assurance cases matched expected outcomes. The native application checks permissions before retrieval and requires separate approval for a work order. Audit verification depends on separately retained checkpoints.</p><p><a href="docs-security.html">Read the security reference →</a></p></section>"""
+
+
+def graph(section_id="object-map"):
+    return f"""<section class="frame chapter" id="{section_id}" data-graph>
   <div class="section-lead"><h2>Equipment and its records</h2>
   <p class="intro">Select an equipment, source or work-order record and follow its relationships. The example work order shows the outcome of simulated approval.</p></div>
   <div class="graph-toolbar">
@@ -309,6 +344,7 @@ def showcase():
           </details></article>""")
     return f"""<div class="frame page-head"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Platform</a><span>Use cases</span></nav>
       <div class="grid-12 page-summary"><h1>SOVEREIGN Showcase</h1><p class="intro">Find a synthetic case by task or environment. Each case shows the records available to the operator, the action they can take and the outcome to expect.</p></div></div>
+      <section class="frame chapter grid-12 section-intro" id="secure-knowledge"><h2>Secure knowledge management</h2><p>Prospective application. The prototype demonstrates permission-aware retrieval on synthetic maintenance records. A broader knowledge-management deployment remains untested. <a href="#case-6">See the retrieval example ↓</a></p></section>
       <section class="frame showcase" data-showcase aria-label="Operational scenarios">
         <div class="showcase-filters"><label>Search scenarios <input type="search" data-case-query placeholder="Equipment, evidence, roles…"></label>
         <label>Environment <select data-case-environment><option value="">All environments</option><option value="industrial">Cedar Glass</option><option value="workshop">Harbour Office</option></select></label>
@@ -318,9 +354,9 @@ def showcase():
       </section>"""
 
 
-def docs():
+def docs(topic=None):
     architecture = diagram("Native request path", PLATFORM[-1][5])
-    outline = "".join(f'<li><a data-doc-topic="#{topic}" href="#{slug}">{title}</a></li>' for topic, slug, title in (
+    subsections = (
         ("installation", "setup-commands", "Setup commands"),
         ("installation", "release-download", "Download the source"),
         ("architecture", "native-request-path", "Native request path"),
@@ -328,7 +364,9 @@ def docs():
         ("benchmarks", "benchmark-method", "Capacity benchmark"),
         ("limits", "acceptance-gates", "Open acceptance gates"),
         ("releases", "published-release", "Published release"),
-    ))
+    )
+    outline = "".join(f'<li><a data-doc-topic="#{parent}" href="#{slug}">{label}</a></li>'
+                      for parent, slug, label in subsections if topic is None or parent == topic)
     sections = []
     for index, (slug, title, content, path, label) in enumerate(DOCS):
         extra = {
@@ -346,24 +384,37 @@ def docs():
         if slug in {"installation", "releases"}:
             extra += f'<div id="release-download" class="actions"><a class="button" href="{REPO}/releases/download/v0.1.0/sovereign-v0.1.0-source.zip">Download source ZIP ↓</a><a href="{REPO}/releases">Versioned releases ↗</a></div>' if slug == "installation" else f'<p id="published-release"><a href="{REPO}/releases/tag/v0.1.0">View v0.1.0 ↗</a></p>'
         neighbors = "".join(
-            f'<a href="#{DOCS[other][0]}">{direction} {DOCS[other][1]}</a>'
+            f'<a href="{f"docs-{DOCS[other][0]}.html" if topic else f"#{DOCS[other][0]}"}">{direction} {DOCS[other][1]}</a>'
             for other, direction in ((index - 1, "← Previous"), (index + 1, "Next →")) if 0 <= other < len(DOCS)
         )
         heading = "Architecture" if slug == "architecture" else title
+        if topic == slug:
+            note_title, note = TOPIC_NOTES[slug]
+            extra += f'<section id="topic-notes"><h3>{note_title}</h3><p>{note}</p></section>'
         sections.append(f'<section id="{slug}" data-doc><h2>{heading}</h2><p>{content}</p>{extra}'
-                        f'<p><a href="{BLOB+path}">{label} ↗</a></p><nav class="docs-neighbors" aria-label="{title} adjacent topics">{neighbors}</nav></section>')
-    groups = "".join(f'<h3>{group}</h3><ul>' + "".join(f'<li><a href="#{slug}">{title}</a></li>'
+                        f'<p><a href="{BLOB+path}">{label} ↗</a></p>'
+                        + (f'<p><a href="docs-{slug}.html">Open topic page →</a></p>' if not topic else "")
+                        + f'<nav class="docs-neighbors" aria-label="{title} adjacent topics">{neighbors}</nav></section>')
+    groups = "".join(f'<h3>{group}</h3><ul>' + "".join(f'<li><a href="{f"docs-{slug}.html" if topic else f"#{slug}"}"'
+                     f'{" aria-current=\"page\"" if topic == slug else ""}>{title}</a></li>'
                      for slug, title, *_ in DOCS[start:end]) + '</ul>'
                      for group, start, end in (("Start", 0, 3), ("Build and govern", 3, 8), ("Operate and verify", 8, len(DOCS))))
-    return f"""<div class="frame docs-layout" data-docs>
+    if topic:
+        index = next(i for i, item in enumerate(DOCS) if item[0] == topic)
+        title = DOCS[index][1]
+        sections = [sections[index]]
+        outline = f'<li><a href="#{topic}">{title}</a></li>{outline}<li><a href="#topic-notes">{TOPIC_NOTES[topic][0]}</a></li>'
+    else:
+        title = "SOVEREIGN documentation"
+    return f"""<div class="frame docs-layout" data-docs{' data-doc-topic-page' if topic else ''}>
     <aside class="docs-sidebar">
-      <label for="docs-query">Search documentation</label><input id="docs-query" type="search" placeholder="Search titles and content">
+      <form action="docs.html"><label for="docs-query">Search documentation</label><input id="docs-query" name="q" type="search" placeholder="Search titles and content"></form>
       <p class="technical" data-doc-status role="status"></p>
       <details open data-doc-menu><summary>Documentation categories</summary><nav aria-label="Documentation categories">{groups}</nav></details>
     </aside>
-    <article class="docs-page"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Platform</a><span>Documentation</span></nav>
-      <h1>SOVEREIGN documentation</h1>
-      <p class="intro">Set up the application, inspect the runtime and follow the evidence behind its validation results.</p>
+    <article class="docs-page"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Platform</a>{'<a href="docs.html">Documentation</a>' if topic else '<span>Documentation</span>'}</nav>
+      <h1>{title}</h1>
+      {'' if topic else '<p class="intro">Set up the application, inspect the runtime and follow the evidence behind its validation results.</p>'}
       <div data-doc-sections>{''.join(sections)}</div>
     </article>
     <aside class="docs-toc"><h2>On this page</h2><nav aria-label="On this page"><ol>{outline}</ol></nav></aside>

@@ -223,3 +223,9 @@
   .demo-toolbar form { max-width: 100%; }
   .demo-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-2) var(--space-4); }
 }
+.platform-roles { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--space-4); border-top: 1px solid var(--border); margin-top: var(--space-4); padding-top: var(--space-3); }
+.platform-roles dt { font-weight: 650; }
+.platform-roles dd { margin: 0; }
+.engineering-results, .chapter-followup { margin-top: var(--space-4); }
+.engineering-results dd p { margin-block: .3rem; }
+@media (max-width: 640px) { .platform-roles { grid-template-columns: repeat(2,minmax(0,1fr)); } }

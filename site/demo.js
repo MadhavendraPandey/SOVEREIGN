@@ -214,13 +214,46 @@ function renderGuide(data, state) {
   guide.append(advance, contents);
 }
 
+function decisionReceipt(data, state) {
+  const prefix = data.asset.id.split("-")[0];
+  const source = node("details");
+  source.append(node("summary", data.source.title + " · " + data.source.id + ", revision " + data.source.revision),
+    node("blockquote", data.source.text, "quote"));
+  const graphLink = node("a", data.asset.id + " · " + data.facility.id);
+  graphLink.href = objectMap.href;
+  const references = state.events.flatMap((event, index) =>
+    ["Proposal staged for review", "Proposal approved", "Simulated work order created"].includes(event.label)
+      ? [index + 1] : []);
+  const audit = references.length
+    ? action(`View audit ${references.length === 1 ? "step" : "steps"} ${references.join(", ")}`, () => navigate("audit"))
+    : "No proposal events yet.";
+  const fields = [
+    ["Requester", state.requested ? prefix + "-requester" : "No request submitted"],
+    ["Source document", source], ["Ontology objects", graphLink],
+    ["AI recommendation", state.assessmentAttached ? "Scripted inspection date · " + data.fact : "No scripted assessment attached"],
+    ["Proposed action", state.requested ? data.proposal : "No proposal staged"],
+    ["Approval status", state.approved ? "Approved by " + prefix + "-approver" : state.requested ? "Awaiting independent review" : "Not submitted"],
+    ["Work order", state.approved ? prefix + "-SIM-WO-01" : "No work order created"],
+    ["Audit reference", audit],
+  ];
+  const receipt = node("dl", "", "annotation-list");
+  for (const [label, value] of fields) {
+    const row = node("div");
+    const detail = node("dd");
+    detail.append(value);
+    row.append(node("dt", label), detail);
+    receipt.append(row);
+  }
+  return receipt;
+}
+
 function orderRecord(data, state) {
   if (!state.approved) return panel("No simulated work order", node("p", "A separate reviewer must approve the proposal first."),
     action("Open approval centre", () => navigate("approval")));
   const orderId = data.asset.id.split("-")[0] + "-SIM-WO-01";
   const lineage = node("ol", "", "lineage-list");
   for (const reference of [data.asset.id + " · " + data.asset.name, data.source.id + " · revision " + data.source.revision,
-    ...(state.replayed ? ["Scripted assessment · " + data.fact] : []),
+    ...(state.assessmentAttached ? ["Scripted assessment · " + data.fact] : []),
     "Proposal · " + data.proposal, "Independent simulated approval", orderId + " · Created"]) {
     lineage.append(node("li", reference));
   }
@@ -247,7 +280,7 @@ function render() {
   activity.textContent = "";
   const names = {overview: "Operational overview", equipment: "Equipment and documents", intelligence: "Intelligence",
     workflow: "Operational workflows", approval: "Approval centre", lineage: "Work order lineage",
-    audit: "Execution audit", report: "Operations report"};
+    audit: "Execution audit", report: "Operations report", receipt: "Decision receipt"};
   title.textContent = names[view];
 
   if (view === "overview") {
@@ -295,6 +328,7 @@ function render() {
       const stage = action("Stage proposal", () => {
         if (role.value !== "requester" || state.requested) return;
         state.requested = true;
+        state.assessmentAttached = state.replayed;
         render();
         title.focus();
         log(state, "Proposal staged for review");
@@ -335,6 +369,9 @@ function render() {
     body.append(columns(review, evidence(data, state)));
   } else if (view === "lineage") {
     body.append(columns(orderRecord(data, state), evidence(data, state)));
+    if (state.approved) body.append(action("Open decision receipt", () => navigate("receipt")));
+  } else if (view === "receipt") {
+    body.append(decisionReceipt(data, state));
   } else if (view === "report") {
     const shortage = data.stock.filter(row => row.on_hand < row.required).length;
     const capture = node("a", "Inspect the reviewed native report screenshot ↗");
