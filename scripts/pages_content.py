@@ -390,8 +390,9 @@ def docs(topic=None):
         heading = "Architecture" if slug == "architecture" else title
         if topic == slug:
             note_title, note = TOPIC_NOTES[slug]
-            extra += f'<section id="topic-notes"><h3>{note_title}</h3><p>{note}</p></section>'
-        sections.append(f'<section id="{slug}" data-doc><h2>{heading}</h2><p>{content}</p>{extra}'
+            extra += f'<section id="topic-notes"><h2>{note_title}</h2><p>{note}</p></section>'
+        section_heading = f"<h2>{heading}</h2>" if topic is None else ""
+        sections.append(f'<section id="{slug}" data-doc>{section_heading}<p>{content}</p>{extra}'
                         f'<p><a href="{BLOB+path}">{label} ↗</a></p>'
                         + (f'<p><a href="docs-{slug}.html">Open topic page →</a></p>' if not topic else "")
                         + f'<nav class="docs-neighbors" aria-label="{title} adjacent topics">{neighbors}</nav></section>')

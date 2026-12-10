@@ -120,6 +120,7 @@ async function verify() {
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
     assert(clipboard.includes(".\\scripts\\setup.ps1"));
     await open("docs-architecture.html");
+    assert.equal(await page.getByRole("heading", {name: "Architecture", exact: true}).count(), 1);
     await page.getByRole("link", {name: "Next → Ontology", exact: true}).click();
     await page.waitForURL("**/docs-ontology.html");
     await page.getByRole("searchbox", {name: "Search documentation"}).fill("host-uplink-off");
