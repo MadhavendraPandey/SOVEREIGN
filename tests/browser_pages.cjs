@@ -10,7 +10,7 @@ const theme = process.env.SOVEREIGN_TEST_THEME || "light";
 const browserName = path.basename(executablePath).toLowerCase() === "chrome.exe" ? "Chrome" : "Edge";
 const pages = ["", "docs.html", "demo.html", "showcase.html", "intelligence.html", "ontology.html",
   "workflows.html", "governance.html", "infrastructure.html"];
-const referencePages = ["engineering.html", ...["installation", "platform-overview", "architecture", "ontology",
+const referencePages = ["engineering.html", "platform.html", ...["installation", "platform-overview", "architecture", "ontology",
   "intelligence", "retrieval", "workflows", "security", "deployment", "demonstrations", "benchmarks", "limits", "releases"]
   .map(topic => "docs-" + topic + ".html")];
 
@@ -68,13 +68,43 @@ async function verify() {
       assert(!/IND-(D2|S2)|WK-(D2|S2)|"principals"|"compartment"/.test(projected), file);
     }
     await open("");
-    await page.getByRole("link", {name: "Explore the demo"}).waitFor();
+    await page.getByRole("heading", {name: "Intelligence for the world you operate in."}).waitFor();
+    assert.equal(await page.locator("#main > section").count(), 6);
+    assert.equal(await page.locator("#main table, #main [data-graph], #main [data-diagram]").count(), 0);
+    assert.doesNotMatch(await page.locator("#main").innerText(), /SQLite|AC-06|IND-E1|Ollama/);
+    await page.getByRole("link", {name: "View the platform"}).waitFor();
+    await page.locator(".brand-disclosure").getByText(/scripted AI responses/).waitFor();
+    await verifyThemes(page, theme);
+    assert.equal(await page.locator(".stage-screen-main img").getAttribute("src"), "assets/operations.png");
+    await page.locator(".brand-stage[data-entered]").waitFor();
+    await shot("landing");
+    const movie = page.locator(".walkthrough-player video");
+    await movie.scrollIntoViewIfNeeded();
+    assert(await movie.evaluate(video => video.paused && !video.autoplay));
+    await movie.evaluate(video => video.play());
+    await page.waitForFunction(() => document.querySelector("video").currentTime > .3);
+    const duration = await movie.evaluate(video => {
+      video.pause();
+      return video.duration;
+    });
+    assert(Number.isFinite(duration) && duration > 10 && duration < 20);
+    const range = await page.request.get(new URL("assets/walkthrough.webm", base).href, {
+      headers: {Range: "bytes=0-0"},
+    });
+    if (range.status() === 206) {
+      await movie.evaluate(video => { video.currentTime = 7; });
+      await page.waitForFunction(() => {
+        const video = document.querySelector("video");
+        return !video.seeking && video.currentTime >= 6.9;
+      });
+    }
+    await page.emulateMedia({reducedMotion: "reduce"});
+    assert.equal(await page.locator(".brand-stage").evaluate(stage => stage.getAnimations({subtree: true}).length), 0);
+    await page.emulateMedia({reducedMotion: "no-preference"});
+    await open("platform.html");
     assert.equal(await page.getByText("Scripted AI response · Cedar Glass", {exact: true}).count(), 0);
     assert.equal(await page.locator(".governance-explanation dt").count(), 0);
     await page.locator(".transcript").getByText("This demo answer is scripted.", {exact: true}).waitFor();
-    await verifyThemes(page, theme);
-    assert.equal(await page.locator(".home-hero img").getAttribute("src"), "assets/operations.png");
-    await shot("landing");
     await page.locator("#ontology").getByLabel("Select object").selectOption("IND-D1");
     await page.locator("#ontology [data-object-evidence]").getByText(/Synthetic maintenance card/).waitFor();
     await page.locator(".transcript").scrollIntoViewIfNeeded();
@@ -93,9 +123,9 @@ async function verify() {
     await platform.getByRole("button", {name: "Human approval"}).press("Enter");
     await platform.locator(".diagram-output").getByText(/separate authorised identity/).waitFor();
     await shot("platform-architecture");
-    await page.emulateMedia({reducedMotion: "reduce"});
-    assert.equal(await page.locator(".home-hero").evaluate(item => item.getAnimations({subtree: true}).length), 0);
-    await page.emulateMedia({reducedMotion: "no-preference"});
+    await page.goto(new URL("#product-view-2", base).href, {waitUntil: "commit"});
+    await page.waitForURL("**/platform.html#product-view-2");
+    await page.getByRole("tabpanel", {name: "AI assessment"}).waitFor();
     await open("docs.html");
     await assertTheme(page, theme);
     await assertFirstPaint(page, theme);

@@ -1,78 +1,147 @@
-<section class="frame grid-12 home-hero" aria-labelledby="opening-title">
-  <div class="hero-copy">
-    <h1 id="opening-title">Operational Intelligence.<br><em>Governed by Design.</em></h1>
-    <p class="intro">Connect organisational data, analyse it with local AI and turn recommendations into accountable actions.</p>
-    <div class="actions">
-      <a class="button button-premium" href="demo.html?case=industrial&amp;guided=1">Explore the demo <span aria-hidden="true">↗</span></a>
-      <a href="#platform">View the platform <span aria-hidden="true">↓</span></a>
+<section class="brand-opening" aria-labelledby="opening-title">
+  <div class="frame brand-opening-copy">
+    <h1 id="opening-title">Intelligence for the world you operate in.</h1>
+    <p>Bring information, people and decisions together through AI that works within your organisation.</p>
+    <div class="brand-actions">
+      <a class="button button-premium" href="demo.html?case=industrial&amp;guided=1">Explore SOVEREIGN <span aria-hidden="true">↗</span></a>
+      <a class="brand-link" href="platform.html">View the platform <span aria-hidden="true">→</span></a>
     </div>
   </div>
-  <figure class="hero-capture">
-    <a href="assets/operations.png" aria-label="Open the native operations dashboard capture"><img src="assets/operations.png" width="1440" height="900" alt="SOVEREIGN dashboard showing equipment checks, stock shortfalls and workflow status" fetchpriority="high"></a>
-    <figcaption>Operations dashboard with sample data</figcaption>
+  <figure class="brand-stage" data-brand-motion>
+    <svg class="stage-contours" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <path d="M-125 522 720 70l845 452M-125 562 720 110l845 452M-125 602 720 150l845 452M-125 642 720 190l845 452M-125 482 720 30l845 452M-125 442 720-10l845 452M-125 402 720-50l845 452"/>
+        <path d="M-110 72 720 525 1550 72M-110 32 720 485 1550 32M-110-8 720 445 1550-8M-110-48 720 405 1550-48M-110 112 720 565 1550 112M-110 152 720 605 1550 152"/>
+      </g>
+    </svg>
+    <div class="stage-screen stage-screen-left" aria-hidden="true"><img src="assets/knowledge-graph.png" width="1440" height="900" alt=""></div>
+    <div class="stage-screen stage-screen-right" aria-hidden="true"><img src="assets/reports.png" width="1440" height="900" alt=""></div>
+    <div class="stage-screen stage-screen-main">
+      <img src="assets/operations.png" width="1440" height="900" alt="The SOVEREIGN operations dashboard showing planned maintenance, stock and work in progress." fetchpriority="high">
+    </div>
+    <figcaption>SOVEREIGN prototype <span>Fictional operating data</span></figcaption>
   </figure>
 </section>
 
-<section class="frame chapter" id="product" aria-labelledby="product-title">
-  <div class="grid-12 section-intro">
-    <h2 id="product-title">From inspection to work order</h2>
-    <p>Cedar Glass needs to schedule a registration check for its carton label printer. Follow the record, recommendation and independent approval through the audit trail.</p>
+<section class="frame brand-connected" id="platform" aria-labelledby="connected-title">
+  <span id="ontology" class="brand-anchor"></span><span id="intelligence" class="brand-anchor"></span>
+  <div class="connected-copy">
+    <h2 id="connected-title">Everything connected.<br>Everything understood.</h2>
+    <p>Reports, records and day-to-day notes each tell part of the story. Bring them together so people can find the information they need and see where it came from.</p>
+    <a class="brand-link" href="platform.html#ontology">See how information connects <span aria-hidden="true">→</span></a>
   </div>
-  <!-- operational story -->
-  <p class="actions"><a href="demo.html?case=industrial&amp;view=equipment">Find a document or equipment record</a><a href="demo.html?case=workshop&amp;view=report">Inspect an inventory shortage</a><a href="demo.html?case=industrial&amp;view=receipt">Inspect the decision receipt</a></p>
-</section>
-
-<section class="frame chapter" id="platform" aria-labelledby="platform-title">
-  <div class="grid-12 section-intro"><h2 id="platform-title">Platform architecture</h2><p>Follow the data path through retrieval, proposal review and the audit record.</p></div>
-  <dl class="platform-roles"><div><dt><a href="#ontology">Data</a></dt><dd>Connect records and source revisions.</dd></div><div><dt><a href="#intelligence">Intelligence</a></dt><dd>Retrieve permitted evidence for local AI.</dd></div><div><dt><a href="#workflows">Actions</a></dt><dd>Prepare a maintenance proposal.</dd></div><div><dt><a href="#governed-ai">Control</a></dt><dd>Enforce permissions, review and audit.</dd></div></dl>
-  <!-- platform architecture -->
-</section>
-
-<!-- interactive ontology -->
-
-<div class="frame chapter platform-chapters" id="capabilities">
-  <section class="grid-12 capability-row" id="intelligence">
-    <div class="row-copy"><h2>Answers grounded in your data.</h2><p>Ask a maintenance question and inspect the source behind the answer. The installed application filters evidence by the current session and validates citations.</p><a href="intelligence.html">Explore intelligence →</a></div>
-    <!-- intelligence example -->
-  </section>
-  <section class="grid-12 capability-row" id="workflows">
-    <div class="row-copy"><h2>From analysis to action.</h2><p>The workflow captures the task, target and citation in a proposal. A separate reviewer decides whether the exact request should create a work order.</p><a href="workflows.html">Inspect workflow states →</a></div>
-    <!-- workflow example -->
-  </section>
-  <section class="grid-12 capability-row" id="governed-ai">
-    <div class="row-copy"><h2>Keep decisions accountable.</h2><p>Trace an approved work order back to who requested it, who approved it, and the record they relied on.</p><a href="governance.html">See how governance works →</a></div>
-    <!-- governance example -->
-  </section>
-  <section class="grid-12 capability-row" id="infrastructure">
-    <div class="row-copy"><h2>Run within your own environment.</h2><p>Flask serves the browser workspace and SQLite stores its records. Optional inference uses an existing Ollama listener over loopback. The full disconnected acceptance test is still open.</p><a href="infrastructure.html">Inspect the local deployment →</a></div>
-    <!-- infrastructure example -->
-  </section>
-</div>
-
-<section class="frame chapter" id="solutions">
-  <div class="grid-12 section-intro"><h2>Use cases</h2><p>Two synthetic environments exercise the same equipment, evidence and approval model.</p></div>
-  <div class="case-rows">
-    <article><h3>Cedar Glass</h3><p>Industrial operations. Check the registration deadline for a carton label printer and prepare a maintenance request.</p><a href="showcase.html?case=industrial">Browse industrial cases →</a></article>
-    <article><h3>Harbour Office</h3><p>Fictional aerospace maintenance. Review the dehumidifier inspection card and determine whether there are enough replacement filters.</p><a href="showcase.html?case=workshop">Browse workshop cases →</a></article>
+  <div class="paper-scene" aria-hidden="true" data-brand-motion>
+    <svg viewBox="0 0 640 430">
+      <defs>
+        <pattern id="paper-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="currentColor" opacity=".23"/></pattern>
+      </defs>
+      <rect width="640" height="430" fill="url(#paper-grid)"/>
+      <ellipse cx="320" cy="301" rx="204" ry="57" fill="currentColor" opacity=".09"/>
+      <g class="paper-sheet paper-first">
+        <path class="paper-edge" d="m133 245 196-112 185 103v11L318 359 133 256Z"/>
+        <path class="paper-face paper-face-bottom" d="m133 245 196-112 185 103-196 112Z"/>
+        <path class="paper-detail" d="m180 243 151-86 134 74-153 87Zm36-21 103 57m-70-75 105 56m-69-76 104 56m-74-74 106 56m-199 44 152-86m-118 105 149-87m-112 110 151-88"/>
+      </g>
+      <g class="paper-sheet paper-second">
+        <path class="paper-edge" d="m133 202 196-112 185 103v11L318 316 133 213Z"/>
+        <path class="paper-face paper-face-middle" d="m133 202 196-112 185 103-196 112Z"/>
+        <path class="paper-detail" d="m179 201 71-41 49 27-71 42Zm68 42 152-87m-123 103 101-57m-79 69 118-67"/>
+      </g>
+      <g class="paper-sheet paper-third">
+        <path class="paper-edge" d="m133 159 196-112 185 103v11L318 273 133 170Z"/>
+        <path class="paper-face" d="m133 159 196-112 185 103-196 112Z"/>
+        <path class="paper-detail" d="m173 159 158-91m-141 100 157-90m-140 99 88-50m-72 60 123-71m-101 82 128-74m-110 86 108-62m-86 74 132-76m-113 86 130-74"/>
+        <path class="paper-emphasis" d="m282 198 108-63"/>
+      </g>
+      <path class="paper-thread" d="m514 150 43 24v78l-42 24-1-40m43-22-43-21" fill="none"/>
+      <circle class="paper-thread-end" cx="557" cy="214" r="6"/>
+    </svg>
   </div>
 </section>
 
-<section class="frame chapter" id="evidence">
-  <div class="grid-12 section-intro"><h2>Engineering evidence</h2><p>Recorded results from the native prototype and its synthetic test fixtures.</p></div>
-  <table class="evidence-table">
-    <caption class="sr-only">Verification checkpoints</caption>
-    <thead><tr><th scope="col">Check</th><th scope="col">Observed result</th><th scope="col">Evidence</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Application regression</th><td>79 passing tests</td><td><a href="<!-- repo -->/actions/workflows/ci.yml">Windows, Linux and container CI ↗</a></td></tr>
-      <tr><th scope="row">Synthetic assurance</th><td>42 fixed cases matched expected outcomes</td><td><a href="docs.html#security">Phase 5 assurance evidence</a></td></tr>
-      <tr><th scope="row">Warm keyword search</th><td>145.19 ms p95 across 10,000 chunks</td><td><a href="docs.html#benchmarks">Capacity run and methodology</a></td></tr>
-      <tr><th scope="row">Acceptance gates</th><td>AC-06 and AC-14 remain open</td><td><a href="docs.html#limits">Grounding and disconnected validation</a></td></tr>
-    </tbody>
-  </table>
-  <p class="chapter-followup"><a href="engineering.html">See measurements and methods →</a></p>
+<section class="brand-operations" id="product" aria-labelledby="operations-title">
+  <span id="workflows" class="brand-anchor"></span>
+  <div class="frame operation-intro">
+    <h2 id="operations-title">Move from knowing to doing.</h2>
+    <p>See what needs attention, review the recommendation and give the person responsible the final say.</p>
+  </div>
+  <figure class="frame brand-walkthrough">
+    <div class="walkthrough-player">
+      <video controls playsinline preload="none" width="1280" height="800"
+             poster="assets/walkthrough.webp" aria-label="SOVEREIGN maintenance walkthrough">
+        <source src="assets/walkthrough.webm" type="video/webm">
+        <a href="assets/walkthrough.webm">Open the application recording</a>
+      </video>
+    </div>
+    <figcaption><span>Silent application walkthrough at the fictional Cedar Glass facility</span><a class="brand-link" href="demo.html?case=industrial&amp;guided=1">Try the walkthrough <span aria-hidden="true">→</span></a></figcaption>
+  </figure>
 </section>
 
-<section class="get-started"><div class="frame grid-12 chapter">
-  <div class="start-copy"><h2>Get started</h2><p>Try the synthetic maintenance workflow or install the prototype on a trusted local host.</p></div>
-  <div class="start-actions"><a class="button button-premium" href="demo.html?guided=1">Open the guided demo ↗</a><a href="docs.html#installation">Local installation</a><a href="docs.html">Technical documentation</a><a href="<!-- repo -->">Source code ↗</a></div>
-</div></section>
+<section class="brand-control" id="governed-ai" aria-labelledby="control-title">
+  <span id="infrastructure" class="brand-anchor"></span><span id="capabilities" class="brand-anchor"></span>
+  <div class="frame control-composition">
+    <div class="control-copy">
+      <h2 id="control-title">Your information.<br>Your decisions.<br>Your control.</h2>
+      <p>Run AI on your own equipment. Decide who can see each record, and keep people in charge of the actions that matter.</p>
+      <a class="brand-link" href="governance.html">Explore access and oversight <span aria-hidden="true">→</span></a>
+    </div>
+    <svg class="control-art" viewBox="0 0 720 540" aria-hidden="true" data-brand-motion>
+      <defs>
+        <pattern id="control-ribs" width="12" height="12" patternTransform="rotate(28)" patternUnits="userSpaceOnUse"><path d="M0 0V12" stroke="#dfa16c" stroke-opacity=".31" stroke-width="1.1"/></pattern>
+      </defs>
+      <g fill="none" stroke="#a47855" stroke-opacity=".37">
+        <ellipse cx="360" cy="273" rx="348" ry="187"/>
+        <ellipse cx="360" cy="276" rx="301" ry="155"/>
+        <path d="M18 276h684M360 69v414"/>
+      </g>
+      <g class="control-seal">
+        <path d="m172 248 188-109 188 109v51L360 408 172 299Z" fill="#30231d" stroke="#a07754"/>
+        <path d="m172 248 188-109 188 109-188 109Z" fill="#61442f" stroke="#c39469"/>
+        <path d="m172 248 188-109 188 109-188 109Z" fill="url(#control-ribs)"/>
+        <path d="m172 204 188-109 188 109v37L360 350 172 241Z" fill="#503525" stroke="#bd926d"/>
+        <path d="m172 204 188-109 188 109-188 109Z" fill="#a77a54" stroke="#e2b98f"/>
+        <path d="m360 139 112 65-112 65-112-65Z" fill="#35261d" stroke="#e2b98f"/>
+        <path d="m327 205 23 13 47-28" fill="none" stroke="#fff1d9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="frame brand-solutions" id="solutions" aria-labelledby="solutions-title">
+  <h2 id="solutions-title">Built for complex environments.</h2>
+  <div class="solution-editorial">
+    <article class="solution-feature">
+      <a href="showcase.html?case=industrial">
+        <img src="assets/industrial.webp" width="1200" height="800" loading="lazy" alt="Illustration of a fictional packaging plant with sunlight falling across its production line.">
+        <h3>Industrial operations <span aria-hidden="true">↗</span></h3>
+      </a>
+      <p>Follow a maintenance request at Cedar Glass, a fictional packaging plant.</p>
+    </article>
+    <article>
+      <a href="showcase.html?case=workshop">
+        <img src="assets/aerospace.webp" width="1200" height="800" loading="lazy" alt="Illustration of an unmarked civilian aircraft in a maintenance hangar.">
+        <h3>Aerospace maintenance <span aria-hidden="true">↗</span></h3>
+      </a>
+      <p>Review equipment and supplies at Harbour Office, a fictional aerospace workshop.</p>
+    </article>
+    <article>
+      <a href="showcase.html#secure-knowledge">
+        <img src="assets/archive.webp" width="1200" height="800" loading="lazy" alt="Illustration of an institutional records room with rows of archive boxes.">
+        <h3>Security-sensitive organisations <span aria-hidden="true">↗</span></h3>
+      </a>
+      <p>Prospective use for teams that manage sensitive internal information.</p>
+    </article>
+  </div>
+</section>
+
+<section class="brand-close" id="evidence" aria-labelledby="close-title">
+  <div class="frame">
+    <h2 id="close-title">Experience SOVEREIGN.</h2>
+    <div class="brand-actions">
+      <a class="button button-premium" href="demo.html?guided=1">Explore the interactive demo <span aria-hidden="true">↗</span></a>
+      <a class="brand-link" href="platform.html">Discover the platform <span aria-hidden="true">→</span></a>
+      <a class="brand-link" href="docs-installation.html">Run SOVEREIGN locally <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="brand-disclosure">SOVEREIGN is a self-hosted prototype. The browser demo uses fictional data, scripted AI responses and simulated actions. <a href="docs-limits.html">Known limitations</a></p>
+  </div>
+</section>

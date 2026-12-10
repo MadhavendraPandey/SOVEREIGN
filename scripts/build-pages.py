@@ -5,11 +5,12 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
-from pages_content import DOCS, PLATFORM, capability, docs, engineering, homepage, shell, showcase
+from pages_content import DOCS, PLATFORM, capability, docs, engineering, platform_overview, shell, showcase
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE_FILES = ("site.css", "experience.css", "experience.js", "demo.js", "ontology.js")
+SITE_FILES = ("site.css", "experience.css", "experience.js", "demo.js", "ontology.js", "marketing.css", "marketing.js")
+PUBLIC_MEDIA = ("industrial.webp", "aerospace.webp", "archive.webp", "walkthrough.webp", "walkthrough.webm")
 DOMAINS = {"industrial": "Cedar Glass", "workshop": "Harbour Office"}
 FONTS = ("inter", "cormorantgaramond", "ibmplexmono")
 
@@ -92,8 +93,15 @@ def build(output):
     for name in SITE_FILES:
         shutil.copyfile(ROOT / "site" / name, output / name)
     home_template = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    platform_template = (ROOT / "site/platform.html").read_text(encoding="utf-8")
     demo_template = (ROOT / "site/demo.html").read_text(encoding="utf-8")
-    write_text(output / "index.html", shell("Operational intelligence", "Connect equipment, evidence and local AI.", homepage(home_template, fixtures["industrial"]), scripts=("ontology.js",)))
+    write_text(output / "index.html", shell(
+        "Intelligence for the world you operate in",
+        "Bring information, people and decisions together through AI that works within your organisation.",
+        home_template, scripts=("marketing.js",), styles=("marketing.css",)))
+    write_text(output / "platform.html", shell(
+        "Platform", "Explore connected records, local AI and independently reviewed work.",
+        platform_overview(platform_template, fixtures["industrial"]), scripts=("ontology.js",)))
     write_text(output / "demo.html", shell("Browser demo", "Guided browser simulation with synthetic maintenance records.", demo_template, "demo.html", scripts=("demo.js",)))
     write_text(output / "docs.html", shell("Documentation", "Installation, architecture, evidence and limitations.", docs(), "docs.html"))
     write_text(output / "engineering.html", shell("Engineering evidence", "Measurements, methods and open acceptance gates.", engineering()))
@@ -108,6 +116,14 @@ def build(output):
         shutil.copyfile(ROOT / "sovereign/static" / name, assets / name)
     for name in ("operations.png", "knowledge-graph.png", "reports.png"):
         shutil.copyfile(ROOT / "docs/screenshots/preview" / name, assets / name)
+    media_source = ROOT / "site/media"
+    media_inventory = (media_source / "SHA256SUMS").read_text(encoding="ascii").splitlines()
+    media_digests = {name: digest for digest, name in (line.split() for line in media_inventory)}
+    for name in PUBLIC_MEDIA:
+        content = (media_source / name).read_bytes()
+        if hashlib.sha256(content).hexdigest() != media_digests.get(name):
+            raise ValueError(f"Public media checksum mismatch: {name}")
+        (assets / name).write_bytes(content)
     font_source = ROOT / "sovereign/static/fonts"
     digests = {}
     for line in (font_source / "SHA256SUMS").read_text(encoding="ascii").splitlines():

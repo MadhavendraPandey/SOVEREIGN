@@ -20,7 +20,6 @@
   --reading-width: 67ch;
   --text-small: .875rem;
   --text-meta: .8125rem;
-  --title-hero: clamp(3.15rem, 6.2vw, 5.5rem);
   --title-page: clamp(2.6rem, 4.3vw, 3.5rem);
   --title-section: clamp(1.75rem, 3vw, 2.5rem);
   --title-subsection: clamp(1.2rem, 2vw, 1.5rem);

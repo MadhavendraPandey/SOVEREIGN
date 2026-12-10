@@ -28,3 +28,7 @@ Phase 9 records the current rights status in [LICENSE](LICENSE) and consolidates
 Apache 2.0 applies to eligible original project code, documentation, fixture data and artwork. Stock dependencies are installed separately and keep their upstream terms. The bundled font files retain their original OFL notices. The published tree and source preview include only four hand-reviewed captures showing original UI and synthetic records before model prompts. The browser demo's scripted answer is assembled from approved general fixture evidence. Qwen and Gemma terms remain separate. The owner confirmed on 9 December 2026 that the older screenshots already in public Git history may remain there. The current tree, release and site exclude those captures. The local recordings stay outside Git.
 
 [Apache 2.0 text](https://www.apache.org/licenses/LICENSE-2.0) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Release notes](docs/portfolio/release-v0.1.0.md)
+
+## Homepage media
+
+The homepage media consists of a reviewed native capture with synthetic maintenance records, generated illustrations of fictional locations, and original motion graphics. The native recording uses a deterministic maintenance draft and shows no model outputs. The project includes these original materials under its existing distribution terms to the extent applicable. The separate Phase 9 model-backed recordings remain local. [Media provenance and prompts](site/media/PROVENANCE.md) · [Media checksums](site/media/SHA256SUMS)

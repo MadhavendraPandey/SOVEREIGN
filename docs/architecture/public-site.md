@@ -74,3 +74,11 @@ The review rendered the baseline site and nine Palantir and Onyx pages in Edge a
 | Documentation | Search and section navigation crowded one long page. | The index keeps existing fragment links and adds 13 addressable topics with breadcrumbs, local outlines and previous and next navigation. |
 
 The second visual pass removed the duplicated receipt heading, showed the audit step numbers and moved the expanded navigation to a disclosure at widths through 1080 px. The approved dashboard capture, seven-step evidence sequence and selectable graph provide the product visuals. The static replay uses synthetic records and scripted responses. AC-06 retrieval quality and AC-14 full capacity and isolation verification remain open.
+
+## Marketing homepage reconstruction
+
+The homepage now has six sections. The introduction uses a full-width product scene. A paper-stack animation shows how scattered records come together. The operations section plays a short native capture on demand. Human oversight, solution examples and the closing links have distinct compositions. Platform now contains the architecture, object map, seven-step workflow and detailed examples. Engineering retains the benchmarks and acceptance results. The existing demo and documentation routes remain available.
+
+The browser reference review compared desktop and phone layouts. Palantir's AIP introduction places a real interface within a large cinematic scene. Onyx pairs its core value statement with a single visual example. Anthropic gives its display typography a generous opening rhythm and lets large media divide the page. The homepage uses original SOVEREIGN screen captures, illustrations and SVG. [Palantir AIP](https://www.palantir.com/platforms/aip/) · [Onyx](https://onyx.app/) · [Anthropic](https://www.anthropic.com/) · [Media provenance](../../site/media/PROVENANCE.md)
+
+The first rendered pass found that desktop typography pushed most of the product scene below the opening viewport. The review widened the headline measure and reduced its surrounding space. The second pass reviewed the native clip, solution crops and mobile reading order. The motion effects play once when visible. Reduced motion shows the settled compositions and the native clip requires an explicit play action.

@@ -13,6 +13,10 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 PREVIEW = "docs/screenshots/preview/"
 SCREENSHOTS = "docs/screenshots/"
+PUBLIC_SITE_MEDIA = {
+    "site/media/industrial.webp", "site/media/aerospace.webp", "site/media/archive.webp",
+    "site/media/walkthrough.webp", "site/media/walkthrough.webm",
+}
 OMITTED_SUFFIXES = {".gif", ".jpg", ".jpeg", ".png", ".webp", ".mp4", ".webm", ".mov"}
 PRIVATE_SUFFIXES = {".db", ".sqlite", ".sqlite3", ".log", ".pem", ".key", ".pfx", ".gguf", ".safetensors", ".whl"}
 PRIVATE_DIRS = {".git", ".runtime", ".venv", "wheelhouse", "backups", "__pycache__"}
@@ -22,6 +26,7 @@ REQUIRED = {
     "THIRD_PARTY_NOTICES.md", "SECURITY.md", "CONTRIBUTING.md", ".gitignore",
     ".github/workflows/ci.yml", "sovereign/__init__.py", "tests/test_routes.py",
     *(PREVIEW + file + ".png" for file in ("operations", "sign-in", "knowledge-graph", "reports")),
+    *PUBLIC_SITE_MEDIA,
 }
 
 

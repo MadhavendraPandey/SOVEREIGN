@@ -90,7 +90,7 @@ CASES = (
     ("Governance", "Security assurance evidence", "Inspect the record of the decision and its permissions.", "Audit reviewer", "Simulated identities and an ordered event trail.", "Walk through a replay, then check the role on each recorded event.", "Real assurance comes from the native controls and published tests.", "An audit sequence for the synthetic request.", "industrial", "guided"),
 )
 
-def shell(title, description, body, current="", scripts=()):
+def shell(title, description, body, current="", scripts=(), styles=()):
     """Render a standalone relative-path page with shared navigation."""
     sections = (("Demo", "demo.html"), ("Documentation", "docs.html"))
     links = "".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{name}</a>'
@@ -105,6 +105,7 @@ def shell(title, description, body, current="", scripts=()):
     )
     case_menu = "".join(f'<a href="{href}">{name}</a>' for name, href in case_links)
     extensions = "".join(f'<script src="{name}" type="module"></script>' for name in scripts)
+    stylesheets = "".join(f'<link rel="stylesheet" href="{name}">' for name in styles)
     return f"""<!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -113,7 +114,7 @@ def shell(title, description, body, current="", scripts=()):
   <title>{escape(title)} · SOVEREIGN</title>
   <link rel="icon" href="assets/sovereign.svg">
   <script src="assets/theme.js"></script>
-  <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="assets/theme.css">{stylesheets}
   <script src="experience.js" type="module"></script>{extensions}
 </head>
 <body>
@@ -121,13 +122,12 @@ def shell(title, description, body, current="", scripts=()):
   <header class="masthead"><div class="frame masthead-content">
     <a class="brand" href="./"><img src="assets/sovereign-mark.svg" alt="" width="32" height="32">SOVEREIGN</a>
     <nav aria-label="Site" id="site-navigation">
-      <details class="platform-nav"><summary>Platform</summary><div><a href="./#platform">Platform overview</a>{product_links}</div></details>
+      <details class="platform-nav"><summary>Platform</summary><div><a href="platform.html">Platform overview</a>{product_links}<a href="engineering.html">Engineering</a></div></details>
       <details class="platform-nav"><summary>Solutions</summary><div>{case_menu}</div></details>
-      <details class="platform-nav"><summary>Engineering</summary><div><a href="engineering.html#architecture">Architecture</a><a href="engineering.html#benchmarks">Benchmarks</a><a href="engineering.html#security-controls">Security controls</a></div></details>
       {links}<a href="{REPO}">GitHub ↗</a>
     </nav>
     <button class="button menu-toggle" aria-controls="site-navigation" aria-expanded="false" type="button" hidden>Menu</button>
-    <a class="button button-premium header-demo" href="docs.html#installation" aria-label="Run locally"><span class="header-demo-label">Run locally</span><span aria-hidden="true">↗</span></a>
+    <a class="button button-premium header-demo" href="demo.html?guided=1" aria-label="Explore SOVEREIGN"><span class="header-demo-label">Explore SOVEREIGN</span><span aria-hidden="true">↗</span></a>
     <div data-theme-control></div>
   </div></header>
   <main id="main">{body}</main>
@@ -203,9 +203,8 @@ def data_rows(rows):
     ) + "</dl>"
 
 
-def homepage(template, case):
+def platform_overview(template, case):
     replacements = {
-        "repo": REPO,
         "operational story": operational_story(case),
         "interactive ontology": graph("ontology"),
         "platform architecture": diagram("Installed SOVEREIGN application", PLATFORM_PATH, legacy_ids=True),

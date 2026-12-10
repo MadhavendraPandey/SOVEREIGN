@@ -19,3 +19,7 @@ The Windows demo launcher uses a project-owned control directory, a lifetime fil
 ## Phase 10A interface refinement
 
 Keep the native Flask and Jinja shell. The operations overview projects existing scoped catalogue, stock, approval and workflow evidence. The graph draws only visible direct edges and keeps the full authorised relationship list. Sign-in recovery reissues the existing login challenge. Shared tokens and original SVG assets standardize the browser interface and the optional Windows shortcut. [Visual evidence](../benchmarks/visual-validation.md)
+
+## Public homepage media and technical content
+
+Keep the marketing homepage as a static editorial experience. Put the interactive architecture, object map and full workflow on the Platform page. Use short CSS and SVG sequences and make application video playback user-controlled. Build Pages with only the media named in the reviewed manifest. [Public site architecture](../architecture/public-site.md#marketing-homepage-reconstruction) · [Media inventory](../../site/media/SHA256SUMS)
